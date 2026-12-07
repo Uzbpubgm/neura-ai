@@ -47,7 +47,7 @@ export async function generateChatReply(prompt: string, history: OpenAIMessage[]
 
 export async function generateImage(prompt: string, size: '1024x1024' | '1024x1536' | '1536x1024' = '1024x1024'): Promise<string> {
   const result = await openAIRequest('images/generations', {
-    model: process.env.OPENAI_IMAGE_MODEL || 'gpt-image-1',
+    model: process.env.OPENAI_IMAGE_MODEL || 'gpt-image-2',
     prompt,
     size,
     quality: 'medium',
