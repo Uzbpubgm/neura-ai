@@ -9,7 +9,7 @@ function validSecret(received: string | string[] | undefined, expected: string):
 }
 
 async function sendTelegramMessage(chatId: number, text: string, url: string) {
-  const token = process.env.TELEGRAM_BOT_TOKEN
+  const token = process.env.TELEGRAM_BOT_TOKEN2 || process.env.TELEGRAM_BOT_TOKEN
   if (!token) throw new Error('TELEGRAM_BOT_TOKEN is not configured')
   const response = await fetch('https://api.telegram.org/bot' + token + '/sendMessage', {
     method: 'POST',
@@ -28,7 +28,7 @@ async function sendTelegramMessage(chatId: number, text: string, url: string) {
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   if (!requirePost(req, res)) return
-  const secret = process.env.TELEGRAM_WEBHOOK_SECRET
+  const secret = process.env.TELEGRAM_WEBHOOK_SECRET2 || process.env.TELEGRAM_WEBHOOK_SECRET
   if (!secret || !validSecret(req.headers['x-telegram-bot-api-secret-token'], secret)) {
     return res.status(401).json({ error: 'Unauthorized webhook request' })
   }
