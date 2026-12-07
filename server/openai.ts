@@ -50,3 +50,24 @@ export async function generateImage(prompt: string): Promise<string> {
   if (typeof image !== 'string' || image.length < 1000) throw new Error('Image provider returned an invalid image')
   return image
 }
+
+ 
+export async function generateSpeech(text: string): Promise<string> {
+  const response = await fetch('https://api.openai.com/v1/audio/speech', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + apiKey(), 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: process.env.OPENAI_TTS_MODEL || 'gpt-4o-mini-tts',
+      voice: process.env.OPENAI_TTS_VOICE || 'alloy',
+      input: text,
+      response_format: 'mp3',
+    }),
+  })
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({})) as { error?: { message?: string } }
+    throw new Error((error.error?.message || 'Speech generation failed').slice(0, 300))
+  }
+  const bytes = Buffer.from(await response.arrayBuffer())
+  if (bytes.length < 1000) throw new Error('Speech provider returned an empty audio file')
+  return bytes.toString('base64')
+}
