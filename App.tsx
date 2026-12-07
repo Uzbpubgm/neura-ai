@@ -198,6 +198,7 @@ const COPY: Record<Language, Record<string, string>> = {
     "Founder": "Founder",
     "Other": "Other",
     "Javob tayyorlanmoqda…": "Preparing a reply…",
+    "To‘xtatish": "Stop",
     "Xabar yuborilmadi": "Message could not be sent",
     "Rasm yaratilmadi": "Image generation failed",
     "Ovoz yaratilmadi": "Voice generation failed",
@@ -410,6 +411,7 @@ const COPY: Record<Language, Record<string, string>> = {
     "Founder": "Основатель",
     "Other": "Другое",
     "Javob tayyorlanmoqda…": "Готовим ответ…",
+    "To‘xtatish": "Остановить",
     "Xabar yuborilmadi": "Не удалось отправить сообщение",
     "Rasm yaratilmadi": "Не удалось создать изображение",
     "Ovoz yaratilmadi": "Не удалось создать аудио",
@@ -578,6 +580,7 @@ export default function App() {
   const [chatPrompt, setChatPrompt] = useState('')
   const [chatMode, setChatMode] = useState<'chat' | 'research'>('chat')
   const [chatLoading, setChatLoading] = useState(false)
+  const [chatAbortController, setChatAbortController] = useState<AbortController | null>(null)
   const [chatError, setChatError] = useState('')
   useEffect(() => { const container = document.getElementById('neura-chat-messages'); if (container) container.scrollTop = container.scrollHeight }, [messages, chatLoading])
   const [imagePrompt, setImagePrompt] = useState('')
@@ -739,22 +742,88 @@ export default function App() {
     if (!prompt || chatLoading) return
     if (!initData) { setChatError(t('AI Chat uchun Mini App’ni Telegram ichidan oching.')); return }
     const previous = messages
-    setMessages(current => [...current, { role: 'user', content: prompt }])
     setChatPrompt('')
     setChatError('')
     setChatLoading(true)
+    const controller = new AbortController()
+    setChatAbortController(controller)
+    if (chatMode === 'research') {
+      setMessages(current => [...current, { role: 'user', content: prompt }])
+      try {
+        const result = await postApi<{ reply: string; credits: number; citations?: Citation[] }>('/api/chat', { initData, prompt, history: previous, projectId: activeProjectId, mode: chatMode, language })
+        setMessages(current => [...current, { role: 'assistant', content: result.reply, citations: result.citations ?? [] }])
+        tg?.HapticFeedback?.notificationOccurred?.('success')
+        if (activeProjectId) setProjects(current => current.map(project => project.id === activeProjectId ? { ...project, updated_at: new Date().toISOString() } : project).sort((a, b) => b.updated_at.localeCompare(a.updated_at)))
+        setProfile(current => current ? { ...current, credits: result.credits } : current)
+      } catch (error) {
+        setMessages(current => current.slice(0, -1))
+        setChatPrompt(prompt)
+        setChatError(localizedError(language, error))
+        tg?.HapticFeedback?.notificationOccurred?.('error')
+      } finally { setChatLoading(false); setChatAbortController(null) }
+      return
+    }
+    setMessages(current => [...current, { role: 'user', content: prompt }, { role: 'assistant', content: '' }])
     try {
-      const result = await postApi<{ reply: string; credits: number; citations?: Citation[] }>('/api/chat', { initData, prompt, history: previous, projectId: activeProjectId, mode: chatMode, language })
-      setMessages(current => [...current, { role: 'assistant', content: result.reply, citations: result.citations ?? [] }])
+      const response = await fetch('/api/chat', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ initData, prompt, history: previous, projectId: activeProjectId, mode: chatMode, language, stream: true }),
+        signal: controller.signal,
+      })
+      if (!response.ok) {
+        const result = await response.json().catch(() => ({})) as { error?: string }
+        throw new Error(result.error || 'Server bilan bog‘lanishda xatolik')
+      }
+      if (!response.body) throw new Error('Streaming response is unavailable')
+      const reader = response.body.getReader()
+      const decoder = new TextDecoder()
+      let buffer = ''
+      let receivedCredits: number | null = null
+      const processFrame = (frame: string) => {
+        for (const line of frame.split(/\r?\n/)) {
+          if (!line.startsWith('data:')) continue
+          const raw = line.slice(5).trim()
+          if (!raw) continue
+          const event = JSON.parse(raw) as { type?: string; text?: string; error?: string; credits?: number }
+          if (event.type === 'delta' && typeof event.text === 'string') {
+            setMessages(current => {
+              const next = [...current]
+              const last = next[next.length - 1]
+              if (last?.role === 'assistant') next[next.length - 1] = { ...last, content: last.content + event.text }
+              return next
+            })
+          } else if (event.type === 'done' && typeof event.credits === 'number') receivedCredits = event.credits
+          else if (event.type === 'error') throw new Error(event.error || 'Javobni yaratishda xatolik yuz berdi.')
+        }
+      }
+      try {
+        while (true) {
+          const { value, done } = await reader.read()
+          if (done) break
+          buffer += decoder.decode(value, { stream: true })
+          let boundary = buffer.indexOf('\n\n')
+          while (boundary >= 0) {
+            processFrame(buffer.slice(0, boundary))
+            buffer = buffer.slice(boundary + 2)
+            boundary = buffer.indexOf('\n\n')
+          }
+        }
+        buffer += decoder.decode()
+        if (buffer.trim()) processFrame(buffer)
+      } finally { reader.releaseLock() }
+      if (receivedCredits !== null) {
+        setProfile(current => current ? { ...current, credits: receivedCredits as number } : current)
+        if (activeProjectId) setProjects(current => current.map(project => project.id === activeProjectId ? { ...project, updated_at: new Date().toISOString() } : project).sort((a, b) => b.updated_at.localeCompare(a.updated_at)))
+      }
       tg?.HapticFeedback?.notificationOccurred?.('success')
-      if (activeProjectId) setProjects(current => current.map(project => project.id === activeProjectId ? { ...project, updated_at: new Date().toISOString() } : project).sort((a, b) => b.updated_at.localeCompare(a.updated_at)))
-      setProfile(current => current ? { ...current, credits: result.credits } : current)
     } catch (error) {
-      setMessages(current => current.slice(0, -1))
-      tg?.HapticFeedback?.notificationOccurred?.('error')
-      setChatPrompt(prompt)
-      setChatError(localizedError(language, error))
-    } finally { setChatLoading(false) }
+      if (!controller.signal.aborted) {
+        setMessages(current => current.slice(0, -2))
+        setChatPrompt(prompt)
+        setChatError(localizedError(language, error))
+        tg?.HapticFeedback?.notificationOccurred?.('error')
+      }
+    } finally { setChatLoading(false); setChatAbortController(null) }
   }
 
   async function createImage(event: FormEvent<HTMLFormElement>) {
@@ -914,7 +983,7 @@ export default function App() {
             <div className="space-y-1">{message.citations.map((citation, citationIndex) => <a key={citation.url + citationIndex} href={citation.url} target="_blank" rel="noopener noreferrer" className="block break-all text-xs leading-5 text-cyan-300 underline decoration-cyan-300/30 underline-offset-2">{citation.title}</a>)}</div>
           </div>}
         </div>)}
-        {chatLoading && <div className="mr-5 flex items-center gap-2 rounded-2xl border border-white/5 bg-white/[.07] p-3 text-sm text-white/60"><span className="h-2 w-2 animate-pulse rounded-full bg-cyan-300" /> {chatMode === 'research' ? t('Internetdan izlanmoqda…') : t('Javob tayyorlanmoqda…')}</div>}
+        {chatLoading && <div className="mr-5 flex items-center justify-between gap-2 rounded-2xl border border-white/5 bg-white/[.07] p-3 text-sm text-white/60"><span className="flex min-w-0 items-center gap-2"><span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-cyan-300" /> {chatMode === 'research' ? t('Internetdan izlanmoqda…') : t('Javob tayyorlanmoqda…')}</span>{chatMode !== 'research' && <button type="button" onClick={() => chatAbortController?.abort()} className="shrink-0 rounded-lg border border-white/10 px-2.5 py-1.5 text-xs text-white/75">{t('To‘xtatish')}</button>}</div>}
       </div>
       {chatError && <p className="mb-3 rounded-xl bg-red-500/10 p-3 text-xs text-red-300">{chatError}</p>}
       <form onSubmit={sendMessage} className="flex gap-2">
