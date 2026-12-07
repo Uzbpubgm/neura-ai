@@ -1,13 +1,13 @@
-const token = process.env.TELEGRAM_BOT_TOKEN
-const secret = process.env.TELEGRAM_WEBHOOK_SECRET
+const token = process.env.TELEGRAM_BOT_TOKEN2 || process.env.TELEGRAM_BOT_TOKEN
+const secret = process.env.TELEGRAM_WEBHOOK_SECRET2 || process.env.TELEGRAM_WEBHOOK_SECRET
 const appUrl = process.env.TELEGRAM_MINI_APP_URL
 const deploymentUrl = process.env.VERCEL_URL ? 'https://' + process.env.VERCEL_URL : ''
 
 if (!token || !secret || !appUrl) {
-  throw new Error('Set TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET, and TELEGRAM_MINI_APP_URL before setup.')
+  throw new Error('Set TELEGRAM_BOT_TOKEN2, TELEGRAM_WEBHOOK_SECRET2, and TELEGRAM_MINI_APP_URL before setup.')
 }
 if (!/^https:\/\//.test(appUrl)) throw new Error('TELEGRAM_MINI_APP_URL must use HTTPS.')
-if (!/^[A-Za-z0-9_-]{1,256}$/.test(secret)) throw new Error('TELEGRAM_WEBHOOK_SECRET must use 1–256 letters, numbers, underscores, or hyphens.')
+if (!/^[A-Za-z0-9_-]{1,256}$/.test(secret)) throw new Error('TELEGRAM_WEBHOOK_SECRET2 must use 1–256 letters, numbers, underscores, or hyphens.')
 
 const webhookUrl = (process.env.TELEGRAM_WEBHOOK_URL || (deploymentUrl && deploymentUrl + '/api/telegram-webhook'))
 if (!webhookUrl || !/^https:\/\//.test(webhookUrl)) {
@@ -45,4 +45,4 @@ await telegram('setChatMenuButton', {
     web_app: { url: appUrl },
   },
 })
-process.stdout.write('Telegram webhook, bot commands, and menu button configured.\n')
+process.stdout.write('Telegram webhook, bot commands, and menu button configured.\\n')
