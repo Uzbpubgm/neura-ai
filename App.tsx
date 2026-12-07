@@ -521,7 +521,7 @@ function renderMessageContent(content: string): ReactNode {
   return <>{nodes}</>
 }
 
-type Message = { role: 'user' | 'assistant'; content: string; citations?: Citation[] }
+type Message = { id?: string; role: 'user' | 'assistant'; content: string; citations?: Citation[] }
 type Project = { id: string; name: string; created_at: string; updated_at: string }
 type Profile = { telegram_id: number; username: string | null; first_name: string; plan: string; credits: number }
 type TelegramWebApp = { initData?: string; initDataUnsafe?: { user?: { first_name?: string; username?: string; language_code?: string } }; colorScheme?: string; themeParams?: Record<string, string>; ready?: () => void; expand?: () => void; onEvent?: (event: string, callback: (...args: unknown[]) => void) => void; offEvent?: (event: string, callback: (...args: unknown[]) => void) => void; BackButton?: { show?: () => void; hide?: () => void; onClick?: (callback: () => void) => void; offClick?: (callback: () => void) => void }; HapticFeedback?: { impactOccurred?: (style: string) => void; notificationOccurred?: (type: string) => void; selectionChanged?: () => void }; setHeaderColor?: (color: string) => void; setBackgroundColor?: (color: string) => void }
@@ -620,6 +620,7 @@ export default function App() {
   const [messageActionKey, setMessageActionKey] = useState<string | null>(null)
   const [chatSearch, setChatSearch] = useState('')
   const [editingMessageIndex, setEditingMessageIndex] = useState<number | null>(null)
+  const [editingMessageId, setEditingMessageId] = useState<string | null>(null)
   const [chatError, setChatError] = useState('')
   useEffect(() => { const container = document.getElementById('neura-chat-messages'); if (container) container.scrollTop = container.scrollHeight }, [messages, chatLoading])
   const [imagePrompt, setImagePrompt] = useState('')
@@ -781,8 +782,10 @@ export default function App() {
     if (!prompt || chatLoading) return
     if (!initData) { setChatError(t('AI Chat uchun Mini App’ni Telegram ichidan oching.')); return }
     const previous = editingMessageIndex !== null ? messages.slice(0, editingMessageIndex) : messages
+    const truncateFromMessageId = editingMessageId
     setChatPrompt('')
     setEditingMessageIndex(null)
+    setEditingMessageId(null)
     setChatError('')
     setChatLoading(true)
     const controller = new AbortController()
@@ -790,9 +793,13 @@ export default function App() {
     if (chatMode === 'research') {
       setMessages([...previous, { role: 'user', content: prompt }])
       try {
-        const result = await postApi<{ reply: string; credits: number; citations?: Citation[] }>('/api/chat', { initData, prompt, history: previous, projectId: activeProjectId, mode: chatMode, language })
+        const result = await postApi<{ reply: string; credits: number; citations?: Citation[] }>('/api/chat', { initData, prompt, history: previous, projectId: activeProjectId, mode: chatMode, language, truncateFromMessageId })
         setMessages(current => [...current, { role: 'assistant', content: result.reply, citations: result.citations ?? [] }])
-        tg?.HapticFeedback?.notificationOccurred?.('success')
+        const refreshedHistory = await postApi<{ messages: Message[] }>('/api/history', { initData, projectId: activeProjectId })
+        setMessages(refreshedHistory.messages ?? [])
+        const refreshedHistory = await postApi<{ messages: Message[] }>('/api/history', { initData, projectId: activeProjectId })
+      setMessages(refreshedHistory.messages ?? [])
+      tg?.HapticFeedback?.notificationOccurred?.('success')
         if (activeProjectId) setProjects(current => current.map(project => project.id === activeProjectId ? { ...project, updated_at: new Date().toISOString() } : project).sort((a, b) => b.updated_at.localeCompare(a.updated_at)))
         setProfile(current => current ? { ...current, credits: result.credits } : current)
       } catch (error) {
@@ -807,7 +814,7 @@ export default function App() {
     try {
       const response = await fetch('/api/chat', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ initData, prompt, history: previous, projectId: activeProjectId, mode: chatMode, language, stream: true }),
+        body: JSON.stringify({ initData, prompt, history: previous, projectId: activeProjectId, mode: chatMode, language, stream: true, truncateFromMessageId }),
         signal: controller.signal,
       })
       if (!response.ok) {
@@ -1058,7 +1065,7 @@ export default function App() {
         </div>}
         {messages.map((message, index) => ({ message, index })).filter(({ message }) => !chatSearch.trim() || message.content.toLocaleLowerCase().includes(chatSearch.trim().toLocaleLowerCase())).map(({ message, index }) => <div key={index} className={message.role === 'user' ? 'ml-8 rounded-2xl rounded-br-sm bg-violet-500/25 p-3 text-sm' : 'mr-2 rounded-2xl rounded-bl-sm border border-white/5 bg-white/[.07] p-3 text-sm text-white/90'}>
           <div className="mb-2 flex items-center justify-between gap-2"><p className="text-[10px] font-semibold tracking-wide text-white/40">{message.role === 'user' ? t('Siz') : 'NEURA AI'}</p>
-            {message.role === 'user' && <button type="button" disabled={chatLoading || !!messageActionKey} onClick={() => { setEditingMessageIndex(index); setChatPrompt(message.content); setChatError('') }} className="rounded-lg px-2 py-1 text-[10px] text-violet-200/80 hover:bg-white/10 disabled:opacity-30">{t('Xabarni tahrirlash')}</button>}
+            {message.role === 'user' && <button type="button" disabled={chatLoading || !!messageActionKey} onClick={() => { setEditingMessageIndex(index); setEditingMessageId(message.id ?? null); setChatPrompt(message.content); setChatError('') }} className="rounded-lg px-2 py-1 text-[10px] text-violet-200/80 hover:bg-white/10 disabled:opacity-30">{t('Xabarni tahrirlash')}</button>}
             {message.role === 'assistant' && <div className="flex flex-wrap items-center gap-1">
               <button type="button" onClick={() => { void navigator.clipboard?.writeText(message.content) }} className="rounded-lg px-2 py-1 text-[10px] text-cyan-300/75 transition hover:bg-cyan-300/10 hover:text-cyan-200">{t('Nusxa olish')}</button>
               {!!message.content.trim() && <button type="button" disabled={!!messageActionKey || chatLoading} onClick={() => void runMessageAction(index, 'retry')} className="rounded-lg px-2 py-1 text-[10px] text-white/55 transition hover:bg-white/10 disabled:opacity-30">{messageActionKey === index + ':retry' ? t('Amal bajarilmoqda…') : t('Qayta urinish')}</button>}
@@ -1075,7 +1082,7 @@ export default function App() {
         {chatLoading && <div className="mr-5 flex items-center justify-between gap-2 rounded-2xl border border-white/5 bg-white/[.07] p-3 text-sm text-white/60"><span className="flex min-w-0 items-center gap-2"><span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-cyan-300" /> {chatMode === 'research' ? t('Internetdan izlanmoqda…') : t('Javob tayyorlanmoqda…')}</span>{chatMode !== 'research' && <button type="button" onClick={() => chatAbortController?.abort()} className="shrink-0 rounded-lg border border-white/10 px-2.5 py-1.5 text-xs text-white/75">{t('To‘xtatish')}</button>}</div>}
       </div>
       {chatError && <p className="mb-3 rounded-xl bg-red-500/10 p-3 text-xs text-red-300">{chatError}</p>}
-      {editingMessageIndex !== null && <div className="mb-2 flex items-center justify-between rounded-lg border border-violet-300/20 bg-violet-400/10 px-3 py-2 text-xs text-violet-100"><span>{t('Xabarni tahrirlash')}</span><button type="button" onClick={() => { setEditingMessageIndex(null); setChatPrompt('') }} className="rounded px-2 py-1 hover:bg-white/10">{t('Tahrirlash bekor')}</button></div>}
+      {editingMessageIndex !== null && <div className="mb-2 flex items-center justify-between rounded-lg border border-violet-300/20 bg-violet-400/10 px-3 py-2 text-xs text-violet-100"><span>{t('Xabarni tahrirlash')}</span><button type="button" onClick={() => { setEditingMessageIndex(null); setEditingMessageId(null); setChatPrompt('') }} className="rounded px-2 py-1 hover:bg-white/10">{t('Tahrirlash bekor')}</button></div>}
       <form onSubmit={sendMessage} className="flex gap-2">
         <input value={chatPrompt} onChange={event => setChatPrompt(event.target.value)} maxLength={6000} placeholder={t('Xabaringizni yozing...')} className="min-w-0 flex-1 rounded-xl border border-white/10 bg-white/5 px-3 py-3 text-sm outline-none placeholder:text-white/30 focus:border-violet-400/50" />
         <button disabled={!historyLoaded || chatLoading || !chatPrompt.trim()} aria-label={editingMessageIndex !== null ? t('Tahrirni yuborish') : t('Xabar yuborish')} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-cyan-400 text-black disabled:opacity-40"><Icon name="send" size={19} /></button>
