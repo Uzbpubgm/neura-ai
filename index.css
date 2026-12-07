@@ -2,3 +2,11 @@
 
 :root { color-scheme: dark; }
 body { margin: 0; background: #0b0b14; color: #e8e8f2; font-family: system-ui, sans-serif; }
+
+* { -webkit-tap-highlight-color: transparent; }
+html { min-height: 100%; background: #0b0b14; }
+body { min-height: 100vh; overscroll-behavior-y: none; }
+button, input, textarea { font: inherit; }
+button { -webkit-touch-callout: none; }
+::selection { color: #080812; background: rgba(103, 232, 249, .75); }
+:focus-visible { outline: 2px solid rgba(103, 232, 249, .8); outline-offset: 3px; }
