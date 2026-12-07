@@ -13,7 +13,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     if (typeof body.prompt !== 'string' || !body.prompt.trim() || body.prompt.length > 1500) {
       return res.status(400).json({ error: 'Image prompt must contain 1–1500 characters' })
     }
-    const token = process.env.TELEGRAM_BOT_TOKEN
+    const token = process.env.TELEGRAM_BOT_TOKEN2 || process.env.TELEGRAM_BOT_TOKEN
     if (!token) return res.status(503).json({ error: 'Telegram authentication is not configured' })
     const user = verifyTelegramInitData(body.initData, token)
     telegramId = user.id
