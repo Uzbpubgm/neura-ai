@@ -187,6 +187,38 @@ const COPY: Record<Language, Record<string, string>> = {
     "Tilni o‘zgartirish": "Change language",
     "Xatolik yuz berdi. Qayta urinib ko‘ring.": "Something went wrong. Please try again.",
     "Tilni Profil bo‘limida o‘zgartiring. Ilova Telegram mavzusiga moslashadi.": "Change the language in Profile. The interface follows Telegram's theme.",
+    "AI suhbat": "AI chat",
+    "O‘qish va o‘rganish": "Study and learning",
+    "Dasturlash": "Programming",
+    "Dizayn va ijod": "Design and creativity",
+    "Tillar": "Languages",
+    "Matn yozish": "Writing",
+    "Hujjatlar": "Documents",
+    "Shaxsiy rivojlanish": "Personal growth",
+    "Kontent yaratish": "Content creation",
+    "Loyiha va biznes": "Projects and business",
+    "Student": "Student",
+    "Developer": "Developer",
+    "Designer": "Designer",
+    "Content creator": "Content creator",
+    "Founder": "Founder",
+    "Other": "Other",
+    "Javob tayyorlanmoqda…": "Preparing a reply…",
+    "Autentifikatsiya xatosi": "Authentication error",
+    "AI xizmati hozircha sozlanmagan.": "The AI service is not configured yet.",
+    "Kredit yetarli emas. Tarifni yangilang yoki kredit oling.": "Not enough credits. Upgrade your plan or add credits.",
+    "Xabar yuborilmadi": "Message could not be sent",
+    "Rasm yaratilmadi": "Image generation failed",
+    "Ovoz yaratilmadi": "Voice generation failed",
+    "Quyidagi mavzuni sodda tilda, misollar bilan tushuntir: ": "Explain this topic in simple language with examples: ",
+    "Maqsadimga erishish uchun aniq, bosqichma-bosqich reja tuzib ber: ": "Create a clear step-by-step plan to help me reach this goal: ",
+    "Quyidagi matnni mazmunini saqlagan holda aniq va ravon qilib tahrirla: ": "Edit the following text for clarity and flow while keeping its meaning: ",
+    "Menga yangi va foydali loyiha g‘oyalarini taklif qil.": "Suggest useful and original project ideas for me.",
+    "Ijtimoiy tarmoq uchun qiziqarli post matni yoz.": "Write an engaging social media post.",
+    "Quyidagi matnni tarjima qilishga yordam ber: ": "Help me translate the following text into my chosen language: ",
+    "Rasm yaratish": "Generate image",
+    "Rasm yaratilmoqda…": "Generating image…",
+    "Rasmni saqlash": "Save image",
     'kredit':'credits'
   },
   ru: {
@@ -367,6 +399,38 @@ const COPY: Record<Language, Record<string, string>> = {
     "Tilni o‘zgartirish": "Изменить язык",
     "Xatolik yuz berdi. Qayta urinib ko‘ring.": "Произошла ошибка. Попробуйте ещё раз.",
     "Tilni Profil bo‘limida o‘zgartiring. Ilova Telegram mavzusiga moslashadi.": "Измените язык в разделе «Профиль». Интерфейс подстраивается под тему Telegram.",
+    "AI suhbat": "ИИ-чат",
+    "O‘qish va o‘rganish": "Учёба и обучение",
+    "Dasturlash": "Программирование",
+    "Dizayn va ijod": "Дизайн и творчество",
+    "Tillar": "Языки",
+    "Matn yozish": "Работа с текстом",
+    "Hujjatlar": "Документы",
+    "Shaxsiy rivojlanish": "Саморазвитие",
+    "Kontent yaratish": "Создание контента",
+    "Loyiha va biznes": "Проекты и бизнес",
+    "Student": "Ученик",
+    "Developer": "Разработчик",
+    "Designer": "Дизайнер",
+    "Content creator": "Автор контента",
+    "Founder": "Основатель",
+    "Other": "Другое",
+    "Javob tayyorlanmoqda…": "Готовим ответ…",
+    "Autentifikatsiya xatosi": "Ошибка авторизации",
+    "AI xizmati hozircha sozlanmagan.": "Сервис ИИ пока не настроен.",
+    "Kredit yetarli emas. Tarifni yangilang yoki kredit oling.": "Недостаточно кредитов. Обновите тариф или пополните баланс.",
+    "Xabar yuborilmadi": "Не удалось отправить сообщение",
+    "Rasm yaratilmadi": "Не удалось создать изображение",
+    "Ovoz yaratilmadi": "Не удалось создать аудио",
+    "Quyidagi mavzuni sodda tilda, misollar bilan tushuntir: ": "Объясни эту тему простым языком и с примерами: ",
+    "Maqsadimga erishish uchun aniq, bosqichma-bosqich reja tuzib ber: ": "Составь чёткий пошаговый план для достижения моей цели: ",
+    "Quyidagi matnni mazmunini saqlagan holda aniq va ravon qilib tahrirla: ": "Отредактируй текст, сохранив смысл, но сделав его яснее и грамотнее: ",
+    "Menga yangi va foydali loyiha g‘oyalarini taklif qil.": "Предложи мне полезные и оригинальные идеи проектов.",
+    "Ijtimoiy tarmoq uchun qiziqarli post matni yoz.": "Напиши интересный пост для социальной сети.",
+    "Quyidagi matnni tarjima qilishga yordam ber: ": "Помоги перевести следующий текст на выбранный мной язык: ",
+    "Rasm yaratish": "Создать изображение",
+    "Rasm yaratilmoqda…": "Создаём изображение…",
+    "Rasmni saqlash": "Сохранить изображение",
     'kredit':'кредитов'
   }
 }
@@ -699,12 +763,12 @@ export default function App() {
       <header className="mb-8 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-violet-300/25 bg-gradient-to-br from-violet-500 to-cyan-400 text-lg font-black text-[#090914] shadow-lg shadow-violet-950/30">N</div>
-          <div><p className="text-base font-bold tracking-[.16em]">NEURA <span className="font-medium text-cyan-300">AI</span></p><p className="text-[10px] tracking-[.18em] text-white/40">YOUR AI WORKSPACE</p></div>
+          <div><p className="text-base font-bold tracking-[.16em]">NEURA <span className="font-medium text-cyan-300">AI</span></p><p className="text-[10px] tracking-[.18em] text-white/40">{t('Aqlli yordamchi · yagona ish maydoni')}</p></div>
         </div>
-        {onboardingStep > 0 && <button onClick={finishOnboarding} className="rounded-full border border-white/10 bg-white/5 px-3.5 py-2 text-xs font-medium text-white/65 transition hover:bg-white/10 active:scale-95">O‘tkazib yuborish</button>}
+        <div className="flex items-center gap-1.5">{(['uz','en','ru'] as Language[]).map(code => <button key={code} onClick={() => changeLanguage(code)} aria-pressed={language === code} className={'rounded-lg border px-2 py-1.5 text-[10px] font-bold ' + (language === code ? 'border-cyan-300/60 bg-cyan-300/15 text-cyan-100' : 'border-white/10 bg-white/5 text-white/45')}>{code.toUpperCase()}</button>)}<button onClick={finishOnboarding} className="ml-1 rounded-full border border-white/10 bg-white/5 px-3 py-2 text-xs font-medium text-white/65 transition hover:bg-white/10 active:scale-95">{t('O‘tkazib yuborish')}</button></div>
       </header>
       <div className="mb-7">
-        <div className="mb-2 flex items-center justify-between text-[10px] font-medium uppercase tracking-[.16em] text-white/40"><span>Sozlash</span><span>{onboardingStep + 1} / 5</span></div>
+        <div className="mb-2 flex items-center justify-between text-[10px] font-medium uppercase tracking-[.16em] text-white/40"><span>{t('Sozlash')}</span><span>{onboardingStep + 1} / 5</span></div>
         <div className="flex gap-1.5">{[0,1,2,3,4].map(step => <div key={step} className={'h-1 flex-1 rounded-full transition-all duration-300 ' + (step <= onboardingStep ? 'bg-gradient-to-r from-violet-400 to-cyan-300 shadow-[0_0_12px_rgba(139,92,246,.45)]' : 'bg-white/10')} />)}</div>
       </div>
       <div className="flex flex-1 flex-col justify-center pb-7">
@@ -716,44 +780,44 @@ export default function App() {
           </div>
         </div>
         {onboardingStep === 0 && <div className="text-center">
-          <p className="mb-3 text-[11px] font-semibold uppercase tracking-[.24em] text-cyan-300">Aqlli yordamchi · yagona ish maydoni</p>
-          <h1 className="text-[2rem] font-extrabold leading-[1.15] tracking-tight">NEURA AI’ga <span className="bg-gradient-to-r from-violet-300 to-cyan-300 bg-clip-text text-transparent">xush kelibsiz</span></h1>
-          <p className="mx-auto mt-4 max-w-xs text-sm leading-6 text-white/55">O‘qish, ijod va kundalik vazifalaringiz uchun barcha AI imkoniyatlari bir joyda.</p>
+          <p className="mb-3 text-[11px] font-semibold uppercase tracking-[.24em] text-cyan-300">{t('Aqlli yordamchi · yagona ish maydoni')}</p>
+          <h1 className="text-[2rem] font-extrabold leading-[1.15] tracking-tight">NEURA AI <span className="bg-gradient-to-r from-violet-300 to-cyan-300 bg-clip-text text-transparent">{t('xush kelibsiz')}</span></h1>
+          <p className="mx-auto mt-4 max-w-xs text-sm leading-6 text-white/55">{t('O‘qish, ijod va kundalik vazifalaringiz uchun barcha AI imkoniyatlari bir joyda.')}</p>
           <div className="mt-7 space-y-2.5 text-left">
-            <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[.045] p-3.5 backdrop-blur"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-400/15 text-lg">✧</span><div><p className="text-sm font-semibold">Shaxsiy AI yordamchi</p><p className="mt-0.5 text-xs text-white/40">Savollar, g‘oyalar va kundalik vazifalar</p></div></div>
-            <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[.045] p-3.5 backdrop-blur"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-400/15 text-lg">⌘</span><div><p className="text-sm font-semibold">Foydali AI vositalari</p><p className="mt-0.5 text-xs text-white/40">Matn, rasm, ovoz va kod bilan ishlash</p></div></div>
-            <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[.045] p-3.5 backdrop-blur"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-400/15 text-lg">◈</span><div><p className="text-sm font-semibold">Sizga mos tajriba</p><p className="mt-0.5 text-xs text-white/40">Qiziqishlaringizga mos tavsiyalar</p></div></div>
+            <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[.045] p-3.5 backdrop-blur"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-400/15 text-lg">✧</span><div><p className="text-sm font-semibold">{t('Shaxsiy AI yordamchi')}</p><p className="mt-0.5 text-xs text-white/40">{t('Savollar, g‘oyalar va kundalik vazifalar')}</p></div></div>
+            <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[.045] p-3.5 backdrop-blur"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-400/15 text-lg">⌘</span><div><p className="text-sm font-semibold">{t('Foydali AI vositalari')}</p><p className="mt-0.5 text-xs text-white/40">{t('Matn, rasm, ovoz va kod bilan ishlash')}</p></div></div>
+            <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[.045] p-3.5 backdrop-blur"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-400/15 text-lg">◈</span><div><p className="text-sm font-semibold">{t('Sizga mos tajriba')}</p><p className="mt-0.5 text-xs text-white/40">{t('Qiziqishlaringizga mos tavsiyalar')}</p></div></div>
           </div>
         </div>}
         {onboardingStep === 1 && <div>
-          <div className="mb-2 text-center text-[11px] font-semibold uppercase tracking-[.2em] text-cyan-300">01 · Siz haqingizda</div>
-          <h1 className="text-center text-3xl font-extrabold tracking-tight">O‘zingiz haqingizda ayting</h1>
-          <p className="mt-3 text-center text-sm text-white/50">NEURA sizga mosroq yordam berishi uchun</p>
-          <textarea value={about} onChange={event=>setAbout(event.target.value)} maxLength={240} rows={4} placeholder="Masalan: Ingliz tili va dasturlashni o‘rganaman..." className="mt-7 w-full rounded-2xl border border-white/10 bg-white/[.05] p-4 text-sm leading-6 text-white outline-none transition placeholder:text-white/25 focus:border-violet-400/50 focus:bg-white/[.07]" />
+          <div className="mb-2 text-center text-[11px] font-semibold uppercase tracking-[.2em] text-cyan-300">01 · {t('Siz haqingizda')}</div>
+          <h1 className="text-center text-3xl font-extrabold tracking-tight">{t('O‘zingiz haqingizda ayting')}</h1>
+          <p className="mt-3 text-center text-sm text-white/50">{t('NEURA sizga mosroq yordam berishi uchun')}</p>
+          <textarea value={about} onChange={event=>setAbout(event.target.value)} maxLength={240} rows={4} placeholder={t('Masalan: Ingliz tili va dasturlashni o‘rganaman...')} className="mt-7 w-full rounded-2xl border border-white/10 bg-white/[.05] p-4 text-sm leading-6 text-white outline-none transition placeholder:text-white/25 focus:border-violet-400/50 focus:bg-white/[.07]" />
           <p className="mt-2 text-right text-xs text-white/35">{about.length}/240</p>
         </div>}
         {onboardingStep === 2 && <div>
-          <div className="mb-2 text-center text-[11px] font-semibold uppercase tracking-[.2em] text-cyan-300">02 · Qiziqishlar</div>
-          <h1 className="text-center text-3xl font-extrabold tracking-tight">Nimalar sizni qiziqtiradi?</h1>
-          <p className="mt-3 text-center text-sm text-white/50">Bir nechta yo‘nalishni tanlang</p>
-          <div className="mt-7 grid grid-cols-2 gap-2.5">{interestOptions.map(([emoji,label])=><button key={label} onClick={()=>toggleInterest(label)} className={'flex min-h-[58px] items-center gap-2.5 rounded-2xl border px-3 py-3 text-left text-xs font-semibold transition active:scale-[.98] ' + (interests.includes(label) ? 'border-violet-300/60 bg-violet-400/15 text-white shadow-[0_0_18px_rgba(139,92,246,.12)]' : 'border-white/10 bg-white/[.04] text-white/65 hover:bg-white/[.07]')}><span className="text-lg">{emoji}</span><span>{label}</span>{interests.includes(label) && <span className="ml-auto text-cyan-300">✓</span>}</button>)}</div>
+          <div className="mb-2 text-center text-[11px] font-semibold uppercase tracking-[.2em] text-cyan-300">02 · {t('Qiziqishlar')}</div>
+          <h1 className="text-center text-3xl font-extrabold tracking-tight">{t('Nimalar sizni qiziqtiradi?')}</h1>
+          <p className="mt-3 text-center text-sm text-white/50">{t('Bir nechta yo‘nalishni tanlang')}</p>
+          <div className="mt-7 grid grid-cols-2 gap-2.5">{interestOptions.map(([emoji,label])=><button key={label} onClick={()=>toggleInterest(label)} className={'flex min-h-[58px] items-center gap-2.5 rounded-2xl border px-3 py-3 text-left text-xs font-semibold transition active:scale-[.98] ' + (interests.includes(label) ? 'border-violet-300/60 bg-violet-400/15 text-white shadow-[0_0_18px_rgba(139,92,246,.12)]' : 'border-white/10 bg-white/[.04] text-white/65 hover:bg-white/[.07]')}><span className="text-lg">{emoji}</span><span>{t(label)}</span>{interests.includes(label) && <span className="ml-auto text-cyan-300">✓</span>}</button>)}</div>
         </div>}
         {onboardingStep === 3 && <div>
-          <div className="mb-2 text-center text-[11px] font-semibold uppercase tracking-[.2em] text-cyan-300">03 · Yo‘nalish</div>
-          <h1 className="text-center text-3xl font-extrabold tracking-tight">Sizning yo‘nalishingiz?</h1>
-          <p className="mt-3 text-center text-sm text-white/50">Tavsiyalarni moslashtirish uchun tanlang</p>
-          <div className="mt-7 grid grid-cols-2 gap-2.5">{roleOptions.map(item=><button key={item} onClick={()=>setRole(item)} className={'rounded-2xl border px-3 py-4 text-sm font-semibold transition active:scale-[.98] ' + (role===item ? 'border-violet-300/60 bg-violet-400/15 text-white shadow-[0_0_18px_rgba(139,92,246,.12)]' : 'border-white/10 bg-white/[.04] text-white/65 hover:bg-white/[.07]')}>{item==='Student'?'🎓':item==='Developer'?'💻':item==='Designer'?'🎨':item==='Content creator'?'🎬':item==='Founder'?'🚀':'✦'} <span className="ml-1">{item}</span>{role===item && <span className="ml-2 text-cyan-300">✓</span>}</button>)}</div>
+          <div className="mb-2 text-center text-[11px] font-semibold uppercase tracking-[.2em] text-cyan-300">03 · {t('Yo‘nalish')}</div>
+          <h1 className="text-center text-3xl font-extrabold tracking-tight">{t('Sizning yo‘nalishingiz?')}</h1>
+          <p className="mt-3 text-center text-sm text-white/50">{t('Tavsiyalarni moslashtirish uchun tanlang')}</p>
+          <div className="mt-7 grid grid-cols-2 gap-2.5">{roleOptions.map(item=><button key={item} onClick={()=>setRole(item)} className={'rounded-2xl border px-3 py-4 text-sm font-semibold transition active:scale-[.98] ' + (role===item ? 'border-violet-300/60 bg-violet-400/15 text-white shadow-[0_0_18px_rgba(139,92,246,.12)]' : 'border-white/10 bg-white/[.04] text-white/65 hover:bg-white/[.07]')}>{item==='Student'?'🎓':item==='Developer'?'💻':item==='Designer'?'🎨':item==='Content creator'?'🎬':item==='Founder'?'🚀':'✦'} <span className="ml-1">{t(item)}</span>{role===item && <span className="ml-2 text-cyan-300">✓</span>}</button>)}</div>
         </div>}
         {onboardingStep === 4 && <div>
-          <div className="mb-2 text-center text-[11px] font-semibold uppercase tracking-[.2em] text-cyan-300">04 · Profil</div>
-          <h1 className="text-center text-3xl font-extrabold tracking-tight">Sizni nima deb chaqiray?</h1>
-          <p className="mt-3 text-center text-sm text-white/50">Ismingizni kiriting</p>
-          <input value={displayName} onChange={event=>setDisplayName(event.target.value)} maxLength={32} placeholder="Ismingiz" className="mt-8 w-full rounded-2xl border border-white/10 bg-white/[.05] px-5 py-4 text-base text-white outline-none transition placeholder:text-white/25 focus:border-violet-400/50 focus:bg-white/[.07]" />
-          <p className="mt-3 text-center text-xs text-white/35">Bu ism faqat ilova ichidagi profilingizda ko‘rinadi.</p>
+          <div className="mb-2 text-center text-[11px] font-semibold uppercase tracking-[.2em] text-cyan-300">04 · {t('Profil')}</div>
+          <h1 className="text-center text-3xl font-extrabold tracking-tight">{t('Sizni nima deb chaqiray?')}</h1>
+          <p className="mt-3 text-center text-sm text-white/50">{t('Ismingizni kiriting')}</p>
+          <input value={displayName} onChange={event=>setDisplayName(event.target.value)} maxLength={32} placeholder={t('Ismingiz')} className="mt-8 w-full rounded-2xl border border-white/10 bg-white/[.05] px-5 py-4 text-base text-white outline-none transition placeholder:text-white/25 focus:border-violet-400/50 focus:bg-white/[.07]" />
+          <p className="mt-3 text-center text-xs text-white/35">{t('Bu ism faqat ilova ichidagi profilingizda ko‘rinadi.')}</p>
         </div>}
       </div>
       <div className="mt-auto">
-        <button onClick={()=>onboardingStep===4 ? finishOnboarding() : setOnboardingStep(step=>Math.min(4,step+1))} className="group flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-violet-500 to-cyan-400 py-4 text-sm font-bold text-[#080812] shadow-lg shadow-violet-950/30 transition hover:brightness-110 active:scale-[.99]">{onboardingStep===4?'NEURA AI’ni boshlash':onboardingStep===0?'Boshlash':'Davom etish'} <span className="text-base transition-transform group-hover:translate-x-1">→</span></button>
+        <button onClick={()=>onboardingStep===4 ? finishOnboarding() : setOnboardingStep(step=>Math.min(4,step+1))} className="group flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-violet-500 to-cyan-400 py-4 text-sm font-bold text-[#080812] shadow-lg shadow-violet-950/30 transition hover:brightness-110 active:scale-[.99]">{onboardingStep===4?t('NEURA AI’ni boshlash'):onboardingStep===0?t('Boshlash'):t('Davom etish')} <span className="text-base transition-transform group-hover:translate-x-1">→</span></button>
         <p className="mt-4 text-center text-[10px] tracking-wide text-white/30">NEURA AI · YOUR SMART WORKSPACE</p>
       </div>
     </div>
@@ -761,7 +825,7 @@ export default function App() {
 
   let body: ReactNode
   if (screen === 'chat') {
-    body = <Screen backLabel={t('Orqaga')} title={activeProjectName || 'AI Chat'} onBack={() => setScreen(null)}>
+    body = <Screen backLabel={t('Orqaga')} title={activeProjectId ? activeProjectName : t('Umumiy chat')} onBack={() => setScreen(null)}>
       <div className="mb-3 flex items-center justify-between"><Status>{chatMode === 'research' ? t('Web Research = 2 kredit') : t('1 xabar = 1 kredit')}</Status><span className="text-xs text-white/50">{profile ? profile.credits + ' kredit' : '— kredit'}</span></div>
       <div className="mb-3 grid grid-cols-2 gap-2 rounded-xl border border-white/10 bg-black/20 p-1">
         <button type="button" onClick={() => setChatMode('chat')} aria-pressed={chatMode === 'chat'} className={'rounded-lg px-3 py-2 text-xs font-medium transition ' + (chatMode === 'chat' ? 'bg-violet-500/25 text-white' : 'text-white/45')}>{t('Oddiy chat')}</button>
@@ -800,7 +864,7 @@ export default function App() {
       <p className="mt-2 text-[10px] text-white/35">{chatMode === 'research' ? t('Manbalar suhbat tarixida saqlanadi. Web qidiruv 2 kredit sarflaydi.') : t('Suhbat tarixi profilingizda saqlanadi.')}</p>
     </Screen>
   } else if (screen === 'image') {
-    body = <Screen backLabel={t('Orqaga')} title="AI Image" onBack={() => setScreen(null)}>
+    body = <Screen backLabel={t('Orqaga')} title={t('AI Image')} onBack={() => setScreen(null)}>
       <div className="mb-3 flex items-center justify-between"><Status>{t('1 rasm = 5 kredit')}</Status><span className="text-xs text-white/50">{profile ? profile.credits + ' kredit' : '— kredit'}</span></div>
       <form onSubmit={createImage} className="space-y-3">
         <textarea value={imagePrompt} onChange={event => setImagePrompt(event.target.value)} maxLength={1500} rows={4} placeholder={t('Qanday rasm yaratilsin? Batafsil tasvir yozing...')} className="w-full resize-none rounded-xl border border-white/10 bg-white/5 p-3 text-sm outline-none placeholder:text-white/30 focus:border-violet-400/50" />
@@ -810,7 +874,7 @@ export default function App() {
       {imageResult && <div className="mt-4 space-y-2"><img src={imageResult} alt="NEURA AI yaratgan rasm" className="w-full rounded-2xl border border-white/10" /><a href={imageResult} download="neura-ai-image.png" className="block rounded-xl border border-white/10 p-3 text-center text-sm">{t('Rasmni saqlash')}</a></div>}
     </Screen>
   } else if (screen === 'voice') {
-    body = <Screen backLabel={t('Orqaga')} title="AI Voice" onBack={() => setScreen(null)}>
+    body = <Screen backLabel={t('Orqaga')} title={t('AI Voice')} onBack={() => setScreen(null)}>
       <div className="mb-3 flex items-center justify-between"><Status>{t('1 audio = 2 kredit')}</Status><span className="text-xs text-white/50">{profile ? profile.credits + ' kredit' : '— kredit'}</span></div>
       <form onSubmit={createVoice} className="space-y-3">
         <textarea value={voiceText} onChange={event => setVoiceText(event.target.value)} maxLength={3000} rows={5} placeholder={t('Ovozga aylantiriladigan matnni kiriting...')} className="w-full resize-none rounded-xl border border-white/10 bg-white/5 p-3 text-sm outline-none placeholder:text-white/30 focus:border-cyan-400/50" />
@@ -821,7 +885,7 @@ export default function App() {
     </Screen>
   } else if (screen === 'docs' || screen === 'code') {
     const documentsMode = screen === 'docs'
-    body = <Screen backLabel={t('Orqaga')} title={documentsMode ? 'AI Documents' : 'AI Coding'} onBack={() => setScreen(null)}>
+    body = <Screen backLabel={t('Orqaga')} title={t(documentsMode ? 'AI Documents' : 'AI Coding')} onBack={() => setScreen(null)}>
       <div className="mb-3 flex items-center justify-between"><Status>{t('1 so‘rov = 1 kredit')}</Status><span className="text-xs text-white/50">{profile ? profile.credits + ' kredit' : '— kredit'}</span></div>
       <form onSubmit={runWorkspace} className="space-y-3">
         <textarea value={workspacePrompt} onChange={event => setWorkspacePrompt(event.target.value)} maxLength={6000} rows={8} placeholder={t(documentsMode ? 'Hujjat matnini shu yerga joylang (6000 belgigacha)...' : 'Vazifani yozing yoki kodingizni joylang. Masalan: xatoni top va tuzatilgan variantni tushuntir...')} className="w-full resize-y rounded-xl border border-white/10 bg-white/5 p-3 text-sm outline-none placeholder:text-white/30 focus:border-violet-400/50" />
@@ -832,20 +896,20 @@ export default function App() {
       <p className="mt-3 text-[10px] text-white/35">{documentsMode ? 'Hozircha matnni joylash orqali ishlaydi; PDF/DOCX fayl yuklash keyingi bosqichda.' : 'Kod tahlil qilinadi, lekin loyiha ichida avtomatik bajarilmaydi.'}</p>
     </Screen>
   } else if (tool) {
-    body = <Screen backLabel={t('Orqaga')} title={tool.name} onBack={() => setScreen(null)}>
+    body = <Screen backLabel={t('Orqaga')} title={t(tool.name)} onBack={() => setScreen(null)}>
       <div className={card + ' p-5'}>
         <div className={'mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br ' + tool.gradient}><Icon name={tool.id} /></div>
-        <p className="mb-3 text-sm text-white/70">{tool.desc}</p>
-        {tool.active ? <Status>Ulangan</Status> : <Status>Keyingi bosqich</Status>}
+        <p className="mb-3 text-sm text-white/70">{t(tool.desc)}</p>
+        {tool.active ? <Status>{t('Ulangan')}</Status> : <Status>Keyingi bosqich</Status>}
         <p className="mt-3 text-xs text-white/40">{tool.active ? 'Ushbu vosita backend API orqali ishlaydi.' : 'Bu vosita provayderi va server integratsiyasi tugagach ishga tushadi.'}</p>
       </div>
     </Screen>
   } else if (screen && INFO[screen]) {
-    body = <Screen backLabel={t('Orqaga')} title={INFO[screen].title} onBack={() => setScreen(null)}><div className={card + ' p-5 text-sm text-white/70'}>{t(INFO[screen].text)}<div className="mt-3"><Status>Keyingi bosqich</Status></div></div></Screen>
+    body = <Screen backLabel={t('Orqaga')} title={t(INFO[screen].title)} onBack={() => setScreen(null)}><div className={card + ' p-5 text-sm text-white/70'}>{t(INFO[screen].text)}{screen !== 'settings' && <div className="mt-3"><Status>{t('Keyingi bosqich')}</Status></div>}</div></Screen>
   } else if (tab === 'home') {
     body = <div className="p-4">
       <p className="text-sm text-white/50">{t('Salom,')}</p><h1 className="mb-4 text-2xl font-bold">{userName}</h1>
-      <div className={card + ' mb-4 p-4'}><p className="mb-1 text-xs font-semibold uppercase tracking-wide text-cyan-300">Siz uchun</p><p className="text-sm font-medium">{role} · shaxsiy ish maydoni</p><p className="mt-1 text-xs leading-5 text-white/55">{interests.length ? 'Qiziqishlaringiz: ' + interests.slice(0, 3).join(' · ') : about || 'NEURA AI siz tanlagan yo‘nalishlar asosida tajribangizni moslashtiradi.'}</p></div>
+      <div className={card + ' mb-4 p-4'}><p className="mb-1 text-xs font-semibold uppercase tracking-wide text-cyan-300">{t('Siz uchun')}</p><p className="text-sm font-medium">{t(role)} · {t('shaxsiy ish maydoni')}</p><p className="mt-1 text-xs leading-5 text-white/55">{interests.length ? t('Qiziqishlaringiz:') + ' ' + interests.slice(0, 3).map(item => t(item)).join(' · ') : about || t('NEURA AI siz tanlagan yo‘nalishlar asosida tajribangizni moslashtiradi.')}</p></div>
       {authError && <div className="mb-4 rounded-xl border border-amber-400/20 bg-amber-400/10 p-3 text-xs text-amber-200">{authError}</div>}
       <div className={card + ' mb-5 flex items-center justify-between p-4'}>
         <div><p className="text-xs text-white/50">{t('Tarif')}</p><p className="font-semibold">{profile?.plan ?? 'FREE'}</p><p className="mt-1 text-xs text-white/50">{profile ? profile.credits + ' ' + t('kredit') : t('Kredit balansi ulanmoqda')}</p></div>
@@ -865,7 +929,7 @@ export default function App() {
       </div>
     </div>
   } else if (tab === 'discover') {
-    const filtered = TOOLS.filter(item => (item.name + item.desc).toLowerCase().includes(query.toLowerCase()))
+    const filtered = TOOLS.filter(item => (t(item.name) + t(item.desc)).toLowerCase().includes(query.toLowerCase()))
     body = <div className="p-4"><h2 className="mb-3 text-xl font-semibold">{t('Kashf qilish')}</h2>
       <input value={query} onChange={event => setQuery(event.target.value)} placeholder={t('Vosita qidirish...')} className="mb-4 w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm outline-none placeholder:text-white/30" />
       <div className="space-y-3">{filtered.map(item => <button key={item.id} onClick={() => item.id === 'chat' ? openChat(null, 'Umumiy chat') : setScreen(item.id)} className={card + ' flex w-full items-center gap-3 p-4 text-left active:opacity-70'}>
@@ -875,37 +939,37 @@ export default function App() {
     </div>
   } else if (tab === 'history') {
     body = <div className="p-4">
-      <div className="mb-4 flex items-center justify-between"><h2 className="text-xl font-semibold">Loyihalar</h2><Status>{projects.length}/50</Status></div>
+      <div className="mb-4 flex items-center justify-between"><h2 className="text-xl font-semibold">{t('Loyihalar')}</h2><Status>{projects.length}/50</Status></div>
       <form onSubmit={createProject} className={card + ' mb-3 flex gap-2 p-3'}>
-        <input value={projectName} onChange={event => setProjectName(event.target.value)} maxLength={60} placeholder="Yangi loyiha nomi..." className="min-w-0 flex-1 bg-transparent px-2 text-sm outline-none placeholder:text-white/35" />
+        <input value={projectName} onChange={event => setProjectName(event.target.value)} maxLength={60} placeholder={t('Yangi loyiha nomi...')} className="min-w-0 flex-1 bg-transparent px-2 text-sm outline-none placeholder:text-white/35" />
         <button disabled={!projectName.trim() || projectBusy} className="rounded-xl bg-gradient-to-r from-violet-500 to-cyan-400 px-4 py-2 text-sm font-bold text-black disabled:opacity-40">{projectBusy ? '…' : '+'}</button>
       </form>
       {projectError && <p className="mb-3 rounded-xl bg-red-500/10 p-3 text-xs text-red-300">{projectError}</p>}
       <button onClick={() => openChat(null, 'Umumiy chat')} className={card + ' mb-3 flex w-full items-center gap-3 p-4 text-left'}>
         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500/25 to-cyan-400/20"><Icon name="chat" size={20} /></div>
-        <div className="min-w-0 flex-1"><p className="text-sm font-semibold">Umumiy chat</p><p className="text-xs text-white/45">Loyihaga biriktirilmagan suhbatlar</p></div><Icon name="next" size={16} />
+        <div className="min-w-0 flex-1"><p className="text-sm font-semibold">{t('Umumiy chat')}</p><p className="text-xs text-white/45">{t('Loyihaga biriktirilmagan suhbatlar')}</p></div><Icon name="next" size={16} />
       </button>
-      {!projectsLoaded ? <p className="py-6 text-center text-xs text-white/40">Loyihalar yuklanmoqda…</p> : projects.length === 0 ? <div className={card + ' p-6 text-center text-sm text-white/50'}>Hozircha loyiha yo‘q. Yuqoridan birinchi loyihangizni yarating.</div> :
+      {!projectsLoaded ? <p className="py-6 text-center text-xs text-white/40">{t('Loyihalar yuklanmoqda…')}</p> : projects.length === 0 ? <div className={card + ' p-6 text-center text-sm text-white/50'}>{t('Hozircha loyiha yo‘q. Yuqoridan birinchi loyihangizni yarating.')}</div> :
         <div className="space-y-2">{projects.map(project => <div key={project.id} className={card + ' flex items-center gap-2 p-3'}>
           {editingProjectId === project.id ? <form onSubmit={event => renameProject(event, project.id)} className="flex min-w-0 flex-1 gap-2">
             <input autoFocus value={editingProjectName} onChange={event => setEditingProjectName(event.target.value)} maxLength={60} className="min-w-0 flex-1 rounded-lg border border-white/10 bg-white/5 px-2 py-2 text-sm outline-none focus:border-violet-400/50" />
-            <button type="submit" disabled={!editingProjectName.trim() || projectBusy} className="rounded-lg bg-cyan-300/15 px-3 text-xs text-cyan-200 disabled:opacity-40">Saqlash</button>
+            <button type="submit" disabled={!editingProjectName.trim() || projectBusy} className="rounded-lg bg-cyan-300/15 px-3 text-xs text-cyan-200 disabled:opacity-40">{t('Saqlash')}</button>
             <button type="button" onClick={() => setEditingProjectId(null)} className="rounded-lg px-2 text-xs text-white/45">✕</button>
           </form> : <>
             <button onClick={() => openChat(project.id, project.name)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400/20 to-violet-500/20"><Icon name="folder" size={19} /></div>
-              <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{project.name}</p><p className="text-[10px] text-white/40">Yangilangan: {new Date(project.updated_at).toLocaleDateString()}</p></div>
+              <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{project.name}</p><p className="text-[10px] text-white/40">{t('Yangilangan:')} {new Date(project.updated_at).toLocaleDateString(language === 'ru' ? 'ru-RU' : language === 'en' ? 'en-US' : 'uz-UZ')}</p></div>
             </button>
-            <button type="button" disabled={projectBusy} onClick={() => { setEditingProjectId(project.id); setEditingProjectName(project.name) }} aria-label="Loyiha nomini o‘zgartirish" className="rounded-lg p-2 text-white/35 hover:bg-cyan-300/10 hover:text-cyan-200 disabled:opacity-40"><Icon name="edit" size={16} /></button>
-            <button type="button" disabled={projectBusy} onClick={() => { void deleteProject(project.id) }} aria-label="Loyihani o‘chirish" className="rounded-lg p-2 text-white/35 hover:bg-red-400/10 hover:text-red-300 disabled:opacity-40"><Icon name="trash" size={16} /></button>
+            <button type="button" disabled={projectBusy} onClick={() => { setEditingProjectId(project.id); setEditingProjectName(project.name) }} aria-label={t('Loyiha nomini o‘zgartirish')} className="rounded-lg p-2 text-white/35 hover:bg-cyan-300/10 hover:text-cyan-200 disabled:opacity-40"><Icon name="edit" size={16} /></button>
+            <button type="button" disabled={projectBusy} onClick={() => { void deleteProject(project.id) }} aria-label={t('Loyihani o‘chirish')} className="rounded-lg p-2 text-white/35 hover:bg-red-400/10 hover:text-red-300 disabled:opacity-40"><Icon name="trash" size={16} /></button>
           </>}
         </div>)}</div>}
     </div>
   } else {
     body = <div className="p-4">
       <div className="mb-5 flex items-center gap-3"><div className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-cyan-400 text-xl font-bold text-black">{userName[0]?.toUpperCase()}</div><div><p className="font-semibold">{userName}</p><p className="text-xs text-white/50">{profile?.username ? '@' + profile.username : unsafeUser?.username ? '@' + unsafeUser.username : 'Telegram foydalanuvchi'}</p></div></div>
-      <div className="mb-4 grid grid-cols-2 gap-2"><div className={card + ' p-3'}><p className="text-xs text-white/45">Tarif</p><p className="font-semibold">{profile?.plan ?? 'FREE'}</p></div><div className={card + ' p-3'}><p className="text-xs text-white/45">Kredit</p><p className="font-semibold">{profile?.credits ?? '—'}</p></div></div>
-      <div className={card + ' mb-3 p-4'}><p className="mb-2 text-sm font-medium">{t('Til')}</p><div className="grid grid-cols-3 gap-2">{(['en','ru','uz'] as Language[]).map(code => <button key={code} onClick={() => setLanguage(code)} className={'rounded-xl border px-3 py-2 text-sm font-semibold ' + (language === code ? 'border-cyan-300 bg-cyan-300/15 text-cyan-200' : 'border-white/10 bg-white/5 text-white/60')}>{code.toUpperCase()}</button>)}</div></div><div className="space-y-2">{Object.entries(INFO).map(([key, value]) => <button key={key} onClick={() => setScreen(key)} className={card + ' flex w-full items-center justify-between px-4 py-3 text-sm active:opacity-70'}>{value.title}<Icon name="next" size={16} /></button>)}<button onClick={() => setScreen('help')} className={card + ' flex w-full items-center justify-between px-4 py-3 text-sm active:opacity-70'}>{t('Yordam')}<Icon name="next" size={16} /></button></div>
+      <div className="mb-4 grid grid-cols-2 gap-2"><div className={card + ' p-3'}><p className="text-xs text-white/45">{t('Tarif')}</p><p className="font-semibold">{profile?.plan ?? 'FREE'}</p></div><div className={card + ' p-3'}><p className="text-xs text-white/45">{t('Kredit')}</p><p className="font-semibold">{profile?.credits ?? '—'}</p></div></div>
+      <div className={card + ' mb-3 p-4'}><p className="mb-2 text-sm font-medium">{t('Til')}</p><div className="grid grid-cols-3 gap-2">{(['en','ru','uz'] as Language[]).map(code => <button key={code} onClick={() => changeLanguage(code)} className={'rounded-xl border px-3 py-2 text-sm font-semibold ' + (language === code ? 'border-cyan-300 bg-cyan-300/15 text-cyan-200' : 'border-white/10 bg-white/5 text-white/60')}>{code.toUpperCase()}</button>)}</div></div><div className="space-y-2">{Object.entries(INFO).map(([key, value]) => <button key={key} onClick={() => setScreen(key)} className={card + ' flex w-full items-center justify-between px-4 py-3 text-sm active:opacity-70'}>{t(value.title)}<Icon name="next" size={16} /></button>)}<button onClick={() => setScreen('help')} className={card + ' flex w-full items-center justify-between px-4 py-3 text-sm active:opacity-70'}>{t('Yordam')}<Icon name="next" size={16} /></button></div>
     </div>
   }
 
