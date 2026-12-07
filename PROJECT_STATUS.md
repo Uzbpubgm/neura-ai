@@ -37,7 +37,7 @@
 - PDF/DOCX file upload and parsing (document mode currently accepts pasted text).
 - Telegram Stars payments, subscription enforcement, and refunds.
 - Referral links and reward logic.
-- Telegram bot webhook, /start and /help commands, and menu-button setup.
+- Public Telegram webhook URL and end-to-end bot command verification (route and setup script are implemented; Vercel SSO currently blocks direct Telegram access to the Preview URL).
 - Production deployment and merge to main.
 
 ## Next steps
