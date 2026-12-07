@@ -8,7 +8,7 @@ function validSecret(received: string | string[] | undefined, expected: string):
   return a.length === b.length && timingSafeEqual(a, b)
 }
 
-async function sendTelegramMessage(chatId: number, text: string, url: string, buttonText = 'NEURA AI’ni ochish') {
+async function sendTelegramMessage(chatId: number, text: string, url: string, buttonText = '🚀 NEURA AI') {
   const token = process.env.TELEGRAM_BOT_TOKEN2 || process.env.TELEGRAM_BOT_TOKEN
   if (!token) throw new Error('TELEGRAM_BOT_TOKEN is not configured')
   const response = await fetch('https://api.telegram.org/bot' + token + '/sendMessage', {
@@ -48,28 +48,28 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     const language = languageCode === 'en' || languageCode === 'ru' ? languageCode : 'uz'
     const messages = {
       uz: {
-        open: 'NEURA AI ilovasini ochish',
-        start: 'Assalomu alaykum! NEURA AI botiga xush kelibsiz.\\n\\nNEURA AI — sun’iy intellekt vositalari bir joyda. Ilovani ochish uchun /app buyrug‘ini yuboring yoki pastdagi tugmani bosing.\\n\\nYordam: /help',
-        app: 'NEURA AI — AI vositalari bir joyda. Siz quyidagilardan foydalanishingiz mumkin:\\n\\n• AI Chat — savollar, matn yozish va tarjima\\n• AI Image — matn tavsifidan rasm yaratish\\n• AI Voice — matnni ovozga aylantirish\\n• AI Documents — joylangan matnni tahlil qilish\\n• AI Coding — kod yozish va xatolarni tushuntirish\\n\\nQulayliklar: EN / RU / UZ interfeys, kredit balansi va Telegram ichida tezkor foydalanish. Ayrim vositalar yoki imkoniyatlar hali ishlab chiqilmoqda.\\n\\nIlovani ochish uchun pastdagi tugmani bosing.',
-        help: 'NEURA AI — buyruqlar va yordam\\n\\n/start — botni boshlash\\n/app — ilova imkoniyatlari va ilovani ochish\\n/help — buyruqlar va ma’lumotlar\\n/support — qo‘llab-quvvatlash (tez orada)\\n\\nTil: bot Telegram tilini avtomatik aniqlaydi (UZ / EN / RU). Ilova ichida tilni profil bo‘limidan almashtirish mumkin.\\n\\nAI vositalari va kreditlar haqida ma’lumot ilova ichida ko‘rsatiladi.',
-        support: 'NEURA AI Support bo‘limi hozircha tayyorlanmoqda. Murojaat yuborish imkoniyati keyingi bosqichda qo‘shiladi.',
-        unknown: 'Buyruq topilmadi. Mavjud buyruqlar: /start, /app, /help, /support.'
+        open: '🚀 NEURA AI',
+        start: '👋 Salom! NEURA AI’ga xush kelibsiz.\n🤖 AI vositalari — bir joyda.\n🚀 /app — ilovani ochish\nℹ️ /help — yordam',
+        app: '🚀 NEURA AI\n💬 AI Chat — savol-javob\n🎨 AI Image — rasm yaratish\n🎙️ AI Voice — matnni ovozga aylantirish\n📄 AI Documents — matn tahlili\n💻 AI Coding — kod yozish\n👇 Ilovani ochish uchun tugmani bosing.',
+        help: 'ℹ️ Buyruqlar:\n/start — boshlash\n/app — ilovani ochish\n/help — yordam\n/support — qo‘llab-quvvatlash',
+        support: '🛟 Support xizmati tez orada ishga tushadi.',
+        unknown: '❔ Buyruq topilmadi. /start, /app, /help yoki /support dan foydalaning.'
       },
       en: {
-        open: 'Open NEURA AI',
-        start: 'Welcome to NEURA AI!\\n\\nNEURA AI brings AI tools together in one place. Send /app or tap the button below to open the Mini App.\\n\\nHelp: /help',
-        app: 'NEURA AI — AI tools in one place. Available features include:\\n\\n• AI Chat — questions, writing and translation\\n• AI Image — generate images from text prompts\\n• AI Voice — convert text to speech\\n• AI Documents — analyze pasted text\\n• AI Coding — write code and explain errors\\n\\nConveniences: EN / RU / UZ interface, credit balance and quick access inside Telegram. Some tools or capabilities are still in development.\\n\\nTap the button below to open the app.',
-        help: 'NEURA AI — commands and help\\n\\n/start — start the bot\\n/app — app features and launch button\\n/help — commands and information\\n/support — customer support (coming soon)\\n\\nLanguage: the bot detects your Telegram language (UZ / EN / RU). Change the app language in your profile.',
-        support: 'NEURA AI Support is being prepared. The ability to send a support request will be added later.',
-        unknown: 'Command not found. Available commands: /start, /app, /help, /support.'
+        open: '🚀 NEURA AI',
+        start: '👋 Welcome to NEURA AI!\n🤖 AI tools in one place.\n🚀 /app — open the app\nℹ️ /help — help',
+        app: '🚀 NEURA AI\n💬 AI Chat — ask anything\n🎨 AI Image — create images\n🎙️ AI Voice — text to speech\n📄 AI Documents — analyze text\n💻 AI Coding — write code\n👇 Tap below to open the app.',
+        help: 'ℹ️ Commands:\n/start — get started\n/app — open the app\n/help — help\n/support — support',
+        support: '🛟 Support is coming soon.',
+        unknown: '❔ Command not found. Try /start, /app, /help or /support.'
       },
       ru: {
-        open: 'Открыть NEURA AI',
-        start: 'Добро пожаловать в NEURA AI!\\n\\nNEURA AI объединяет AI-инструменты в одном месте. Отправьте /app или нажмите кнопку ниже, чтобы открыть Mini App.\\n\\nПомощь: /help',
-        app: 'NEURA AI — AI-инструменты в одном месте. Доступные возможности:\\n\\n• AI Chat — вопросы, тексты и перевод\\n• AI Image — создание изображений по текстовому описанию\\n• AI Voice — преобразование текста в речь\\n• AI Documents — анализ вставленного текста\\n• AI Coding — написание кода и объяснение ошибок\\n\\nУдобства: интерфейс EN / RU / UZ, баланс кредитов и быстрый доступ в Telegram. Некоторые инструменты или функции ещё разрабатываются.\\n\\nНажмите кнопку ниже, чтобы открыть приложение.',
-        help: 'NEURA AI — команды и помощь\\n\\n/start — начать работу с ботом\\n/app — возможности приложения и кнопка запуска\\n/help — команды и информация\\n/support — поддержка (скоро)\\n\\nЯзык: бот автоматически определяет язык Telegram (UZ / EN / RU). Язык приложения можно изменить в профиле.',
-        support: 'Раздел поддержки NEURA AI пока готовится. Возможность отправить обращение будет добавлена позже.',
-        unknown: 'Команда не найдена. Доступные команды: /start, /app, /help, /support.'
+        open: '🚀 NEURA AI',
+        start: '👋 Добро пожаловать в NEURA AI!\n🤖 AI-инструменты в одном месте.\n🚀 /app — открыть приложение\nℹ️ /help — помощь',
+        app: '🚀 NEURA AI\n💬 AI Chat — вопросы и ответы\n🎨 AI Image — создание изображений\n🎙️ AI Voice — озвучка текста\n📄 AI Documents — анализ текста\n💻 AI Coding — написание кода\n👇 Нажмите кнопку ниже.',
+        help: 'ℹ️ Команды:\n/start — начать\n/app — открыть приложение\n/help — помощь\n/support — поддержка',
+        support: '🛟 Поддержка скоро появится.',
+        unknown: '❔ Команда не найдена. Используйте /start, /app, /help или /support.'
       }
     }[language]
     if (command === '/start') {
