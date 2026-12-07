@@ -29,6 +29,11 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     if (action === 'create') {
       const name = typeof body.name === 'string' ? body.name.trim() : ''
       if (!name || name.length > 60) return res.status(400).json({ error: 'Project name must contain 1–60 characters' })
+      const { count, error: countError } = await db.from('projects')
+        .select('id', { count: 'exact', head: true })
+        .eq('telegram_id', user.id)
+      if (countError) throw new Error('Project limit check failed: ' + countError.message)
+      if ((count ?? 0) >= 50) return res.status(409).json({ error: 'A maximum of 50 projects is allowed' })
       const { data, error } = await db.from('projects')
         .insert({ telegram_id: user.id, name })
         .select('id, name, created_at, updated_at')
