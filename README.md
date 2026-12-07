@@ -25,6 +25,10 @@ NEURA AI is a Telegram Mini App built with React, TypeScript, Vite, Tailwind CSS
 3. Redeploy the Preview deployment after setting the variables.
 4. Configure the Telegram bot Mini App URL to the tested Preview URL only after access protection is configured for intended testers.
 
+## Telegram bot setup
+
+After configuring the Preview environment variables and making both the Mini App URL and webhook endpoint publicly reachable over HTTPS, run `npm run telegram:setup` with the required environment variables available locally. This registers `/start`, `/app`, and `/help`, sets the webhook secret, and adds the Mini App menu button. Do not run this against the production bot until the Preview bot and URL have been verified.
+
 ## Local development
 
 Run npm install and npm run dev from the repository root. Copy the server environment template into a local, untracked environment file for API testing. Do not commit real credentials.
