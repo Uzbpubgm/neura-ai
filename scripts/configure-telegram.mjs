@@ -7,6 +7,7 @@ if (!token || !secret || !appUrl) {
   throw new Error('Set TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET, and TELEGRAM_MINI_APP_URL before setup.')
 }
 if (!/^https:\/\//.test(appUrl)) throw new Error('TELEGRAM_MINI_APP_URL must use HTTPS.')
+if (!/^[A-Za-z0-9_-]{1,256}$/.test(secret)) throw new Error('TELEGRAM_WEBHOOK_SECRET must use 1–256 letters, numbers, underscores, or hyphens.')
 
 const webhookUrl = (process.env.TELEGRAM_WEBHOOK_URL || (deploymentUrl && deploymentUrl + '/api/telegram-webhook'))
 if (!webhookUrl || !/^https:\/\//.test(webhookUrl)) {
