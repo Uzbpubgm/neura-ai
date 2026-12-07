@@ -22,12 +22,14 @@ async function openAIRequest(path: string, payload: unknown): Promise<Record<str
   return result as Record<string, unknown>
 }
 
-export async function generateChatReply(prompt: string, history: OpenAIMessage[], mode: 'chat' | 'coding' | 'documents' = 'chat'): Promise<string> {
+export async function generateChatReply(prompt: string, history: OpenAIMessage[], mode: 'chat' | 'coding' | 'documents' = 'chat', language: 'uz' | 'en' | 'ru' = 'uz'): Promise<string> {
+  const languageName = language === 'en' ? 'English' : language === 'ru' ? 'Russian' : 'Uzbek (Latin script)'
+  const personality = `Always reply in ${languageName}, regardless of the language of the prompt, unless the user explicitly asks for a different target language. Use clear, natural, correctly written language. Be emotionally aware and supportive: acknowledge the user's tone and concerns, respond with tact, and avoid cold or dismissive phrasing. Never claim to have real feelings, consciousness, or human experiences. Keep replies concise unless detail is needed. For users under 18, keep content age-appropriate and do not provide graphic self-harm or sexual content, or instructions for dangerous activities, weapons, intoxicants, gambling, or evading safety rules.`
   const systemPrompt = mode === 'coding'
-    ? 'You are NEURA AI Coding, a careful senior software engineering assistant. Explain assumptions, provide correct code, and flag anything that must be tested. Never claim code was executed unless it was.'
+    ? 'You are NEURA AI Coding, a careful software engineering assistant. Explain assumptions, provide correct code, and flag anything that must be tested. Never claim code was executed unless it was. ' + personality
     : mode === 'documents'
-      ? 'You are NEURA AI Documents, a precise document analysis assistant. Summarize only the supplied content, distinguish facts from assumptions, and state when the provided text does not contain an answer.'
-      : 'You are NEURA AI, a concise and accurate multilingual AI assistant. Reply in the language used by the user.'
+      ? 'You are NEURA AI Documents, a precise document analysis assistant. Summarize only the supplied content, distinguish facts from assumptions, and state when the provided text does not contain an answer. ' + personality
+      : 'You are NEURA AI, a concise and accurate multilingual AI assistant. ' + personality
   const result = await openAIRequest('chat/completions', {
     model: process.env.OPENAI_CHAT_MODEL || 'gpt-4o-mini',
     messages: [
@@ -82,9 +84,12 @@ export type ResearchCitation = { title: string; url: string }
 export async function generateWebResearch(
   prompt: string,
   history: OpenAIMessage[],
+  language: 'uz' | 'en' | 'ru' = 'uz',
 ): Promise<{ reply: string; citations: ResearchCitation[] }> {
+  const languageName = language === 'en' ? 'English' : language === 'ru' ? 'Russian' : 'Uzbek (Latin script)'
   const system = [
     'You are NEURA AI Research, a careful multilingual research assistant.',
+    'Always answer in ' + languageName + ' unless the user explicitly asks for a different target language. Be emotionally aware and tactful, but never claim to have real feelings or human experiences. Keep content age-appropriate for users under 18; do not provide graphic self-harm or sexual content, or instructions for dangerous activities, weapons, intoxicants, gambling, or evading safety rules.',
     'Use web search to investigate the user question. Prefer primary and authoritative sources, verify dates, and distinguish confirmed facts from uncertainty.',
     'Summarize in the user\'s language. Never invent sources, quotes, dates, or statistics.',
     'Cite sources using the web search citation annotations. If sources disagree, explain the disagreement.',
@@ -97,7 +102,7 @@ export async function generateWebResearch(
     { role: 'user', content: prompt },
   ]
   const result = await openAIRequest('responses', {
-    model: process.env.OPENAI_WEB_SEARCH_MODEL || 'gpt-5.5',
+    model: process.env.OPENAI_WEB_SEARCH_MODEL || 'gpt-6.2-astra',
     tools: [{ type: 'web_search', search_context_size: 'medium' }],
     tool_choice: 'required',
     include: ['web_search_call.action.sources'],
@@ -133,7 +138,7 @@ export async function generateWebResearch(
       for (const annotation of part.annotations as Array<Record<string, unknown>>) {
         if (annotation.type !== 'url_citation' || !annotation.url_citation || typeof annotation.url_citation !== 'object') continue
         const citation = annotation.url_citation as Record<string, unknown>
-        addCitation(citation.title, citation.url)
+        addCitation(annotation.title ?? citation.title, annotation.url ?? citation.url)
       }
     }
   }
