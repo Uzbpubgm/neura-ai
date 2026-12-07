@@ -20,6 +20,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     const user = verifyTelegramInitData(body.initData, token)
     telegramId = user.id
     await upsertTelegramUser(user)
+    const mode = body.mode === 'coding' || body.mode === 'documents' ? body.mode : 'chat'
     const history = Array.isArray(body.history)
       ? body.history.filter((item): item is HistoryItem =>
           !!item && typeof item === 'object' &&
@@ -29,7 +30,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       : []
     const credits = await reserveCredits(user.id, 1, 'chat')
     reserved = true
-    const reply = await generateChatReply(body.prompt.trim(), history)
+    const reply = await generateChatReply(body.prompt.trim(), history, mode)
     const { error: historyError } = await database().from('chat_messages').insert([
       { telegram_id: user.id, role: 'user', content: body.prompt.trim() },
       { telegram_id: user.id, role: 'assistant', content: reply },
