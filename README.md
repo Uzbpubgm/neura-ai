@@ -55,3 +55,7 @@ Run npm install and npm run dev from the repository root. Copy the server enviro
 ## Not yet implemented
 
 Video generation, speech transcription, document upload and extraction, payment processing (including Telegram Stars), and referral rewards still require separate provider integrations and product decisions. The UI must not represent these as active until their server-side flows are implemented and tested.
+
+## Product roadmap
+
+See [docs/NEURA_AI_PRODUCT_ROADMAP.md](docs/NEURA_AI_PRODUCT_ROADMAP.md) for the research-backed product direction, prioritized implementation phases, Telegram-native opportunities, design principles, and release quality gates.
