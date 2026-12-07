@@ -208,6 +208,8 @@ const ICON_PATHS: Record<string, string> = {
   home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z',
   discover: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M15 9l-2 5-5 1 2-5z',
   history: 'M12 7v5l3 2 M4 12a8 8 0 1 0 3-6 M4 4v4h4',
+  folder: 'M3 6h7l2 2h9v11H3z M3 10h18',
+  trash: 'M4 7h16 M10 11v6 M14 11v6 M6 7l1 14h10l1-14 M9 7V4h6v3',
   user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21a8 8 0 0 1 16 0',
   back: 'M15 5l-7 7 7 7',
   next: 'M9 5l7 7-7 7',
