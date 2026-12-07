@@ -859,7 +859,7 @@ export default function App() {
     try {
       const result = await postApi<{ reply: string; credits: number; citations?: Citation[] }>('/api/chat', {
         initData, prompt, history, projectId: activeProjectId,
-        mode: chatMode, language,
+        mode: action === 'retry' ? chatMode : 'chat', language,
       })
       setMessages(current => [...current,
         { role: 'user', content: action === 'retry' ? originalPrompt : action === 'translate' ? t('Tarjima qilish') : t('Qisqartirish') },
