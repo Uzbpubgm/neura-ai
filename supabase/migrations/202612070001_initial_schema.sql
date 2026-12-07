@@ -66,3 +66,18 @@ revoke all on function public.consume_telegram_credits(bigint, integer, text) fr
 revoke all on function public.refund_telegram_credits(bigint, integer, text) from public, anon, authenticated;
 grant execute on function public.consume_telegram_credits(bigint, integer, text) to service_role;
 grant execute on function public.refund_telegram_credits(bigint, integer, text) to service_role;
+
+ 
+create table if not exists public.chat_messages (
+  id bigint generated always as identity primary key,
+  telegram_id bigint not null references public.telegram_users(telegram_id) on delete cascade,
+  role text not null check (role in ('user', 'assistant')),
+  content text not null check (char_length(content) between 1 and 6000),
+  created_at timestamptz not null default now()
+);
+
+create index if not exists chat_messages_telegram_created_idx
+  on public.chat_messages (telegram_id, created_at desc);
+
+alter table public.chat_messages enable row level security;
+revoke all on public.chat_messages from anon, authenticated;
