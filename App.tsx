@@ -238,6 +238,7 @@ const COPY: Record<Language, Record<string, string>> = {
     "Manbalar bilan internet qidiruvi": "Web search with sources",
     "Rasm yaratish uchun prompt yozing.": "Describe the image you want to create.",
     "Rasm yaratish uchun OpenAI hisobida tasvir yaratish ruxsati talab qilinishi mumkin.": "Image generation may require image-generation access on the OpenAI account.",
+    'Xabar yuborish':'Send message',
     'kredit':'credits'
   },
   ru: {
@@ -469,6 +470,7 @@ const COPY: Record<Language, Record<string, string>> = {
     "Manbalar bilan internet qidiruvi": "Поиск в интернете с источниками",
     "Rasm yaratish uchun prompt yozing.": "Опишите изображение, которое хотите создать.",
     "Rasm yaratish uchun OpenAI hisobida tasvir yaratish ruxsati talab qilinishi mumkin.": "Для генерации изображений может потребоваться доступ к этой функции в аккаунте OpenAI.",
+    'Xabar yuborish':'Отправить сообщение',
     'kredit':'кредитов'
   }
 }
@@ -817,7 +819,7 @@ export default function App() {
     } finally { setWorkspaceLoading(false) }
   }
 
-  const onboarding = onboardingStep < 5 ? <main className="relative min-h-[100svh] overflow-hidden bg-[radial-gradient(ellipse_at_50%_-15%,rgba(124,58,237,.32),transparent_52%),radial-gradient(ellipse_at_100%_100%,rgba(34,211,238,.10),transparent_42%),#0b0b14] px-5 pb-8 pt-[max(24px,env(safe-area-inset-top))] text-white">
+  const onboarding = onboardingStep < 5 ? <main className="neura-onboarding relative min-h-[100svh] overflow-hidden bg-[radial-gradient(ellipse_at_50%_-15%,rgba(124,58,237,.32),transparent_52%),radial-gradient(ellipse_at_100%_100%,rgba(34,211,238,.10),transparent_42%),#0b0b14] px-5 pb-8 pt-[max(24px,env(safe-area-inset-top))] text-white">
     <div className="pointer-events-none absolute -left-24 top-1/3 h-64 w-64 rounded-full bg-violet-600/10 blur-3xl" />
     <div className="pointer-events-none absolute -right-24 bottom-10 h-64 w-64 rounded-full bg-cyan-400/10 blur-3xl" />
     <div className="relative mx-auto flex min-h-[calc(100svh-56px)] max-w-md flex-col">
