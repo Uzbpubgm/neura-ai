@@ -4,6 +4,7 @@ import type { FormEvent, ReactNode } from 'react'
 type Tab = 'home' | 'discover' | 'history' | 'profile'
 
 type Language = 'uz' | 'en' | 'ru'
+type ImageStyle = 'auto' | 'photo' | '3d' | 'anime' | 'illustration'
 const COPY: Record<Language, Record<string, string>> = {
   uz: {
     'AI vosital':'AI vositalari',
@@ -579,6 +580,7 @@ export default function App() {
   useEffect(() => { const container = document.getElementById('neura-chat-messages'); if (container) container.scrollTop = container.scrollHeight }, [messages, chatLoading])
   const [imagePrompt, setImagePrompt] = useState('')
   const [imageSize, setImageSize] = useState<'1024x1024' | '1024x1536' | '1536x1024'>('1024x1024')
+  const [imageStyle, setImageStyle] = useState<ImageStyle>('auto')
   const [imageResult, setImageResult] = useState('')
   const [imageLoading, setImageLoading] = useState(false)
   const [imageError, setImageError] = useState('')
@@ -762,7 +764,7 @@ export default function App() {
     setImageResult('')
     setImageLoading(true)
     try {
-      const result = await postApi<{ image: string; credits: number }>('/api/image', { initData, prompt, size: imageSize })
+      const result = await postApi<{ image: string; credits: number }>('/api/image', { initData, prompt, size: imageSize, style: imageStyle })
       setImageResult(result.image)
       tg?.HapticFeedback?.notificationOccurred?.('success')
       setProfile(current => current ? { ...current, credits: result.credits } : current)
@@ -925,6 +927,7 @@ export default function App() {
       <form onSubmit={createImage} className="space-y-3">
         <textarea value={imagePrompt} onChange={event => setImagePrompt(event.target.value)} maxLength={1500} rows={4} placeholder={t('Qanday rasm yaratilsin? Batafsil tasvir yozing...')} className="w-full resize-none rounded-xl border border-white/10 bg-white/5 p-3 text-sm outline-none placeholder:text-white/30 focus:border-violet-400/50" />
         <div className={card + ' p-3'}><p className="mb-2 text-xs font-medium text-white/60">{t('Rasm nisbati')}</p><div className="grid grid-cols-3 gap-2">{([['1024x1024','Kvadrat'],['1024x1536','Portret'],['1536x1024','Landshaft']] as const).map(([size,label]) => <button key={size} type="button" onClick={() => { haptic(); setImageSize(size) }} aria-pressed={imageSize === size} className={'rounded-xl border px-2 py-2 text-xs ' + (imageSize === size ? 'border-cyan-300/50 bg-cyan-300/10 text-cyan-100' : 'border-white/10 bg-white/5 text-white/55')}>{t(label)}</button>)}</div></div>
+        <div className={card + ' p-3'}><p className="mb-2 text-xs font-medium text-white/60">{t('Rasm uslubi')}</p><div className="grid grid-cols-3 gap-2">{([['auto','Avtomatik'],['photo','Fotorealistik'],['3d','3D'],['anime','Anime'],['illustration','Illustratsiya']] as const).map(([style,label]) => <button key={style} type="button" onClick={() => { haptic(); setImageStyle(style) }} aria-pressed={imageStyle === style} className={'rounded-xl border px-2 py-2 text-xs ' + (imageStyle === style ? 'border-violet-300/50 bg-violet-300/10 text-violet-100' : 'border-white/10 bg-white/5 text-white/55')}>{t(label)}</button>)}</div></div>
         <button disabled={imageLoading || !imagePrompt.trim()} className="w-full rounded-xl bg-gradient-to-r from-fuchsia-500 to-violet-500 px-4 py-3 text-sm font-semibold text-white disabled:opacity-40">{imageLoading ? t('Rasm yaratilmoqda…') : t('Rasm yaratish')}</button>
       </form>
       {imageError && <p className="mt-3 rounded-xl bg-red-500/10 p-3 text-xs text-red-300">{imageError}</p>}
