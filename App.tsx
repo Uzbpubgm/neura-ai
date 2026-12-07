@@ -93,7 +93,8 @@ const COPY: Record<Language, Record<string, string>> = {
     'Til va bildirishnoma sozlamalari keyingi bosqichda qo‘shiladi.':'Language and notification settings are coming soon.',
     'Yordam markazi va murojaatlarni boshqarish keyingi bosqichda qo‘shiladi.':'The help center and support requests are coming soon.',
     'kredit':'credits'
-    ru: {
+  },
+  ru: {
     'Orqaga':'Назад',
     'Tariflar':'Тарифы',
     'Sozlamalar':'Настройки',
@@ -178,6 +179,7 @@ const COPY: Record<Language, Record<string, string>> = {
     'Yordam markazi va murojaatlarni boshqarish keyingi bosqichda qo‘shiladi.':'Центр помощи и обращения в поддержку появятся позже.',
     'kredit':'кредитов'
   }
+}
 function translate(language: Language, value: string): string {
   return COPY[language][value] ?? value
 }
