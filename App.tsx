@@ -267,6 +267,26 @@ export default function App() {
   const [workspaceReply, setWorkspaceReply] = useState('')
   const [workspaceLoading, setWorkspaceLoading] = useState(false)
   const [workspaceError, setWorkspaceError] = useState('')
+  const [onboardingStep, setOnboardingStep] = useState<number>(() => window.localStorage.getItem('neura-onboarding-v1') === 'done' ? 5 : 0)
+  const [about, setAbout] = useState(() => window.localStorage.getItem('neura-about') || '')
+  const [interests, setInterests] = useState<string[]>(() => JSON.parse(window.localStorage.getItem('neura-interests') || '[]'))
+  const [role, setRole] = useState(() => window.localStorage.getItem('neura-role') || 'Student')
+  const [displayName, setDisplayName] = useState(() => window.localStorage.getItem('neura-display-name') || unsafeUser?.first_name || 'Bexa')
+  const interestOptions = [
+    ['💬','AI suhbat'],['📚','O‘qish va o‘rganish'],['💻','Dasturlash'],['🎨','Dizayn va ijod'],
+    ['🌍','Tillar'],['✍️','Matn yozish'],['📄','Hujjatlar'],['🧠','Shaxsiy rivojlanish'],
+    ['🎬','Kontent yaratish'],['📊','Loyiha va biznes']
+  ] as const
+  const roleOptions = ['Student','Developer','Designer','Content creator','Founder','Other']
+  const finishOnboarding = () => {
+    window.localStorage.setItem('neura-onboarding-v1','done')
+    window.localStorage.setItem('neura-about',about)
+    window.localStorage.setItem('neura-interests',JSON.stringify(interests))
+    window.localStorage.setItem('neura-role',role)
+    window.localStorage.setItem('neura-display-name',displayName.trim() || userName)
+    setOnboardingStep(5)
+  }
+  const toggleInterest = (item:string) => setInterests(current => current.includes(item) ? current.filter(value => value !== item) : [...current,item])
 
   useEffect(() => {
     tg?.ready?.()
@@ -369,6 +389,26 @@ export default function App() {
     } finally { setWorkspaceLoading(false) }
   }
 
+  const onboarding = onboardingStep < 5 ? <main className="relative min-h-[100svh] overflow-hidden bg-[radial-gradient(ellipse_at_15%_0%,#6651ff_0%,transparent_42%),linear-gradient(155deg,#1728a8_0%,#176ee9_48%,#35c8ee_100%)] px-5 pb-10 pt-[max(28px,env(safe-area-inset-top))] text-white">
+    <div className="mx-auto flex min-h-[88svh] max-w-md flex-col">
+      <div className="mb-8 flex items-center justify-between">
+        <div className="flex items-center gap-2"><div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/20 font-black">N</div><span className="text-lg font-bold tracking-wide">NEURA <span className="font-normal">AI</span></span></div>
+        {onboardingStep > 0 && <button onClick={finishOnboarding} className="rounded-full bg-white/20 px-4 py-2 text-sm font-medium">O‘tkazib yuborish</button>}
+      </div>
+      <div className="mb-8 flex gap-1.5">{[0,1,2,3,4].map(step => <div key={step} className={'h-1.5 flex-1 rounded-full ' + (step <= onboardingStep ? 'bg-white' : 'bg-white/25')} />)}</div>
+      <div className="flex flex-1 flex-col justify-center pb-8">
+        <div className="mb-6 flex justify-center"><div className="flex h-28 w-28 items-center justify-center rounded-[2rem] border border-white/40 bg-white/20 text-6xl shadow-2xl shadow-blue-950/20 backdrop-blur">✦</div></div>
+        {onboardingStep === 0 && <div className="text-center"><p className="mb-3 text-sm font-semibold uppercase tracking-[.22em] text-cyan-100">Your AI workspace</p><h1 className="text-4xl font-extrabold leading-tight">Salom! NEURA AI’ga xush kelibsiz ✨</h1><p className="mx-auto mt-5 max-w-xs text-base leading-7 text-blue-50">O‘qish, ijod va kundalik vazifalar uchun aqlli yordamchingiz.</p><div className="mt-8 space-y-3 text-left text-sm"><div className="rounded-2xl border border-white/20 bg-white/15 p-4">🤝 Shaxsiy AI yordamchi</div><div className="rounded-2xl border border-white/20 bg-white/15 p-4">⚡ Bir joyda foydali AI vositalari</div><div className="rounded-2xl border border-white/20 bg-white/15 p-4">🎯 Sizga mos tavsiyalar</div></div></div>}
+        {onboardingStep === 1 && <div><h1 className="text-center text-3xl font-extrabold leading-tight">O‘zingiz haqingizda ayting</h1><p className="mt-3 text-center text-blue-50">NEURA sizga mosroq yordam berishi uchun</p><textarea value={about} onChange={event=>setAbout(event.target.value)} maxLength={240} rows={4} placeholder="Masalan: Ingliz tili va dasturlashni o‘rganaman..." className="mt-8 w-full rounded-3xl border border-white/30 bg-white/20 p-4 text-base text-white outline-none placeholder:text-blue-100/80" /><p className="mt-2 text-right text-xs text-blue-100">{about.length}/240</p></div>}
+        {onboardingStep === 2 && <div><h1 className="text-center text-3xl font-extrabold">Nimalar sizni qiziqtiradi?</h1><p className="mt-3 text-center text-blue-50">Bir nechta yo‘nalishni tanlang</p><div className="mt-7 grid grid-cols-2 gap-3">{interestOptions.map(([emoji,label])=><button key={label} onClick={()=>toggleInterest(label)} className={'rounded-2xl border px-3 py-4 text-left text-sm font-semibold transition ' + (interests.includes(label) ? 'border-white bg-white text-blue-700 shadow-lg' : 'border-white/30 bg-white/15 text-white')}>{emoji} {label}</button>)}</div></div>}
+        {onboardingStep === 3 && <div><h1 className="text-center text-3xl font-extrabold">Sizning yo‘nalishingiz?</h1><p className="mt-3 text-center text-blue-50">Tavsiyalarni moslashtirish uchun</p><div className="mt-7 grid grid-cols-2 gap-3">{roleOptions.map(item=><button key={item} onClick={()=>setRole(item)} className={'rounded-2xl border px-4 py-4 text-sm font-semibold ' + (role===item ? 'border-white bg-white text-blue-700' : 'border-white/30 bg-white/15 text-white')}>{item==='Student'?'🎓':item==='Developer'?'💻':item==='Designer'?'🎨':item==='Content creator'?'🎬':item==='Founder'?'🚀':'✨'} {item}</button>)}</div></div>}
+        {onboardingStep === 4 && <div><h1 className="text-center text-3xl font-extrabold">Sizni nima deb chaqiray?</h1><p className="mt-3 text-center text-blue-50">Ismingizni kiriting</p><input value={displayName} onChange={event=>setDisplayName(event.target.value)} maxLength={32} placeholder="Ismingiz" className="mt-8 w-full rounded-full border border-white/30 bg-white/20 px-5 py-4 text-lg text-white outline-none placeholder:text-blue-100" /><p className="mt-3 text-center text-xs text-blue-100">Bu ism faqat ilova ichidagi profilingizda ko‘rinadi.</p></div>}
+      </div>
+      <button onClick={()=>onboardingStep===4 ? finishOnboarding() : setOnboardingStep(step=>Math.min(4,step+1))} className="w-full rounded-full bg-white py-4 text-base font-bold text-blue-700 shadow-xl shadow-blue-950/20">{onboardingStep===4?'✨ Boshlash':onboardingStep===0?'Boshlash':'Davom etish'} →</button>
+      <p className="mt-4 text-center text-[11px] text-white/75">NEURA AI · Your smart workspace</p>
+    </div>
+  </main> : null
+
   let body: ReactNode
   if (screen === 'chat') {
     body = <Screen backLabel={t('Orqaga')} title="AI Chat" onBack={() => setScreen(null)}>
@@ -470,6 +510,8 @@ export default function App() {
   }
 
   const navigation = [['home', 'Home'], ['discover', 'Discover'], ['history', 'History'], ['profile', 'Profile']] as const
+  if (onboarding) return onboarding
+
   return <div className="min-h-screen bg-[radial-gradient(ellipse_at_top,#2a1b5c_0%,#0b0b14_55%)] pb-24">
     {body}
     <nav className="fixed inset-x-0 bottom-0 flex justify-around border-t border-white/10 bg-[#0b0b14]/90 py-2 backdrop-blur" style={{ paddingBottom: 'max(8px, env(safe-area-inset-bottom))' }}>
