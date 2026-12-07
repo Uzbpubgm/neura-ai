@@ -25,6 +25,10 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     if (typeof body.prompt !== 'string' || !body.prompt.trim() || body.prompt.length > 6000) {
       return res.status(400).json({ error: 'Message must contain 1–6000 characters' })
     }
+    const truncateFromMessageId = body.truncateFromMessageId ?? null
+    if (truncateFromMessageId !== null && (typeof truncateFromMessageId !== 'string' || !uuidPattern.test(truncateFromMessageId))) {
+      return res.status(400).json({ error: 'A valid message ID is required' })
+    }
     const projectId = body.projectId ?? null
     if (projectId !== null && (typeof projectId !== 'string' || !uuidPattern.test(projectId))) {
       return res.status(400).json({ error: 'A valid project ID is required' })
@@ -35,6 +39,25 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     telegramId = user.id
     await upsertTelegramUser(user)
     const db = database()
+    let truncateCreatedAt: string | null = null
+    if (truncateFromMessageId) {
+      let targetQuery = db.from('chat_messages').select('id, created_at')
+        .eq('id', truncateFromMessageId).eq('telegram_id', user.id)
+      targetQuery = projectId ? targetQuery.eq('project_id', projectId) : targetQuery.is('project_id', null)
+      const { data: targetMessage, error: targetError } = await targetQuery.maybeSingle()
+      if (targetError) throw new Error('Message edit check failed: ' + targetError.message)
+      if (!targetMessage) return res.status(404).json({ error: 'Message not found' })
+      truncateCreatedAt = targetMessage.created_at
+    }
+    const truncateHistory = async () => {
+      if (!truncateCreatedAt) return
+      let deleteQuery = db.from('chat_messages').delete()
+        .eq('telegram_id', user.id).gte('created_at', truncateCreatedAt)
+      deleteQuery = projectId ? deleteQuery.eq('project_id', projectId) : deleteQuery.is('project_id', null)
+      const { error: deleteError } = await deleteQuery
+      if (deleteError) throw new Error('Could not update chat history: ' + deleteError.message)
+      truncateCreatedAt = null
+    }
     if (projectId) {
       const { data: project, error: projectError } = await db.from('projects')
         .select('id').eq('id', projectId).eq('telegram_id', user.id).maybeSingle()
@@ -70,7 +93,9 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         streamReply += token
         if (!res.destroyed) sendEvent(res, { type: 'delta', text: token })
       })
-      const { error: historyError } = await db.from('chat_messages').insert([
+      await truncateHistory()
+      await truncateHistory()
+    const { error: historyError } = await db.from('chat_messages').insert([
         { telegram_id: user.id, project_id: projectId, role: 'user', content: streamPrompt, citations: [] },
         { telegram_id: user.id, project_id: projectId, role: 'assistant', content: streamReply, citations: [] },
       ])
