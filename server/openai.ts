@@ -67,6 +67,7 @@ export async function generateSpeech(text: string): Promise<string> {
       model: process.env.OPENAI_TTS_MODEL || 'gpt-4o-mini-tts',
       voice: process.env.OPENAI_TTS_VOICE || 'alloy',
       input: text,
+      instructions: 'Speak naturally with a warm, calm and gently expressive tone. Match the language and meaning of the supplied text. Avoid exaggerated acting and keep the delivery age-appropriate.',
       response_format: 'mp3',
     }),
   })
