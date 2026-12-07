@@ -14,27 +14,18 @@ const COPY: Record<Language, Record<string, string>> = {
     'Do‘stlarni taklif qilish':'Invite friends',
     'Salom,':'Hello,',
     'AI vositalar':'AI tools',
-    'Tez boshlash':'Quick start',
-    'G‘oya topib ber':'Find an idea',
-    'Post matni yoz':'Write a post',
-    'Matnni tarjima qil':'Translate text',
     'Barchasi':'All tools',
     'Kashf qilish':'Discover',
     'Tarix':'History',
     'Profil':'Profile',
-    'Suhbat, matn, tarjima va savollarga javob':'Chat, writing, translation and answers',
     'Matndan rasm yaratish':'Create images from text',
     'Matnni tabiiy ovozga aylantirish':'Convert text to natural speech',
     'Matnli hujjatni tahlil qilish':'Analyze text documents',
     'Kod yozish va tushuntirish':'Write and explain code',
     'Xabaringizni yozing...':'Write your message...',
-    'Javob tayyorlanmoqda…':'Preparing a reply…',
     'Savolingizni yozing. Javoblar shu yerda ko‘rinadi.':'Ask a question. Replies will appear here.',
     'Siz':'You',
     'Javob yuborilmadi':'Message failed',
-    'Rasm yaratish':'Generate image',
-    'Rasm yaratilmoqda…':'Generating image…',
-    'Rasmni saqlash':'Save image',
     'Ovoz yaratish':'Generate audio',
     'Ovoz yaratilmoqda…':'Generating audio…',
     'Audioni saqlash':'Save audio',
@@ -46,8 +37,6 @@ const COPY: Record<Language, Record<string, string>> = {
     'Vosita qidirish...':'Search tools...',
     'Hech narsa topilmadi.':'Nothing found.',
     'Hozircha saqlangan chat yo‘q. AI Chat orqali suhbat boshlang.':'No saved chats yet. Start a conversation in AI Chat.',
-    'Ulangan':'Connected',
-    'Keyingi bosqich':'Coming soon',
     'Tarif':'Plan',
     'Kredit':'Credits',
     'Yordam':'Help',
@@ -56,12 +45,6 @@ const COPY: Record<Language, Record<string, string>> = {
     'Tilni tanlang':'Choose language',
     'Standart til':'Default language',
     'Suhbat tarixi profilingizda saqlanadi.':'Your chat history is saved to your profile.',
-    'Mini App’ni Telegram ichidan oching. Brauzerda AI amallari ishlamaydi.':'Open the Mini App inside Telegram. AI features do not work in a browser.',
-    'AI Chat':'AI Chat',
-    'AI Image':'AI Image',
-    'AI Voice':'AI Voice',
-    'AI Documents':'AI Documents',
-    'AI Coding':'AI Coding',
     'Kredit balansi ulanmoqda':'Loading credits',
     'API tayyor':'API ready',
     'Tez kunda':'Coming soon',
@@ -80,22 +63,11 @@ const COPY: Record<Language, Record<string, string>> = {
     'Profile':'Profile',
     'FREE':'FREE',
     'Mehmon':'Guest',
-    'Telegram foydalanuvchi':'Telegram user',
-    'Ushbu vosita backend API orqali ishlaydi.':'This tool works through the backend API.',
-    'Bu vosita provayderi va server integratsiyasi tugagach ishga tushadi.':'This tool will be available after provider and server integration.',
     'Qanday rasm yaratilsin? Batafsil tasvir yozing...':'Describe the image you want to create...',
     'Ovozga aylantiriladigan matnni kiriting...':'Enter text to convert to speech...',
     'Vazifani yozing yoki kodingizni joylang. Masalan: xatoni top va tuzatilgan variantni tushuntir...':'Describe the task or paste code. For example: find the bug and explain the fix...',
-    'AI Chat uchun Mini App’ni Telegram ichidan oching.':'Open the Mini App inside Telegram to use AI Chat.',
-    'AI Image uchun Mini App’ni Telegram ichidan oching.':'Open the Mini App inside Telegram to use AI Image.',
-    'AI Voice uchun Mini App’ni Telegram ichidan oching.':'Open the Mini App inside Telegram to use AI Voice.',
-    'Ushbu vosita uchun Mini App’ni Telegram ichidan oching.':'Open the Mini App inside Telegram to use this tool.',
     'Server bilan bog‘lanishda xatolik':'Server connection error',
-    'Autentifikatsiya xatosi':'Authentication error',
     'Tarix yuklanmadi':'History could not be loaded',
-    'Xabar yuborilmadi':'Message could not be sent',
-    'Rasm yaratilmadi':'Image generation failed',
-    'Ovoz yaratilmadi':'Audio generation failed',
     'So‘rov bajarilmadi':'Request failed',
     'FREE tarif hozircha boshlang‘ich kreditlar bilan ishlaydi. PRO va ULTRA tariflari hamda to‘lovlar keyingi bosqichda ulanadi.':'The FREE plan currently includes starter credits. PRO, ULTRA and payments are coming later.',
     'Referal havola va mukofot kreditlari hali server tomonda ishlab chiqilmoqda.':'Referral links and reward credits are still being developed on the server.',
@@ -185,8 +157,6 @@ const COPY: Record<Language, Record<string, string>> = {
     "Qisqa tavsif yozing": "Add a short description",
     "Tanlangan til": "Selected language",
     "Tilni o‘zgartirish": "Change language",
-    "Xatolik yuz berdi. Qayta urinib ko‘ring.": "Something went wrong. Please try again.",
-    "Tilni Profil bo‘limida o‘zgartiring. Ilova Telegram mavzusiga moslashadi.": "Change the language in Profile. The interface follows Telegram's theme.",
     "AI suhbat": "AI chat",
     "O‘qish va o‘rganish": "Study and learning",
     "Dasturlash": "Programming",
@@ -204,9 +174,6 @@ const COPY: Record<Language, Record<string, string>> = {
     "Founder": "Founder",
     "Other": "Other",
     "Javob tayyorlanmoqda…": "Preparing a reply…",
-    "Autentifikatsiya xatosi": "Authentication error",
-    "AI xizmati hozircha sozlanmagan.": "The AI service is not configured yet.",
-    "Kredit yetarli emas. Tarifni yangilang yoki kredit oling.": "Not enough credits. Upgrade your plan or add credits.",
     "Xabar yuborilmadi": "Message could not be sent",
     "Rasm yaratilmadi": "Image generation failed",
     "Ovoz yaratilmadi": "Voice generation failed",
@@ -239,6 +206,7 @@ const COPY: Record<Language, Record<string, string>> = {
     "Rasm yaratish uchun prompt yozing.": "Describe the image you want to create.",
     "Rasm yaratish uchun OpenAI hisobida tasvir yaratish ruxsati talab qilinishi mumkin.": "Image generation may require image-generation access on the OpenAI account.",
     'Xabar yuborish':'Send message',
+    'NEURA AI’ga xush kelibsiz':'Welcome to NEURA AI',
     'kredit':'credits'
   },
   ru: {
@@ -249,26 +217,17 @@ const COPY: Record<Language, Record<string, string>> = {
     'Do‘stlarni taklif qilish':'Пригласить друзей',
     'Salom,':'Здравствуйте,',
     'AI vositalar':'AI-инструменты',
-    'Tez boshlash':'Быстрый старт',
-    'G‘oya topib ber':'Предложи идею',
-    'Post matni yoz':'Напиши пост',
-    'Matnni tarjima qil':'Переведи текст',
     'Barchasi':'Все инструменты',
     'Kashf qilish':'Обзор',
     'Tarix':'История',
     'Profil':'Профиль',
-    'Suhbat, matn, tarjima va savollarga javob':'Чат, тексты, перевод и ответы',
     'Matndan rasm yaratish':'Создание изображений по тексту',
     'Matnni tabiiy ovozga aylantirish':'Преобразование текста в естественную речь',
     'Matnli hujjatni tahlil qilish':'Анализ текстовых документов',
     'Kod yozish va tushuntirish':'Написание и объяснение кода',
     'Xabaringizni yozing...':'Введите сообщение...',
-    'Javob tayyorlanmoqda…':'Готовим ответ…',
     'Savolingizni yozing. Javoblar shu yerda ko‘rinadi.':'Задайте вопрос. Ответ появится здесь.',
     'Siz':'Вы',
-    'Rasm yaratish':'Создать изображение',
-    'Rasm yaratilmoqda…':'Создание изображения…',
-    'Rasmni saqlash':'Сохранить изображение',
     'Ovoz yaratish':'Создать аудио',
     'Ovoz yaratilmoqda…':'Создание аудио…',
     'Audioni saqlash':'Сохранить аудио',
@@ -280,8 +239,6 @@ const COPY: Record<Language, Record<string, string>> = {
     'Vosita qidirish...':'Поиск инструментов...',
     'Hech narsa topilmadi.':'Ничего не найдено.',
     'Hozircha saqlangan chat yo‘q. AI Chat orqali suhbat boshlang.':'История пока пуста. Начните чат в AI Chat.',
-    'Ulangan':'Подключено',
-    'Keyingi bosqich':'Скоро',
     'Tarif':'Тариф',
     'Kredit':'Кредиты',
     'Yordam':'Помощь',
@@ -289,12 +246,6 @@ const COPY: Record<Language, Record<string, string>> = {
     'Tilni tanlang':'Выберите язык',
     'Standart til':'Язык по умолчанию',
     'Suhbat tarixi profilingizda saqlanadi.':'История чатов сохраняется в вашем профиле.',
-    'Mini App’ni Telegram ichidan oching. Brauzerda AI amallari ishlamaydi.':'Откройте Mini App в Telegram. В браузере функции AI недоступны.',
-    'AI Chat':'AI Chat',
-    'AI Image':'AI Image',
-    'AI Voice':'AI Voice',
-    'AI Documents':'AI Documents',
-    'AI Coding':'AI Coding',
     'Kredit balansi ulanmoqda':'Загрузка кредитов',
     'API tayyor':'API готов',
     'Tez kunda':'Скоро',
@@ -312,22 +263,11 @@ const COPY: Record<Language, Record<string, string>> = {
     'History':'История',
     'Profile':'Профиль',
     'Mehmon':'Гость',
-    'Telegram foydalanuvchi':'Пользователь Telegram',
-    'Ushbu vosita backend API orqali ishlaydi.':'Этот инструмент работает через серверный API.',
-    'Bu vosita provayderi va server integratsiyasi tugagach ishga tushadi.':'Инструмент станет доступен после интеграции провайдера и сервера.',
     'Qanday rasm yaratilsin? Batafsil tasvir yozing...':'Опишите изображение, которое нужно создать...',
     'Ovozga aylantiriladigan matnni kiriting...':'Введите текст для озвучивания...',
     'Vazifani yozing yoki kodingizni joylang. Masalan: xatoni top va tuzatilgan variantni tushuntir...':'Опишите задачу или вставьте код. Например: найдите ошибку и объясните исправление.',
-    'AI Chat uchun Mini App’ni Telegram ichidan oching.':'Откройте Mini App в Telegram, чтобы использовать AI Chat.',
-    'AI Image uchun Mini App’ni Telegram ichidan oching.':'Откройте Mini App в Telegram, чтобы использовать AI Image.',
-    'AI Voice uchun Mini App’ni Telegram ichidan oching.':'Откройте Mini App в Telegram, чтобы использовать AI Voice.',
-    'Ushbu vosita uchun Mini App’ni Telegram ichidan oching.':'Откройте Mini App в Telegram, чтобы использовать этот инструмент.',
     'Server bilan bog‘lanishda xatolik':'Ошибка соединения с сервером',
-    'Autentifikatsiya xatosi':'Ошибка авторизации',
     'Tarix yuklanmadi':'Не удалось загрузить историю',
-    'Xabar yuborilmadi':'Не удалось отправить сообщение',
-    'Rasm yaratilmadi':'Не удалось создать изображение',
-    'Ovoz yaratilmadi':'Не удалось создать аудио',
     'So‘rov bajarilmadi':'Не удалось выполнить запрос',
     'FREE tarif hozircha boshlang‘ich kreditlar bilan ishlaydi. PRO va ULTRA tariflari hamda to‘lovlar keyingi bosqichda ulanadi.':'Тариф FREE пока включает стартовые кредиты. PRO, ULTRA и оплата появятся позже.',
     'Referal havola va mukofot kreditlari hali server tomonda ishlab chiqilmoqda.':'Реферальные ссылки и бонусные кредиты ещё разрабатываются на сервере.',
@@ -417,8 +357,6 @@ const COPY: Record<Language, Record<string, string>> = {
     "Qisqa tavsif yozing": "Добавьте краткое описание",
     "Tanlangan til": "Выбранный язык",
     "Tilni o‘zgartirish": "Изменить язык",
-    "Xatolik yuz berdi. Qayta urinib ko‘ring.": "Произошла ошибка. Попробуйте ещё раз.",
-    "Tilni Profil bo‘limida o‘zgartiring. Ilova Telegram mavzusiga moslashadi.": "Измените язык в разделе «Профиль». Интерфейс подстраивается под тему Telegram.",
     "AI suhbat": "ИИ-чат",
     "O‘qish va o‘rganish": "Учёба и обучение",
     "Dasturlash": "Программирование",
@@ -436,9 +374,6 @@ const COPY: Record<Language, Record<string, string>> = {
     "Founder": "Основатель",
     "Other": "Другое",
     "Javob tayyorlanmoqda…": "Готовим ответ…",
-    "Autentifikatsiya xatosi": "Ошибка авторизации",
-    "AI xizmati hozircha sozlanmagan.": "Сервис ИИ пока не настроен.",
-    "Kredit yetarli emas. Tarifni yangilang yoki kredit oling.": "Недостаточно кредитов. Обновите тариф или пополните баланс.",
     "Xabar yuborilmadi": "Не удалось отправить сообщение",
     "Rasm yaratilmadi": "Не удалось создать изображение",
     "Ovoz yaratilmadi": "Не удалось создать аудио",
@@ -471,11 +406,24 @@ const COPY: Record<Language, Record<string, string>> = {
     "Rasm yaratish uchun prompt yozing.": "Опишите изображение, которое хотите создать.",
     "Rasm yaratish uchun OpenAI hisobida tasvir yaratish ruxsati talab qilinishi mumkin.": "Для генерации изображений может потребоваться доступ к этой функции в аккаунте OpenAI.",
     'Xabar yuborish':'Отправить сообщение',
+    'NEURA AI’ga xush kelibsiz':'Добро пожаловать в NEURA AI',
     'kredit':'кредитов'
   }
 }
 function translate(language: Language, value: string): string {
   return COPY[language][value] ?? value
+}
+
+function formatCredits(value: number, language: Language): string {
+  const locale = language === 'ru' ? 'ru-RU' : language === 'en' ? 'en-US' : 'uz-UZ'
+  const number = new Intl.NumberFormat(locale).format(value)
+  if (language === 'en') return `${number} ${value === 1 ? 'credit' : 'credits'}`
+  if (language === 'ru') {
+    const mod10 = value % 10, mod100 = value % 100
+    const word = mod10 === 1 && mod100 !== 11 ? 'кредит' : mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14) ? 'кредита' : 'кредитов'
+    return `${number} ${word}`
+  }
+  return `${number} kredit`
 }
 
 function localizedError(language: Language, error: unknown): string {
@@ -844,7 +792,7 @@ export default function App() {
         </div>
         {onboardingStep === 0 && <div className="text-center">
           <p className="mb-3 text-[11px] font-semibold uppercase tracking-[.24em] text-cyan-300">{t('Aqlli yordamchi · yagona ish maydoni')}</p>
-          <h1 className="text-[2rem] font-extrabold leading-[1.15] tracking-tight">NEURA AI <span className="bg-gradient-to-r from-violet-300 to-cyan-300 bg-clip-text text-transparent">{t('xush kelibsiz')}</span></h1>
+          <h1 className="text-[2rem] font-extrabold leading-[1.15] tracking-tight"><span className="bg-gradient-to-r from-violet-300 to-cyan-300 bg-clip-text text-transparent">{t('NEURA AI’ga xush kelibsiz')}</span></h1>
           <p className="mx-auto mt-4 max-w-xs text-sm leading-6 text-white/55">{t('O‘qish, ijod va kundalik vazifalaringiz uchun barcha AI imkoniyatlari bir joyda.')}</p>
           <div className="mt-7 space-y-2.5 text-left">
             <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[.045] p-3.5 backdrop-blur"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-400/15 text-lg">✧</span><div><p className="text-sm font-semibold">{t('Shaxsiy AI yordamchi')}</p><p className="mt-0.5 text-xs text-white/40">{t('Savollar, g‘oyalar va kundalik vazifalar')}</p></div></div>
@@ -889,7 +837,7 @@ export default function App() {
   let body: ReactNode
   if (screen === 'chat') {
     body = <Screen backLabel={t('Orqaga')} title={activeProjectId ? activeProjectName : t('Umumiy chat')} onBack={() => setScreen(null)}>
-      <div className="mb-3 flex items-center justify-between"><Status>{chatMode === 'research' ? t('Web Research = 2 kredit') : t('1 xabar = 1 kredit')}</Status><span className="text-xs text-white/50">{profile ? profile.credits + ' kredit' : '— kredit'}</span></div>
+      <div className="mb-3 flex items-center justify-between"><Status>{chatMode === 'research' ? t('Web Research = 2 kredit') : t('1 xabar = 1 kredit')}</Status><span className="text-xs text-white/50">{profile ? formatCredits(profile.credits, language) : '—'}</span></div>
       <div className="mb-3 grid grid-cols-2 gap-2 rounded-xl border border-white/10 bg-black/20 p-1">
         <button type="button" onClick={() => setChatMode('chat')} aria-pressed={chatMode === 'chat'} className={'rounded-lg px-3 py-2 text-xs font-medium transition ' + (chatMode === 'chat' ? 'bg-violet-500/25 text-white' : 'text-white/45')}>{t('Oddiy chat')}</button>
         <button type="button" onClick={() => setChatMode('research')} aria-pressed={chatMode === 'research'} className={'rounded-lg px-3 py-2 text-xs font-medium transition ' + (chatMode === 'research' ? 'bg-cyan-400/20 text-cyan-100' : 'text-white/45')}>{t('Web Research')}</button>
@@ -928,7 +876,7 @@ export default function App() {
     </Screen>
   } else if (screen === 'image') {
     body = <Screen backLabel={t('Orqaga')} title={t('AI Image')} onBack={() => setScreen(null)}>
-      <div className="mb-3 flex items-center justify-between"><Status>{t('1 rasm = 5 kredit')}</Status><span className="text-xs text-white/50">{profile ? profile.credits + ' kredit' : '— kredit'}</span></div>
+      <div className="mb-3 flex items-center justify-between"><Status>{t('1 rasm = 5 kredit')}</Status><span className="text-xs text-white/50">{profile ? formatCredits(profile.credits, language) : '—'}</span></div>
       <form onSubmit={createImage} className="space-y-3">
         <textarea value={imagePrompt} onChange={event => setImagePrompt(event.target.value)} maxLength={1500} rows={4} placeholder={t('Qanday rasm yaratilsin? Batafsil tasvir yozing...')} className="w-full resize-none rounded-xl border border-white/10 bg-white/5 p-3 text-sm outline-none placeholder:text-white/30 focus:border-violet-400/50" />
         <div className={card + ' p-3'}><p className="mb-2 text-xs font-medium text-white/60">{t('Rasm nisbati')}</p><div className="grid grid-cols-3 gap-2">{([['1024x1024','Kvadrat'],['1024x1536','Portret'],['1536x1024','Landshaft']] as const).map(([size,label]) => <button key={size} type="button" onClick={() => { haptic(); setImageSize(size) }} aria-pressed={imageSize === size} className={'rounded-xl border px-2 py-2 text-xs ' + (imageSize === size ? 'border-cyan-300/50 bg-cyan-300/10 text-cyan-100' : 'border-white/10 bg-white/5 text-white/55')}>{t(label)}</button>)}</div></div>
@@ -939,7 +887,7 @@ export default function App() {
     </Screen>
   } else if (screen === 'voice') {
     body = <Screen backLabel={t('Orqaga')} title={t('AI Voice')} onBack={() => setScreen(null)}>
-      <div className="mb-3 flex items-center justify-between"><Status>{t('1 audio = 2 kredit')}</Status><span className="text-xs text-white/50">{profile ? profile.credits + ' kredit' : '— kredit'}</span></div>
+      <div className="mb-3 flex items-center justify-between"><Status>{t('1 audio = 2 kredit')}</Status><span className="text-xs text-white/50">{profile ? formatCredits(profile.credits, language) : '—'}</span></div>
       <form onSubmit={createVoice} className="space-y-3">
         <textarea value={voiceText} onChange={event => setVoiceText(event.target.value)} maxLength={3000} rows={5} placeholder={t('Ovozga aylantiriladigan matnni kiriting...')} className="w-full resize-none rounded-xl border border-white/10 bg-white/5 p-3 text-sm outline-none placeholder:text-white/30 focus:border-cyan-400/50" />
         <button disabled={voiceLoading || !voiceText.trim()} className="w-full rounded-xl bg-gradient-to-r from-cyan-400 to-teal-400 px-4 py-3 text-sm font-semibold text-black disabled:opacity-40">{voiceLoading ? t('Ovoz yaratilmoqda…') : t('Ovoz yaratish')}</button>
@@ -950,7 +898,7 @@ export default function App() {
   } else if (screen === 'docs' || screen === 'code') {
     const documentsMode = screen === 'docs'
     body = <Screen backLabel={t('Orqaga')} title={t(documentsMode ? 'AI Documents' : 'AI Coding')} onBack={() => setScreen(null)}>
-      <div className="mb-3 flex items-center justify-between"><Status>{t('1 so‘rov = 1 kredit')}</Status><span className="text-xs text-white/50">{profile ? profile.credits + ' kredit' : '— kredit'}</span></div>
+      <div className="mb-3 flex items-center justify-between"><Status>{t('1 so‘rov = 1 kredit')}</Status><span className="text-xs text-white/50">{profile ? formatCredits(profile.credits, language) : '—'}</span></div>
       <form onSubmit={runWorkspace} className="space-y-3">
         <textarea value={workspacePrompt} onChange={event => setWorkspacePrompt(event.target.value)} maxLength={6000} rows={8} placeholder={t(documentsMode ? 'Hujjat matnini shu yerga joylang (6000 belgigacha)...' : 'Vazifani yozing yoki kodingizni joylang. Masalan: xatoni top va tuzatilgan variantni tushuntir...')} className="w-full resize-y rounded-xl border border-white/10 bg-white/5 p-3 text-sm outline-none placeholder:text-white/30 focus:border-violet-400/50" />
         <button disabled={workspaceLoading || !workspacePrompt.trim()} className="w-full rounded-xl bg-gradient-to-r from-indigo-500 to-violet-500 px-4 py-3 text-sm font-semibold disabled:opacity-40">{workspaceLoading ? t('Tahlil qilinmoqda…') : documentsMode ? t('Hujjatni tahlil qilish') : t('Kod bo‘yicha yordam olish')}</button>
@@ -976,7 +924,7 @@ export default function App() {
       <div className={card + ' mb-4 p-4'}><p className="mb-1 text-xs font-semibold uppercase tracking-wide text-cyan-300">{t('Siz uchun')}</p><p className="text-sm font-medium">{t(role)} · {t('shaxsiy ish maydoni')}</p><p className="mt-1 text-xs leading-5 text-white/55">{interests.length ? t('Qiziqishlaringiz:') + ' ' + interests.slice(0, 3).map(item => t(item)).join(' · ') : about || t('NEURA AI siz tanlagan yo‘nalishlar asosida tajribangizni moslashtiradi.')}</p></div>
       {authError && <div className="mb-4 rounded-xl border border-amber-400/20 bg-amber-400/10 p-3 text-xs text-amber-200">{authError}</div>}
       <div className={card + ' mb-5 flex items-center justify-between p-4'}>
-        <div><p className="text-xs text-white/50">{t('Tarif')}</p><p className="font-semibold">{profile?.plan ?? 'FREE'}</p><p className="mt-1 text-xs text-white/50">{profile ? profile.credits + ' ' + t('kredit') : t('Kredit balansi ulanmoqda')}</p></div>
+        <div><p className="text-xs text-white/50">{t('Tarif')}</p><p className="font-semibold">{profile?.plan ?? 'FREE'}</p><p className="mt-1 text-xs text-white/50">{profile ? formatCredits(profile.credits, language) : t('Kredit balansi ulanmoqda')}</p></div>
         <button onClick={() => setScreen('plans')} className="rounded-xl bg-gradient-to-r from-violet-500 to-cyan-400 px-3 py-2 text-sm font-medium text-black active:opacity-70">{t('Tariflar')}</button>
       </div>
       <section className="mb-5"><div className="mb-2 flex items-center justify-between"><h3 className="text-sm font-semibold text-white/65">{t('Tez boshlash')}</h3><span className="text-[10px] text-white/30">4</span></div><div className="grid grid-cols-2 gap-2">{[
