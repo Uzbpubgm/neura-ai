@@ -210,6 +210,7 @@ const ICON_PATHS: Record<string, string> = {
   history: 'M12 7v5l3 2 M4 12a8 8 0 1 0 3-6 M4 4v4h4',
   folder: 'M3 6h7l2 2h9v11H3z M3 10h18',
   trash: 'M4 7h16 M10 11v6 M14 11v6 M6 7l1 14h10l1-14 M9 7V4h6v3',
+  edit: 'M12 20h9 M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z',
   user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21a8 8 0 0 1 16 0',
   back: 'M15 5l-7 7 7 7',
   next: 'M9 5l7 7-7 7',
@@ -275,6 +276,8 @@ export default function App() {
   const [projects, setProjects] = useState<Project[]>([])
   const [projectsLoaded, setProjectsLoaded] = useState(false)
   const [projectName, setProjectName] = useState('')
+  const [editingProjectId, setEditingProjectId] = useState<string | null>(null)
+  const [editingProjectName, setEditingProjectName] = useState('')
   const [projectError, setProjectError] = useState('')
   const [projectBusy, setProjectBusy] = useState(false)
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null)
@@ -373,6 +376,23 @@ export default function App() {
       openChat(result.project.id, result.project.name)
     } catch (error) {
       setProjectError(error instanceof Error ? error.message : 'Loyiha yaratilmadi')
+    } finally { setProjectBusy(false) }
+  }
+
+  async function renameProject(event: FormEvent<HTMLFormElement>, projectId: string) {
+    event.preventDefault()
+    const name = editingProjectName.trim()
+    if (!name || !initData || projectBusy) return
+    setProjectBusy(true)
+    setProjectError('')
+    try {
+      const result = await postApi<{ project: Project }>('/api/projects', { initData, action: 'rename', projectId, name })
+      setProjects(current => current.map(project => project.id === projectId ? result.project : project).sort((a, b) => b.updated_at.localeCompare(a.updated_at)))
+      if (activeProjectId === projectId) setActiveProjectName(result.project.name)
+      setEditingProjectId(null)
+      setEditingProjectName('')
+    } catch (error) {
+      setProjectError(error instanceof Error ? error.message : 'Loyiha nomi yangilanmadi')
     } finally { setProjectBusy(false) }
   }
 
@@ -660,11 +680,18 @@ export default function App() {
       </button>
       {!projectsLoaded ? <p className="py-6 text-center text-xs text-white/40">Loyihalar yuklanmoqda…</p> : projects.length === 0 ? <div className={card + ' p-6 text-center text-sm text-white/50'}>Hozircha loyiha yo‘q. Yuqoridan birinchi loyihangizni yarating.</div> :
         <div className="space-y-2">{projects.map(project => <div key={project.id} className={card + ' flex items-center gap-2 p-3'}>
-          <button onClick={() => openChat(project.id, project.name)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400/20 to-violet-500/20"><Icon name="folder" size={19} /></div>
-            <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{project.name}</p><p className="text-[10px] text-white/40">Yangilangan: {new Date(project.updated_at).toLocaleDateString()}</p></div>
-          </button>
-          <button type="button" disabled={projectBusy} onClick={() => { void deleteProject(project.id) }} aria-label="Loyihani o‘chirish" className="rounded-lg p-2 text-white/35 hover:bg-red-400/10 hover:text-red-300 disabled:opacity-40"><Icon name="trash" size={16} /></button>
+          {editingProjectId === project.id ? <form onSubmit={event => renameProject(event, project.id)} className="flex min-w-0 flex-1 gap-2">
+            <input autoFocus value={editingProjectName} onChange={event => setEditingProjectName(event.target.value)} maxLength={60} className="min-w-0 flex-1 rounded-lg border border-white/10 bg-white/5 px-2 py-2 text-sm outline-none focus:border-violet-400/50" />
+            <button type="submit" disabled={!editingProjectName.trim() || projectBusy} className="rounded-lg bg-cyan-300/15 px-3 text-xs text-cyan-200 disabled:opacity-40">Saqlash</button>
+            <button type="button" onClick={() => setEditingProjectId(null)} className="rounded-lg px-2 text-xs text-white/45">✕</button>
+          </form> : <>
+            <button onClick={() => openChat(project.id, project.name)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400/20 to-violet-500/20"><Icon name="folder" size={19} /></div>
+              <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{project.name}</p><p className="text-[10px] text-white/40">Yangilangan: {new Date(project.updated_at).toLocaleDateString()}</p></div>
+            </button>
+            <button type="button" disabled={projectBusy} onClick={() => { setEditingProjectId(project.id); setEditingProjectName(project.name) }} aria-label="Loyiha nomini o‘zgartirish" className="rounded-lg p-2 text-white/35 hover:bg-cyan-300/10 hover:text-cyan-200 disabled:opacity-40"><Icon name="edit" size={16} /></button>
+            <button type="button" disabled={projectBusy} onClick={() => { void deleteProject(project.id) }} aria-label="Loyihani o‘chirish" className="rounded-lg p-2 text-white/35 hover:bg-red-400/10 hover:text-red-300 disabled:opacity-40"><Icon name="trash" size={16} /></button>
+          </>}
         </div>)}</div>}
     </div>
   } else {
