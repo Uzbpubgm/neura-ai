@@ -9,6 +9,8 @@
 - Added backend endpoints for AI chat, image generation, text-to-speech, and chat history.
 - Added coding-assistant and pasted-text document-analysis modes.
 - Added the initial Supabase schema migration for Telegram users, usage ledger, and chat history.
+- Added a Telegram bot webhook for /start, /app, and /help.
+- Added a setup script to register bot commands and the Mini App menu button.
 - Added server environment-variable documentation.
 - Added TypeScript checks for API and private server modules.
 
