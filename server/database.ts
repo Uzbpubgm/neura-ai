@@ -8,7 +8,7 @@ function requiredEnv(name: string): string {
 }
 
 export function database() {
-  return createClient(requiredEnv('SUPABASE_URL'), requiredEnv('SUPABASE_SERVICE_ROLE_KEY'), {
+  return createClient(requiredEnv('SUPABASE_URL'), process.env.SUPABASE_SERVICE_ROLE_KEY2 || requiredEnv('SUPABASE_SERVICE_ROLE_KEY'), {
     auth: { persistSession: false, autoRefreshToken: false },
   })
 }
