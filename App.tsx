@@ -14,6 +14,10 @@ const COPY: Record<Language, Record<string, string>> = {
     'Do‘stlarni taklif qilish':'Invite friends',
     'Salom,':'Hello,',
     'AI vositalar':'AI tools',
+    'Tez boshlash':'Quick start',
+    'G‘oya topib ber':'Find an idea',
+    'Post matni yoz':'Write a post',
+    'Matnni tarjima qil':'Translate text',
     'Barchasi':'All tools',
     'Kashf qilish':'Discover',
     'Tarix':'History',
@@ -102,6 +106,10 @@ const COPY: Record<Language, Record<string, string>> = {
     'Do‘stlarni taklif qilish':'Пригласить друзей',
     'Salom,':'Здравствуйте,',
     'AI vositalar':'AI-инструменты',
+    'Tez boshlash':'Быстрый старт',
+    'G‘oya topib ber':'Предложи идею',
+    'Post matni yoz':'Напиши пост',
+    'Matnni tarjima qil':'Переведи текст',
     'Barchasi':'Все инструменты',
     'Kashf qilish':'Обзор',
     'Tarix':'История',
@@ -486,7 +494,12 @@ export default function App() {
         <div><p className="text-xs text-white/50">{t('Tarif')}</p><p className="font-semibold">{profile?.plan ?? 'FREE'}</p><p className="mt-1 text-xs text-white/50">{profile ? profile.credits + ' ' + t('kredit') : t('Kredit balansi ulanmoqda')}</p></div>
         <button onClick={() => setScreen('plans')} className="rounded-xl bg-gradient-to-r from-violet-500 to-cyan-400 px-3 py-2 text-sm font-medium text-black active:opacity-70">{t('Tariflar')}</button>
       </div>
-      <div className="mb-2 flex items-center justify-between"><h3 className="text-sm text-white/50">{t('AI vositalar')}</h3><button onClick={() => go('discover')} className="text-xs text-cyan-300">{t('Barchasi')}</button></div>
+      <section className="mb-5"><h3 className="mb-2 text-sm text-white/50">{t('Tez boshlash')}</h3><div className="grid grid-cols-3 gap-2">{[
+        { label: 'G‘oya topib ber', prompt: 'Menga yangi va foydali loyiha g‘oyalarini taklif qil.' },
+        { label: 'Post matni yoz', prompt: 'Ijtimoiy tarmoq uchun qiziqarli post matni yoz.' },
+        { label: 'Matnni tarjima qil', prompt: 'Quyidagi matnni tarjima qilishga yordam ber: ' },
+      ].map(item => <button key={item.label} onClick={() => { setChatPrompt(item.prompt); setScreen('chat') }} className={card + ' min-h-16 px-2 py-3 text-xs font-medium active:scale-95'}>{t(item.label)}</button>)}</div></section>
+      <div className="mb-2 flex items-center justify-between"><h3 className="text-sm text-white/50">{t('AI vosital')}</h3><button onClick={() => go('discover')} className="text-xs text-cyan-300">{t('Barchasi')}</button></div>
       <div className="grid grid-cols-2 gap-3">
         {TOOLS.map(item => <button key={item.id} onClick={() => setScreen(item.id)} className={card + ' p-4 text-left transition active:scale-95'}>
           <div className={'mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ' + item.gradient}><Icon name={item.id} size={20} /></div>
