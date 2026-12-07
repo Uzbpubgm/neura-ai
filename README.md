@@ -1,7 +1,39 @@
 # NEURA AI
-All your AI tools. One place. Telegram Mini App (AI Super App).
 
-Stack: React + TypeScript + Vite + Tailwind (app/), Supabase (database, Edge Functions), Vercel (hosting).
+NEURA AI is a Telegram Mini App built with React, TypeScript, Vite, Tailwind CSS, Vercel Functions, and Supabase.
 
-Run locally: `cd app && npm install && npm run dev`
-Secrets: never commit. See `.env.example` and `.env.server.example`.
+## Current implementation
+
+- Telegram Web App bootstrap and signed initData verification on the server.
+- Supabase-backed Telegram profile and credit ledger.
+- AI chat endpoint using OpenAI Chat Completions.
+- AI image generation endpoint using OpenAI Images API.
+- Atomic credit reservation and automatic refund when a provider request fails.
+- Frontend and API are deployed from the restore-ui branch as a Vercel Preview.
+
+## Required setup
+
+1. Create a Supabase project. Apply supabase/migrations/202612070001_initial_schema.sql in the Supabase SQL Editor.
+2. In Vercel Project Settings -> Environment Variables, add the values listed in .env.server.example for the Preview environment first:
+   - TELEGRAM_BOT_TOKEN: token from BotFather.
+   - SUPABASE_URL: project URL.
+   - SUPABASE_SERVICE_ROLE_KEY: server-only service role key. Never put this in frontend variables.
+   - OPENAI_API_KEY: server-side OpenAI API key.
+3. Redeploy the Preview deployment after setting the variables.
+4. Configure the Telegram bot Mini App URL to the tested Preview URL only after access protection is configured for intended testers.
+
+## Local development
+
+Run npm install and npm run dev from the repository root. Copy the server environment template into a local, untracked environment file for API testing. Do not commit real credentials.
+
+## Security notes
+
+- The backend verifies Telegram HMAC signatures and rejects stale initData.
+- The Supabase service-role key is only read by server-side API functions.
+- The client must send Telegram WebApp.initData; do not trust initDataUnsafe as authentication.
+- Keep RLS enabled. The browser must never receive the service-role key.
+- Credit balances are modified through database functions to avoid race conditions.
+
+## Not yet implemented
+
+Video generation, speech generation/transcription, document upload and extraction, payment processing (including Telegram Stars), referral rewards, and durable chat history still require separate provider integrations and product decisions. The UI must not represent these as active until their server-side flows are implemented and tested.
