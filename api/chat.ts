@@ -34,6 +34,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     }
     const isResearch = body.mode === 'research'
     const mode = body.mode === 'coding' || body.mode === 'documents' ? body.mode : 'chat'
+    const language = body.language === 'en' || body.language === 'ru' ? body.language : 'uz'
     const history = Array.isArray(body.history)
       ? body.history.filter((item): item is HistoryItem =>
           !!item && typeof item === 'object' &&
@@ -44,8 +45,8 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     const creditCost = isResearch ? 2 : 1
     const credits = await reserveCredits(user.id, creditCost, isResearch ? 'research' : 'chat')
     reservedCredits = creditCost
-    const research = isResearch ? await generateWebResearch(body.prompt.trim(), history) : null
-    const reply = research?.reply ?? await generateChatReply(body.prompt.trim(), history, mode)
+    const research = isResearch ? await generateWebResearch(body.prompt.trim(), history, language) : null
+    const reply = research?.reply ?? await generateChatReply(body.prompt.trim(), history, mode, language)
     const citations = research?.citations ?? []
     const { error: historyError } = await db.from('chat_messages').insert([
       { telegram_id: user.id, project_id: projectId, role: 'user', content: body.prompt.trim(), citations: [] },
