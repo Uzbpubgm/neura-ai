@@ -22,11 +22,16 @@ async function openAIRequest(path: string, payload: unknown): Promise<Record<str
   return result as Record<string, unknown>
 }
 
-export async function generateChatReply(prompt: string, history: OpenAIMessage[]): Promise<string> {
+export async function generateChatReply(prompt: string, history: OpenAIMessage[], mode: 'chat' | 'coding' | 'documents' = 'chat'): Promise<string> {
+  const systemPrompt = mode === 'coding'
+    ? 'You are NEURA AI Coding, a careful senior software engineering assistant. Explain assumptions, provide correct code, and flag anything that must be tested. Never claim code was executed unless it was.'
+    : mode === 'documents'
+      ? 'You are NEURA AI Documents, a precise document analysis assistant. Summarize only the supplied content, distinguish facts from assumptions, and state when the provided text does not contain an answer.'
+      : 'You are NEURA AI, a concise and accurate multilingual AI assistant. Reply in the language used by the user.'
   const result = await openAIRequest('chat/completions', {
     model: process.env.OPENAI_CHAT_MODEL || 'gpt-4o-mini',
     messages: [
-      { role: 'system', content: 'You are NEURA AI, a concise and accurate multilingual AI assistant. Reply in the language used by the user.' },
+      { role: 'system', content: systemPrompt },
       ...history.slice(-12),
       { role: 'user', content: prompt },
     ],
