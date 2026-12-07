@@ -133,6 +133,8 @@ const COPY: Record<Language, Record<string, string>> = {
     "Davom etish": "Continue",
     "Umumiy chat": "General chat",
     "Loyihalar": "Projects",
+    "Loyihalarni qidirish...": "Search projects...",
+    "Chatni eksport qilish": "Export chat",
     "Yangilangan:": "Updated:",
     "Yangi loyiha nomi...": "New project name...",
     "Loyihani va uning chat tarixini o‘chirishni tasdiqlaysizmi?": "Delete this project and its chat history?",
@@ -355,6 +357,8 @@ const COPY: Record<Language, Record<string, string>> = {
     "Davom etish": "Продолжить",
     "Umumiy chat": "Общий чат",
     "Loyihalar": "Проекты",
+    "Loyihalarni qidirish...": "Поиск проектов...",
+    "Chatni eksport qilish": "Экспорт чата",
     "Yangilangan:": "Обновлено:",
     "Yangi loyiha nomi...": "Название нового проекта...",
     "Loyihani va uning chat tarixini o‘chirishni tasdiqlaysizmi?": "Удалить проект и историю его чатов?",
@@ -1193,7 +1197,7 @@ export default function App() {
         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500/25 to-cyan-400/20"><Icon name="chat" size={20} /></div>
         <div className="min-w-0 flex-1"><p className="text-sm font-semibold">{t('Umumiy chat')}</p><p className="text-xs text-white/45">{t('Loyihaga biriktirilmagan suhbatlar')}</p></div><Icon name="next" size={16} />
       </button>
-      <input value={projectSearch} onChange={event => setProjectSearch(event.target.value)} placeholder="Loyihalarni qidirish..." className="mb-3 w-full rounded-xl border border-white/10 bg-white/[.04] px-3 py-2.5 text-xs text-white" />
+      <input value={projectSearch} onChange={event => setProjectSearch(event.target.value)} placeholder={t('Loyihalarni qidirish...')} aria-label={t('Loyihalarni qidirish...')} className="mb-3 w-full rounded-xl border border-white/10 bg-white/[.04] px-3 py-2.5 text-xs text-white" />
       {!projectsLoaded ? <p className="py-6 text-center text-xs text-white/40">{t('Loyihalar yuklanmoqda…')}</p> : projects.length === 0 ? <div className={card + ' p-6 text-center text-sm text-white/50'}>{t('Hozircha loyiha yo‘q. Yuqoridan birinchi loyihangizni yarating.')}</div> :
         <div className="space-y-2">{projects.filter(project => project.name.toLowerCase().includes(projectSearch.trim().toLowerCase())).map(project => <div key={project.id} className={card + ' flex items-center gap-2 p-3'}>
           {editingProjectId === project.id ? <form onSubmit={event => renameProject(event, project.id)} className="flex min-w-0 flex-1 gap-2">
