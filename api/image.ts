@@ -13,6 +13,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     if (typeof body.prompt !== 'string' || !body.prompt.trim() || body.prompt.length > 1500) {
       return res.status(400).json({ error: 'Image prompt must contain 1–1500 characters' })
     }
+    const size = body.size === '1024x1536' || body.size === '1536x1024' ? body.size : '1024x1024'
     const token = process.env.TELEGRAM_BOT_TOKEN2 || process.env.TELEGRAM_BOT_TOKEN
     if (!token) return res.status(503).json({ error: 'Telegram authentication is not configured' })
     const user = verifyTelegramInitData(body.initData, token)
@@ -20,7 +21,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     await upsertTelegramUser(user)
     const credits = await reserveCredits(user.id, 5, 'image')
     reserved = true
-    const image = await generateImage(body.prompt.trim())
+    const image = await generateImage(body.prompt.trim(), size)
     return res.status(200).json({ image: 'data:image/png;base64,' + image, credits })
   } catch (error) {
     if (reserved && telegramId !== undefined) {
