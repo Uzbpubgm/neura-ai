@@ -31,7 +31,7 @@ const TOOLS = [
   { id: 'chat', name: 'AI Chat', desc: 'Suhbat, matn, tarjima va savollarga javob', gradient: 'from-violet-500 to-blue-500', active: true },
   { id: 'image', name: 'AI Image', desc: 'Matndan rasm yaratish', gradient: 'from-fuchsia-500 to-violet-500', active: true },
   { id: 'video', name: 'AI Video', desc: 'Matn yoki rasmdan video yaratish', gradient: 'from-blue-500 to-cyan-400', active: false },
-  { id: 'voice', name: 'AI Voice', desc: 'Matn va ovoz bilan ishlash', gradient: 'from-cyan-400 to-teal-400', active: false },
+  { id: 'voice', name: 'AI Voice', desc: 'Matnni tabiiy ovozga aylantirish', gradient: 'from-cyan-400 to-teal-400', active: true },
   { id: 'docs', name: 'AI Documents', desc: 'PDF va hujjatlarni tahlil qilish', gradient: 'from-indigo-500 to-violet-500', active: false },
   { id: 'code', name: 'AI Coding', desc: 'Kod yozish va xatolarni topish', gradient: 'from-sky-500 to-indigo-500', active: false },
 ] as const
@@ -74,6 +74,10 @@ export default function App() {
   const [imageResult, setImageResult] = useState('')
   const [imageLoading, setImageLoading] = useState(false)
   const [imageError, setImageError] = useState('')
+  const [voiceText, setVoiceText] = useState('')
+  const [voiceAudio, setVoiceAudio] = useState('')
+  const [voiceLoading, setVoiceLoading] = useState(false)
+  const [voiceError, setVoiceError] = useState('')
 
   useEffect(() => {
     tg?.ready?.()
@@ -138,6 +142,23 @@ export default function App() {
     } finally { setImageLoading(false) }
   }
 
+  async function createVoice(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const text = voiceText.trim()
+    if (!text || voiceLoading) return
+    if (!initData) { setVoiceError('AI Voice uchun Mini App’ni Telegram ichidan oching.'); return }
+    setVoiceError('')
+    setVoiceAudio('')
+    setVoiceLoading(true)
+    try {
+      const result = await postApi<{ audio: string; credits: number }>('/api/voice', { initData, text })
+      setVoiceAudio(result.audio)
+      setProfile(current => current ? { ...current, credits: result.credits } : current)
+    } catch (error) {
+      setVoiceError(error instanceof Error ? error.message : 'Ovoz yaratilmadi')
+    } finally { setVoiceLoading(false) }
+  }
+
   let body: ReactNode
   if (screen === 'chat') {
     body = <Screen title="AI Chat" onBack={() => setScreen(null)}>
@@ -163,6 +184,16 @@ export default function App() {
       </form>
       {imageError && <p className="mt-3 rounded-xl bg-red-500/10 p-3 text-xs text-red-300">{imageError}</p>}
       {imageResult && <div className="mt-4 space-y-2"><img src={imageResult} alt="NEURA AI yaratgan rasm" className="w-full rounded-2xl border border-white/10" /><a href={imageResult} download="neura-ai-image.png" className="block rounded-xl border border-white/10 p-3 text-center text-sm">Rasmni saqlash</a></div>}
+    </Screen>
+  } else if (screen === 'voice') {
+    body = <Screen title="AI Voice" onBack={() => setScreen(null)}>
+      <div className="mb-3 flex items-center justify-between"><Status>1 audio = 2 kredit</Status><span className="text-xs text-white/50">{profile ? profile.credits + ' kredit' : '— kredit'}</span></div>
+      <form onSubmit={createVoice} className="space-y-3">
+        <textarea value={voiceText} onChange={event => setVoiceText(event.target.value)} maxLength={3000} rows={5} placeholder="Ovozga aylantiriladigan matnni kiriting..." className="w-full resize-none rounded-xl border border-white/10 bg-white/5 p-3 text-sm outline-none placeholder:text-white/30 focus:border-cyan-400/50" />
+        <button disabled={voiceLoading || !voiceText.trim()} className="w-full rounded-xl bg-gradient-to-r from-cyan-400 to-teal-400 px-4 py-3 text-sm font-semibold text-black disabled:opacity-40">{voiceLoading ? 'Ovoz yaratilmoqda…' : 'Ovoz yaratish'}</button>
+      </form>
+      {voiceError && <p className="mt-3 rounded-xl bg-red-500/10 p-3 text-xs text-red-300">{voiceError}</p>}
+      {voiceAudio && <div className={card + ' mt-4 space-y-3 p-4'}><p className="text-sm font-medium">Tayyor audio</p><audio controls src={voiceAudio} className="w-full" /><a href={voiceAudio} download="neura-ai-voice.mp3" className="block rounded-xl border border-white/10 p-3 text-center text-sm">Audioni saqlash</a></div>}
     </Screen>
   } else if (tool) {
     body = <Screen title={tool.name} onBack={() => setScreen(null)}>
