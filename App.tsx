@@ -238,6 +238,15 @@ async function postApi<T>(path: string, payload: Record<string, unknown>): Promi
   return result
 }
 
+function readStoredInterests(): string[] {
+  try {
+    const value: unknown = JSON.parse(window.localStorage.getItem('neura-interests') || '[]')
+    return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string').slice(0, 10) : []
+  } catch {
+    return []
+  }
+}
+
 export default function App() {
   const tg = window.Telegram?.WebApp
   const initData = tg?.initData ?? ''
@@ -269,9 +278,9 @@ export default function App() {
   const [workspaceError, setWorkspaceError] = useState('')
   const [onboardingStep, setOnboardingStep] = useState<number>(() => window.localStorage.getItem('neura-onboarding-v1') === 'done' ? 5 : 0)
   const [about, setAbout] = useState(() => window.localStorage.getItem('neura-about') || '')
-  const [interests, setInterests] = useState<string[]>(() => JSON.parse(window.localStorage.getItem('neura-interests') || '[]'))
+  const [interests, setInterests] = useState<string[]>(readStoredInterests)
   const [role, setRole] = useState(() => window.localStorage.getItem('neura-role') || 'Student')
-  const [displayName, setDisplayName] = useState(() => window.localStorage.getItem('neura-display-name') || unsafeUser?.first_name || 'Bexa')
+  const [displayName, setDisplayName] = useState(() => window.localStorage.getItem('neura-display-name') || unsafeUser?.first_name || '')
   const interestOptions = [
     ['💬','AI suhbat'],['📚','O‘qish va o‘rganish'],['💻','Dasturlash'],['🎨','Dizayn va ijod'],
     ['🌍','Tillar'],['✍️','Matn yozish'],['📄','Hujjatlar'],['🧠','Shaxsiy rivojlanish'],
@@ -309,7 +318,7 @@ export default function App() {
     return () => { cancelled = true }
   }, [screen, initData, historyLoaded])
 
-  const userName = profile?.first_name || unsafeUser?.first_name || 'Mehmon'
+  const userName = displayName.trim() || profile?.first_name || unsafeUser?.first_name || 'Mehmon'
   const tool = TOOLS.find(item => item.id === screen)
   const go = (next: Tab) => { setScreen(null); setTab(next) }
 
@@ -471,6 +480,7 @@ export default function App() {
   } else if (tab === 'home') {
     body = <div className="p-4">
       <p className="text-sm text-white/50">{t('Salom,')}</p><h1 className="mb-4 text-2xl font-bold">{userName}</h1>
+      <div className={card + ' mb-4 p-4'}><p className="mb-1 text-xs font-semibold uppercase tracking-wide text-cyan-300">Siz uchun</p><p className="text-sm font-medium">{role} · shaxsiy ish maydoni</p><p className="mt-1 text-xs leading-5 text-white/55">{interests.length ? 'Qiziqishlaringiz: ' + interests.slice(0, 3).join(' · ') : about || 'NEURA AI siz tanlagan yo‘nalishlar asosida tajribangizni moslashtiradi.'}</p></div>
       {authError && <div className="mb-4 rounded-xl border border-amber-400/20 bg-amber-400/10 p-3 text-xs text-amber-200">{authError}</div>}
       <div className={card + ' mb-5 flex items-center justify-between p-4'}>
         <div><p className="text-xs text-white/50">{t('Tarif')}</p><p className="font-semibold">{profile?.plan ?? 'FREE'}</p><p className="mt-1 text-xs text-white/50">{profile ? profile.credits + ' ' + t('kredit') : t('Kredit balansi ulanmoqda')}</p></div>
