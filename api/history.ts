@@ -24,7 +24,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       if (!project) return res.status(404).json({ error: 'Project not found' })
     }
     let query = db.from('chat_messages')
-      .select('role, content, created_at')
+      .select('role, content, citations, created_at')
       .eq('telegram_id', user.id)
     query = projectId ? query.eq('project_id', projectId) : query.is('project_id', null)
     const { data, error } = await query
