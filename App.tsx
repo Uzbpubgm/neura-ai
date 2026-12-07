@@ -255,7 +255,7 @@ export default function App() {
       <div className="grid grid-cols-2 gap-3">
         {TOOLS.map(item => <button key={item.id} onClick={() => setScreen(item.id)} className={card + ' p-4 text-left transition active:scale-95'}>
           <div className={'mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ' + item.gradient}><Icon name={item.id} size={20} /></div>
-          <p className="text-sm font-medium">{item.name}</p><p className="mt-1 text-[11px] text-white/45">{item.active ? 'Ishlaydi' : 'Tez kunda'}</p>
+          <p className="text-sm font-medium">{item.name}</p><p className="mt-1 text-[11px] text-white/45">{item.active ? 'API tayyor' : 'Tez kunda'}</p>
         </button>)}
       </div>
     </div>
