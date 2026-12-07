@@ -66,6 +66,11 @@ const COPY: Record<Language, Record<string, string>> = {
     'API tayyor':'API ready',
     'Tez kunda':'Coming soon',
     '1 xabar = 1 kredit':'1 message = 1 credit',
+    'Oddiy chat':'Regular chat',
+    'Web Research = 2 kredit':'Web Research = 2 credits',
+    'Manbalar':'Sources',
+    'Internetdan izlanmoqda…':'Searching the web…',
+    'Manbalar suhbat tarixida saqlanadi. Web qidiruv 2 kredit sarflaydi.':'Sources are saved in chat history. Web search uses 2 credits.',
     '1 rasm = 5 kredit':'1 image = 5 credits',
     '1 audio = 2 kredit':'1 audio = 2 credits',
     '1 so‘rov = 1 kredit':'1 request = 1 credit',
@@ -156,6 +161,11 @@ const COPY: Record<Language, Record<string, string>> = {
     'API tayyor':'API готов',
     'Tez kunda':'Скоро',
     '1 xabar = 1 kredit':'1 сообщение = 1 кредит',
+    'Oddiy chat':'Обычный чат',
+    'Web Research = 2 kredit':'Веб-поиск = 2 кредита',
+    'Manbalar':'Источники',
+    'Internetdan izlanmoqda…':'Ищем в интернете…',
+    'Manbalar suhbat tarixida saqlanadi. Web qidiruv 2 kredit sarflaydi.':'Источники сохраняются в истории чата. Веб-поиск стоит 2 кредита.',
     '1 rasm = 5 kredit':'1 изображение = 5 кредитов',
     '1 audio = 2 kredit':'1 аудио = 2 кредита',
     '1 so‘rov = 1 kredit':'1 запрос = 1 кредит',
@@ -566,10 +576,10 @@ export default function App() {
   let body: ReactNode
   if (screen === 'chat') {
     body = <Screen backLabel={t('Orqaga')} title={activeProjectName || 'AI Chat'} onBack={() => setScreen(null)}>
-      <div className="mb-3 flex items-center justify-between"><Status>{chatMode === 'research' ? 'Web Research = 2 kredit' : t('1 xabar = 1 kredit')}</Status><span className="text-xs text-white/50">{profile ? profile.credits + ' kredit' : '— kredit'}</span></div>
+      <div className="mb-3 flex items-center justify-between"><Status>{chatMode === 'research' ? t('Web Research = 2 kredit') : t('1 xabar = 1 kredit')}</Status><span className="text-xs text-white/50">{profile ? profile.credits + ' kredit' : '— kredit'}</span></div>
       <div className="mb-3 grid grid-cols-2 gap-2 rounded-xl border border-white/10 bg-black/20 p-1">
-        <button type="button" onClick={() => setChatMode('chat')} aria-pressed={chatMode === 'chat'} className={'rounded-lg px-3 py-2 text-xs font-medium transition ' + (chatMode === 'chat' ? 'bg-violet-500/25 text-white' : 'text-white/45')}>Oddiy chat</button>
-        <button type="button" onClick={() => setChatMode('research')} aria-pressed={chatMode === 'research'} className={'rounded-lg px-3 py-2 text-xs font-medium transition ' + (chatMode === 'research' ? 'bg-cyan-400/20 text-cyan-100' : 'text-white/45')}>Web Research</button>
+        <button type="button" onClick={() => setChatMode('chat')} aria-pressed={chatMode === 'chat'} className={'rounded-lg px-3 py-2 text-xs font-medium transition ' + (chatMode === 'chat' ? 'bg-violet-500/25 text-white' : 'text-white/45')}>{t('Oddiy chat')}</button>
+        <button type="button" onClick={() => setChatMode('research')} aria-pressed={chatMode === 'research'} className={'rounded-lg px-3 py-2 text-xs font-medium transition ' + (chatMode === 'research' ? 'bg-cyan-400/20 text-cyan-100' : 'text-white/45')}>{t('Web Research')}</button>
       </div>
       <div id="neura-chat-messages" className="mb-3 max-h-[58svh] min-h-64 space-y-3 overflow-y-auto rounded-2xl border border-white/10 bg-black/20 p-3">
         {messages.length === 0 && <div className="py-7 text-center">
@@ -590,18 +600,18 @@ export default function App() {
           </div>
           <p className="whitespace-pre-wrap break-words leading-6">{message.content}</p>
           {!!message.citations?.length && <div className="mt-3 border-t border-white/10 pt-2">
-            <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-cyan-200/70">Manbalar</p>
+            <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-cyan-200/70">{t('Manbalar')}</p>
             <div className="space-y-1">{message.citations.map((citation, citationIndex) => <a key={citation.url + citationIndex} href={citation.url} target="_blank" rel="noopener noreferrer" className="block break-all text-xs leading-5 text-cyan-300 underline decoration-cyan-300/30 underline-offset-2">{citation.title}</a>)}</div>
           </div>}
         </div>)}
-        {chatLoading && <div className="mr-5 flex items-center gap-2 rounded-2xl border border-white/5 bg-white/[.07] p-3 text-sm text-white/60"><span className="h-2 w-2 animate-pulse rounded-full bg-cyan-300" /> {chatMode === 'research' ? 'Internetdan izlanmoqda…' : 'Javob tayyorlanmoqda…'}</div>}
+        {chatLoading && <div className="mr-5 flex items-center gap-2 rounded-2xl border border-white/5 bg-white/[.07] p-3 text-sm text-white/60"><span className="h-2 w-2 animate-pulse rounded-full bg-cyan-300" /> {chatMode === 'research' ? t('Internetdan izlanmoqda…') : 'Javob tayyorlanmoqda…'}</div>}
       </div>
       {chatError && <p className="mb-3 rounded-xl bg-red-500/10 p-3 text-xs text-red-300">{chatError}</p>}
       <form onSubmit={sendMessage} className="flex gap-2">
         <input value={chatPrompt} onChange={event => setChatPrompt(event.target.value)} maxLength={6000} placeholder={t('Xabaringizni yozing...')} className="min-w-0 flex-1 rounded-xl border border-white/10 bg-white/5 px-3 py-3 text-sm outline-none placeholder:text-white/30 focus:border-violet-400/50" />
         <button disabled={!historyLoaded || chatLoading || !chatPrompt.trim()} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-cyan-400 text-black disabled:opacity-40"><Icon name="send" size={19} /></button>
       </form>
-      <p className="mt-2 text-[10px] text-white/35">{chatMode === 'research' ? 'Manbalar suhbat tarixida saqlanadi. Web qidiruv 2 kredit sarflaydi.' : t('Suhbat tarixi profilingizda saqlanadi.')}</p>
+      <p className="mt-2 text-[10px] text-white/35">{chatMode === 'research' ? t('Manbalar suhbat tarixida saqlanadi. Web qidiruv 2 kredit sarflaydi.') : t('Suhbat tarixi profilingizda saqlanadi.')}</p>
     </Screen>
   } else if (screen === 'image') {
     body = <Screen backLabel={t('Orqaga')} title="AI Image" onBack={() => setScreen(null)}>
