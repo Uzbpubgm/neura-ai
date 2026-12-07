@@ -45,3 +45,60 @@ img, audio { max-width: 100%; }
     transition-duration: .01ms !important;
   }
 }
+
+
+html[data-telegram-theme="light"] { color-scheme: light; }
+html[data-telegram-theme="dark"] { color-scheme: dark; }
+html[data-telegram-theme="light"] body,
+html[data-telegram-theme="light"] .neura-shell {
+  background-color: var(--tg-bg-color, #f5f6fa);
+  color: var(--tg-text-color, #182033);
+}
+html[data-telegram-theme="light"] .neura-shell {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(124, 58, 237, .10), transparent 48%),
+    var(--tg-bg-color, #f5f6fa);
+}
+html[data-telegram-theme="light"] .neura-onboarding {
+  background:
+    radial-gradient(ellipse at 50% -15%, rgba(124, 58, 237, .14), transparent 52%),
+    radial-gradient(ellipse at 100% 100%, rgba(34, 211, 238, .08), transparent 42%),
+    var(--tg-bg-color, #f5f6fa) !important;
+  color: var(--tg-text-color, #182033) !important;
+}
+html[data-telegram-theme="light"] [class~="text-white"],
+html[data-telegram-theme="light"] [class~="text-white/90"],
+html[data-telegram-theme="light"] [class~="text-white/85"] {
+  color: var(--tg-text-color, #182033) !important;
+}
+html[data-telegram-theme="light"] [class~="text-white/75"],
+html[data-telegram-theme="light"] [class~="text-white/70"],
+html[data-telegram-theme="light"] [class~="text-white/65"],
+html[data-telegram-theme="light"] [class~="text-white/60"],
+html[data-telegram-theme="light"] [class~="text-white/55"],
+html[data-telegram-theme="light"] [class~="text-white/50"],
+html[data-telegram-theme="light"] [class~="text-white/45"],
+html[data-telegram-theme="light"] [class~="text-white/40"],
+html[data-telegram-theme="light"] [class~="text-white/35"],
+html[data-telegram-theme="light"] [class~="text-white/30"] {
+  color: color-mix(in srgb, var(--tg-text-color, #182033) 62%, transparent) !important;
+}
+html[data-telegram-theme="light"] [class~="bg-white/5"],
+html[data-telegram-theme="light"] [class~="bg-white/[.05]"],
+html[data-telegram-theme="light"] [class~="bg-white/[.045]"],
+html[data-telegram-theme="light"] [class~="bg-white/[.04]"],
+html[data-telegram-theme="light"] [class~="bg-black/20"] {
+  background-color: color-mix(in srgb, var(--tg-text-color, #182033) 5%, var(--tg-bg-color, #fff)) !important;
+}
+html[data-telegram-theme="light"] [class~="border-white/10"],
+html[data-telegram-theme="light"] [class~="border-white/5"] {
+  border-color: color-mix(in srgb, var(--tg-text-color, #182033) 13%, transparent) !important;
+}
+html[data-telegram-theme="light"] [class~="bg-gradient-to-r"][class~="text-white"],
+html[data-telegram-theme="light"] [class~="bg-gradient-to-br"][class~="text-white"] {
+  color: #fff !important;
+}
+html[data-telegram-theme="light"] .neura-bottom-nav {
+  background: color-mix(in srgb, var(--tg-bg-color, #fff) 94%, transparent);
+  border-color: color-mix(in srgb, var(--tg-text-color, #182033) 13%, transparent);
+}
