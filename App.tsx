@@ -723,6 +723,18 @@ export default function App() {
     setScreen('chat')
   }
 
+  function exportChat() {
+    if (!messages.length) return
+    const transcript = messages.map(message => (message.role === 'user' ? 'YOU' : 'NEURA AI') + String.fromCharCode(10) + message.content).join(String.fromCharCode(10, 10))
+    const blob = new Blob([transcript], { type: 'text/plain;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'neura-chat-' + new Date().toISOString().slice(0, 10) + '.txt'
+    link.click()
+    URL.revokeObjectURL(url)
+  }
+
   async function createProject(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const name = projectName.trim()
@@ -1045,6 +1057,7 @@ export default function App() {
   if (screen === 'chat') {
     body = <Screen backLabel={t('Orqaga')} title={activeProjectId ? activeProjectName : t('Umumiy chat')} onBack={() => setScreen(null)}>
       <div className="mb-3 flex items-center justify-between"><Status>{chatMode === 'research' ? t('Web Research = 2 kredit') : t('1 xabar = 1 kredit')}</Status><span className="text-xs text-white/50">{profile ? formatCredits(profile.credits, language) : '—'}</span></div>
+      <div className="mb-3 flex justify-end"><button type="button" onClick={exportChat} disabled={!messages.length} className="rounded-lg border border-white/10 bg-white/[.04] px-3 py-1.5 text-[11px] text-cyan-100 disabled:opacity-30">{t('Chatni eksport qilish')}</button></div>
       <div className="mb-3 grid grid-cols-2 gap-2 rounded-xl border border-white/10 bg-black/20 p-1">
         <button type="button" onClick={() => setChatMode('chat')} aria-pressed={chatMode === 'chat'} className={'rounded-lg px-3 py-2 text-xs font-medium transition ' + (chatMode === 'chat' ? 'bg-violet-500/25 text-white' : 'text-white/45')}>{t('Oddiy chat')}</button>
         <button type="button" onClick={() => setChatMode('research')} aria-pressed={chatMode === 'research'} className={'rounded-lg px-3 py-2 text-xs font-medium transition ' + (chatMode === 'research' ? 'bg-cyan-400/20 text-cyan-100' : 'text-white/45')}>{t('Web Research')}</button>
