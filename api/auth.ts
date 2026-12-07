@@ -1,6 +1,6 @@
-import { readJsonBody, requirePost, serverError, type ApiRequest, type ApiResponse } from './_lib/types'
-import { upsertTelegramUser } from './_lib/database'
-import { verifyTelegramInitData } from './_lib/telegram'
+import { readJsonBody, requirePost, serverError, type ApiRequest, type ApiResponse } from '../server/types'
+import { upsertTelegramUser } from '../server/database'
+import { verifyTelegramInitData } from '../server/telegram'
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   if (!requirePost(req, res)) return
