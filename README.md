@@ -17,7 +17,7 @@ NEURA AI is a Telegram Mini App built with React, TypeScript, Vite, Tailwind CSS
 - Durable chat message history stored in Supabase and loaded in chronological order.
 - Authenticated project workspaces with isolated chat histories, project creation, renaming, and deletion (up to 50 projects per account).
 - Atomic credit reservation and automatic refund when a provider request fails.
-- Frontend and API are deployed from the restore-ui branch as a Vercel Preview.
+- The restore-ui branch is the Preview source; verify the latest deployment is READY before sharing it.
 
 ## Required setup
 
@@ -27,7 +27,8 @@ NEURA AI is a Telegram Mini App built with React, TypeScript, Vite, Tailwind CSS
    - SUPABASE_URL: project URL.
    - SUPABASE_SERVICE_ROLE_KEY: server-only service role key. Never put this in frontend variables.
    - OPENAI_API_KEY: server-side OpenAI API key.
-3. Redeploy the Preview deployment after setting the variables.
+3. Complete OpenAI API Organization Verification to use GPT Image models.
+4. Redeploy the Preview deployment after setting the variables.
 4. Configure the Telegram bot Mini App URL to the tested Preview URL only after access protection is configured for intended testers.
 
 ## Telegram bot setup
@@ -45,6 +46,11 @@ Run npm install and npm run dev from the repository root. Copy the server enviro
 - The client must send Telegram WebApp.initData; do not trust initDataUnsafe as authentication.
 - Keep RLS enabled. The browser must never receive the service-role key.
 - Credit balances are modified through database functions to avoid race conditions.
+
+## Provider lifecycle notes
+
+- GPT Image 2 is the default image model. OpenAI may require API Organization Verification before image generation is enabled.
+- The current voice endpoint uses `gpt-4o-mini-tts`, which OpenAI has deprecated and scheduled to shut down on 2027-01-06. Migrate voice generation to the Realtime API before that date; changing only the model name is not sufficient.
 
 ## Not yet implemented
 
