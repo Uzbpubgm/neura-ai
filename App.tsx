@@ -5,7 +5,30 @@ type Tab = 'home' | 'discover' | 'history' | 'profile'
 
 type Language = 'uz' | 'en' | 'ru'
 const COPY: Record<Language, Record<string, string>> = {
-  uz: {},
+  uz: {
+    'AI vosital':'AI vositalari',
+    'AI Chat':'AI suhbat',
+    'AI Image':'AI rasm',
+    'AI Voice':'AI ovoz',
+    'AI Documents':'AI hujjatlar',
+    'AI Coding':'AI kod',
+    'AI Video':'AI video',
+    'Web Research':'Internet tadqiqoti',
+    'NEURA AI Research':'Internet tadqiqoti',
+    'Student':'O‘quvchi',
+    'Developer':'Dasturchi',
+    'Designer':'Dizayner',
+    'Content creator':'Kontent yaratuvchi',
+    'Founder':'Loyiha asoschisi',
+    'Other':'Boshqa',
+    'Rasm uslubi':'Rasm uslubi',
+    'Avtomatik':'Avtomatik',
+    'Fotorealistik':'Fotorealistik',
+    '3D':'3D',
+    'Anime':'Anime',
+    'Illustratsiya':'Illustratsiya',
+    'Internetdan ishonchli ma’lumot topish':'Internetdan ishonchli ma’lumot topish',
+  },
   en: {
     'Orqaga':'Back',
     'Tariflar':'Plans',
@@ -209,6 +232,15 @@ const COPY: Record<Language, Record<string, string>> = {
     'NEURA AI’ga xush kelibsiz':'Welcome to NEURA AI',
     'AI vosital':'AI tools',
     'NEURA AI Research':'NEURA AI Research',
+    'Menga shu mavzu bo‘yicha ishonchli manbalardan dolzarb ma’lumot top: ':'Find current information about this topic from reliable sources: ',
+    'Tilni Profil bo‘limida o‘zgartiring; ko‘rinish Telegram mavzusiga moslashadi.':'Change the language in Profile; appearance follows your Telegram theme.',
+    'Rasm uslubi':'Image style',
+    'Avtomatik':'Auto',
+    'Fotorealistik':'Photorealistic',
+    '3D':'3D',
+    'Anime':'Anime',
+    'Illustratsiya':'Illustration',
+    'Internetdan ishonchli ma’lumot topish':'Find reliable information on the web',
     'kredit':'credits'
   },
   ru: {
@@ -411,6 +443,15 @@ const COPY: Record<Language, Record<string, string>> = {
     'NEURA AI’ga xush kelibsiz':'Добро пожаловать в NEURA AI',
     'AI vosital':'AI-инструменты',
     'NEURA AI Research':'NEURA AI Research',
+    'Menga shu mavzu bo‘yicha ishonchli manbalardan dolzarb ma’lumot top: ':'Найди актуальную информацию по этой теме из надёжных источников: ',
+    'Tilni Profil bo‘limida o‘zgartiring; ko‘rinish Telegram mavzusiga moslashadi.':'Измените язык в разделе «Профиль»; оформление подстраивается под тему Telegram.',
+    'Rasm uslubi':'Стиль изображения',
+    'Avtomatik':'Авто',
+    'Fotorealistik':'Фотореализм',
+    '3D':'3D',
+    'Anime':'Аниме',
+    'Illustratsiya':'Иллюстрация',
+    'Internetdan ishonchli ma’lumot topish':'Найти надёжную информацию в интернете',
     'kredit':'кредитов'
   }
 }
@@ -480,7 +521,7 @@ const TOOLS = [
 const INFO: Record<string, { title: string; text: string }> = {
   plans: { title: 'Tariflar', text: 'FREE tarif hozircha boshlang‘ich kreditlar bilan ishlaydi. PRO va ULTRA tariflari hamda to‘lovlar keyingi bosqichda ulanadi.' },
   referral: { title: 'Do‘stlarni taklif qilish', text: 'Referal havola va mukofot kreditlari hali server tomonda ishlab chiqilmoqda.' },
-  settings: { title: 'Sozlamalar', text: 'Til va ko‘rinish sozlamalari Profil bo‘limida.' },
+  settings: { title: 'Sozlamalar', text: 'Tilni Profil bo‘limida o‘zgartiring; ko‘rinish Telegram mavzusiga moslashadi.' },
   help: { title: 'Yordam markazi', text: 'Yordam markazi va murojaatlarni boshqarish keyingi bosqichda qo‘shiladi.' },
 }
 const card = 'rounded-2xl border border-white/10 bg-white/5 backdrop-blur'
@@ -806,26 +847,26 @@ export default function App() {
         </div>}
         {onboardingStep === 1 && <div>
           <div className="mb-2 text-center text-[11px] font-semibold uppercase tracking-[.2em] text-cyan-300">01 · {t('Siz haqingizda')}</div>
-          <h1 className="text-center text-3xl font-extrabold tracking-tight">{t('O‘zingiz haqingizda ayting')}</h1>
+          <h1 className="text-center text-2xl font-extrabold tracking-tight">{t('O‘zingiz haqingizda ayting')}</h1>
           <p className="mt-3 text-center text-sm text-white/50">{t('NEURA sizga mosroq yordam berishi uchun')}</p>
           <textarea value={about} onChange={event=>setAbout(event.target.value)} maxLength={240} rows={4} placeholder={t('Masalan: Ingliz tili va dasturlashni o‘rganaman...')} className="mt-7 w-full rounded-2xl border border-white/10 bg-white/[.05] p-4 text-sm leading-6 text-white outline-none transition placeholder:text-white/25 focus:border-violet-400/50 focus:bg-white/[.07]" />
           <p className="mt-2 text-right text-xs text-white/35">{about.length}/240</p>
         </div>}
         {onboardingStep === 2 && <div>
           <div className="mb-2 text-center text-[11px] font-semibold uppercase tracking-[.2em] text-cyan-300">02 · {t('Qiziqishlar')}</div>
-          <h1 className="text-center text-3xl font-extrabold tracking-tight">{t('Nimalar sizni qiziqtiradi?')}</h1>
+          <h1 className="text-center text-2xl font-extrabold tracking-tight">{t('Nimalar sizni qiziqtiradi?')}</h1>
           <p className="mt-3 text-center text-sm text-white/50">{t('Bir nechta yo‘nalishni tanlang')}</p>
           <div className="mt-7 grid grid-cols-2 gap-2.5">{interestOptions.map(([emoji,label])=><button key={label} onClick={()=>toggleInterest(label)} className={'flex min-h-[58px] items-center gap-2.5 rounded-2xl border px-3 py-3 text-left text-xs font-semibold transition active:scale-[.98] ' + (interests.includes(label) ? 'border-violet-300/60 bg-violet-400/15 text-white shadow-[0_0_18px_rgba(139,92,246,.12)]' : 'border-white/10 bg-white/[.04] text-white/65 hover:bg-white/[.07]')}><span className="text-lg">{emoji}</span><span>{t(label)}</span>{interests.includes(label) && <span className="ml-auto text-cyan-300">✓</span>}</button>)}</div>
         </div>}
         {onboardingStep === 3 && <div>
           <div className="mb-2 text-center text-[11px] font-semibold uppercase tracking-[.2em] text-cyan-300">03 · {t('Yo‘nalish')}</div>
-          <h1 className="text-center text-3xl font-extrabold tracking-tight">{t('Sizning yo‘nalishingiz?')}</h1>
+          <h1 className="text-center text-2xl font-extrabold tracking-tight">{t('Sizning yo‘nalishingiz?')}</h1>
           <p className="mt-3 text-center text-sm text-white/50">{t('Tavsiyalarni moslashtirish uchun tanlang')}</p>
           <div className="mt-7 grid grid-cols-2 gap-2.5">{roleOptions.map(item=><button key={item} onClick={()=>setRole(item)} className={'rounded-2xl border px-3 py-4 text-sm font-semibold transition active:scale-[.98] ' + (role===item ? 'border-violet-300/60 bg-violet-400/15 text-white shadow-[0_0_18px_rgba(139,92,246,.12)]' : 'border-white/10 bg-white/[.04] text-white/65 hover:bg-white/[.07]')}>{item==='Student'?'🎓':item==='Developer'?'💻':item==='Designer'?'🎨':item==='Content creator'?'🎬':item==='Founder'?'🚀':'✦'} <span className="ml-1">{t(item)}</span>{role===item && <span className="ml-2 text-cyan-300">✓</span>}</button>)}</div>
         </div>}
         {onboardingStep === 4 && <div>
           <div className="mb-2 text-center text-[11px] font-semibold uppercase tracking-[.2em] text-cyan-300">04 · {t('Profil')}</div>
-          <h1 className="text-center text-3xl font-extrabold tracking-tight">{t('Sizni nima deb chaqiray?')}</h1>
+          <h1 className="text-center text-2xl font-extrabold tracking-tight">{t('Sizni nima deb chaqiray?')}</h1>
           <p className="mt-3 text-center text-sm text-white/50">{t('Ismingizni kiriting')}</p>
           <input value={displayName} onChange={event=>setDisplayName(event.target.value)} maxLength={32} placeholder={t('Ismingiz')} className="mt-8 w-full rounded-2xl border border-white/10 bg-white/[.05] px-5 py-4 text-base text-white outline-none transition placeholder:text-white/25 focus:border-violet-400/50 focus:bg-white/[.07]" />
           <p className="mt-3 text-center text-xs text-white/35">{t('Bu ism faqat ilova ichidagi profilingizda ko‘rinadi.')}</p>
