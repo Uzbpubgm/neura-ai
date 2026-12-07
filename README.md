@@ -44,4 +44,4 @@ Run npm install and npm run dev from the repository root. Copy the server enviro
 
 ## Not yet implemented
 
-Video generation, speech transcription, document upload and extraction, project renaming, payment processing (including Telegram Stars), and referral rewards still require separate provider integrations and product decisions. The UI must not represent these as active until their server-side flows are implemented and tested.
+Video generation, speech transcription, document upload and extraction, payment processing (including Telegram Stars), and referral rewards still require separate provider integrations and product decisions. The UI must not represent these as active until their server-side flows are implemented and tested.
