@@ -202,6 +202,11 @@ const COPY: Record<Language, Record<string, string>> = {
     "Qayta urinish": "Retry",
     "Tarjima qilish": "Translate",
     "Qisqartirish": "Summarize",
+    "Xabarlarni qidirish": "Search messages",
+    "Xabarni tahrirlash": "Edit message",
+    "Tahrirni yuborish": "Send edit",
+    "Tahrirlash bekor": "Cancel edit",
+    "Natija topilmadi": "No messages found",
     "Amal bajarilmoqda…": "Working…",
     "Xabar yuborilmadi": "Message could not be sent",
     "Rasm yaratilmadi": "Image generation failed",
@@ -419,6 +424,11 @@ const COPY: Record<Language, Record<string, string>> = {
     "Qayta urinish": "Повторить",
     "Tarjima qilish": "Перевести",
     "Qisqartirish": "Кратко изложить",
+    "Xabarlarni qidirish": "Поиск по сообщениям",
+    "Xabarni tahrirlash": "Изменить сообщение",
+    "Tahrirni yuborish": "Отправить исправление",
+    "Tahrirlash bekor": "Отменить изменение",
+    "Natija topilmadi": "Сообщения не найдены",
     "Amal bajarilmoqda…": "Выполняется…",
     "Xabar yuborilmadi": "Не удалось отправить сообщение",
     "Rasm yaratilmadi": "Не удалось создать изображение",
@@ -493,6 +503,24 @@ function localizedError(language: Language, error: unknown): string {
 }
 
 type Citation = { title: string; url: string }
+function renderMessageContent(content: string): ReactNode {
+  const parts = content.split(/```([a-zA-Z0-9_+-]*)\n([\s\S]*?)```/g)
+  if (parts.length === 1) return content
+  const nodes: ReactNode[] = []
+  for (let i = 0; i < parts.length; i += 3) {
+    if (parts[i]) nodes.push(<span key={'text-' + i}>{parts[i]}</span>)
+    if (i + 2 < parts.length) {
+      const language = parts[i + 1]
+      const code = parts[i + 2].replace(/\n$/, '')
+      nodes.push(<div key={'code-' + i} className="my-3 overflow-hidden rounded-xl border border-white/10 bg-[#090d18]">
+        <div className="flex items-center justify-between border-b border-white/10 px-3 py-1.5 text-[10px] text-white/45"><span>{language || 'code'}</span><button type="button" onClick={() => { void navigator.clipboard?.writeText(code) }} className="rounded px-2 py-1 text-cyan-200 hover:bg-white/10">Copy</button></div>
+        <pre className="overflow-x-auto p-3 text-xs leading-5 text-cyan-50"><code>{code}</code></pre>
+      </div>)
+    }
+  }
+  return <>{nodes}</>
+}
+
 type Message = { role: 'user' | 'assistant'; content: string; citations?: Citation[] }
 type Project = { id: string; name: string; created_at: string; updated_at: string }
 type Profile = { telegram_id: number; username: string | null; first_name: string; plan: string; credits: number }
@@ -590,6 +618,8 @@ export default function App() {
   const [chatLoading, setChatLoading] = useState(false)
   const [chatAbortController, setChatAbortController] = useState<AbortController | null>(null)
   const [messageActionKey, setMessageActionKey] = useState<string | null>(null)
+  const [chatSearch, setChatSearch] = useState('')
+  const [editingMessageIndex, setEditingMessageIndex] = useState<number | null>(null)
   const [chatError, setChatError] = useState('')
   useEffect(() => { const container = document.getElementById('neura-chat-messages'); if (container) container.scrollTop = container.scrollHeight }, [messages, chatLoading])
   const [imagePrompt, setImagePrompt] = useState('')
@@ -750,14 +780,15 @@ export default function App() {
     const prompt = chatPrompt.trim()
     if (!prompt || chatLoading) return
     if (!initData) { setChatError(t('AI Chat uchun Mini App’ni Telegram ichidan oching.')); return }
-    const previous = messages
+    const previous = editingMessageIndex !== null ? messages.slice(0, editingMessageIndex) : messages
     setChatPrompt('')
+    setEditingMessageIndex(null)
     setChatError('')
     setChatLoading(true)
     const controller = new AbortController()
     setChatAbortController(controller)
     if (chatMode === 'research') {
-      setMessages(current => [...current, { role: 'user', content: prompt }])
+      setMessages([...previous, { role: 'user', content: prompt }])
       try {
         const result = await postApi<{ reply: string; credits: number; citations?: Citation[] }>('/api/chat', { initData, prompt, history: previous, projectId: activeProjectId, mode: chatMode, language })
         setMessages(current => [...current, { role: 'assistant', content: result.reply, citations: result.citations ?? [] }])
@@ -772,7 +803,7 @@ export default function App() {
       } finally { setChatLoading(false); setChatAbortController(null) }
       return
     }
-    setMessages(current => [...current, { role: 'user', content: prompt }, { role: 'assistant', content: '' }])
+    setMessages([...previous, { role: 'user', content: prompt }, { role: 'assistant', content: '' }])
     try {
       const response = await fetch('/api/chat', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -1010,7 +1041,9 @@ export default function App() {
         <button type="button" onClick={() => setChatMode('chat')} aria-pressed={chatMode === 'chat'} className={'rounded-lg px-3 py-2 text-xs font-medium transition ' + (chatMode === 'chat' ? 'bg-violet-500/25 text-white' : 'text-white/45')}>{t('Oddiy chat')}</button>
         <button type="button" onClick={() => setChatMode('research')} aria-pressed={chatMode === 'research'} className={'rounded-lg px-3 py-2 text-xs font-medium transition ' + (chatMode === 'research' ? 'bg-cyan-400/20 text-cyan-100' : 'text-white/45')}>{t('Web Research')}</button>
       </div>
+      <input value={chatSearch} onChange={event => setChatSearch(event.target.value)} placeholder={t('Xabarlarni qidirish')} aria-label={t('Xabarlarni qidirish')} className="mb-3 w-full rounded-xl border border-white/10 bg-white/[.04] px-3 py-2.5 text-xs text-white outline-none placeholder:text-white/35 focus:border-cyan-300/40" />
       <div id="neura-chat-messages" className="mb-3 max-h-[58svh] min-h-64 space-y-3 overflow-y-auto rounded-2xl border border-white/10 bg-black/20 p-3">
+        {messages.length > 0 && chatSearch.trim() && !messages.some(message => message.content.toLocaleLowerCase().includes(chatSearch.trim().toLocaleLowerCase())) && <p className="py-8 text-center text-xs text-white/40">{t('Natija topilmadi')}</p>}
         {messages.length === 0 && <div className="py-7 text-center">
           <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-violet-300/15 bg-gradient-to-br from-violet-500/20 to-cyan-400/10 text-violet-200"><Icon name="sparkle" size={26} /></div>
           <p className="font-semibold">{chatMode === 'research' ? 'NEURA AI · ' + t('NEURA AI Research') : 'NEURA AI'}</p>
@@ -1023,8 +1056,9 @@ export default function App() {
             ].map(item => <button key={item.label} type="button" onClick={() => setChatPrompt(t(item.prompt))} className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[.04] px-3 py-3 text-xs text-white/75 transition hover:border-violet-300/25 hover:bg-white/[.07] active:scale-[.99]"><span>{t(item.label)}</span><Icon name="next" size={14} /></button>)}
           </div>
         </div>}
-        {messages.map((message, index) => <div key={index} className={message.role === 'user' ? 'ml-8 rounded-2xl rounded-br-sm bg-violet-500/25 p-3 text-sm' : 'mr-2 rounded-2xl rounded-bl-sm border border-white/5 bg-white/[.07] p-3 text-sm text-white/90'}>
+        {messages.map((message, index) => ({ message, index })).filter(({ message }) => !chatSearch.trim() || message.content.toLocaleLowerCase().includes(chatSearch.trim().toLocaleLowerCase())).map(({ message, index }) => <div key={index} className={message.role === 'user' ? 'ml-8 rounded-2xl rounded-br-sm bg-violet-500/25 p-3 text-sm' : 'mr-2 rounded-2xl rounded-bl-sm border border-white/5 bg-white/[.07] p-3 text-sm text-white/90'}>
           <div className="mb-2 flex items-center justify-between gap-2"><p className="text-[10px] font-semibold tracking-wide text-white/40">{message.role === 'user' ? t('Siz') : 'NEURA AI'}</p>
+            {message.role === 'user' && <button type="button" disabled={chatLoading || !!messageActionKey} onClick={() => { setEditingMessageIndex(index); setChatPrompt(message.content); setChatError('') }} className="rounded-lg px-2 py-1 text-[10px] text-violet-200/80 hover:bg-white/10 disabled:opacity-30">{t('Xabarni tahrirlash')}</button>}
             {message.role === 'assistant' && <div className="flex flex-wrap items-center gap-1">
               <button type="button" onClick={() => { void navigator.clipboard?.writeText(message.content) }} className="rounded-lg px-2 py-1 text-[10px] text-cyan-300/75 transition hover:bg-cyan-300/10 hover:text-cyan-200">{t('Nusxa olish')}</button>
               {!!message.content.trim() && <button type="button" disabled={!!messageActionKey || chatLoading} onClick={() => void runMessageAction(index, 'retry')} className="rounded-lg px-2 py-1 text-[10px] text-white/55 transition hover:bg-white/10 disabled:opacity-30">{messageActionKey === index + ':retry' ? t('Amal bajarilmoqda…') : t('Qayta urinish')}</button>}
@@ -1032,7 +1066,7 @@ export default function App() {
               {!!message.content.trim() && <button type="button" disabled={!!messageActionKey || chatLoading} onClick={() => void runMessageAction(index, 'summarize')} className="rounded-lg px-2 py-1 text-[10px] text-white/55 transition hover:bg-white/10 disabled:opacity-30">{messageActionKey === index + ':summarize' ? '…' : t('Qisqartirish')}</button>}
             </div>}
           </div>
-          <p className="whitespace-pre-wrap break-words leading-6">{message.content}</p>
+          <div className="whitespace-pre-wrap break-words leading-6">{renderMessageContent(message.content)}</div>
           {!!message.citations?.length && <div className="mt-3 border-t border-white/10 pt-2">
             <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-cyan-200/70">{t('Manbalar')}</p>
             <div className="space-y-1">{message.citations.map((citation, citationIndex) => <a key={citation.url + citationIndex} href={citation.url} target="_blank" rel="noopener noreferrer" className="block break-all text-xs leading-5 text-cyan-300 underline decoration-cyan-300/30 underline-offset-2">{citation.title}</a>)}</div>
@@ -1041,9 +1075,10 @@ export default function App() {
         {chatLoading && <div className="mr-5 flex items-center justify-between gap-2 rounded-2xl border border-white/5 bg-white/[.07] p-3 text-sm text-white/60"><span className="flex min-w-0 items-center gap-2"><span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-cyan-300" /> {chatMode === 'research' ? t('Internetdan izlanmoqda…') : t('Javob tayyorlanmoqda…')}</span>{chatMode !== 'research' && <button type="button" onClick={() => chatAbortController?.abort()} className="shrink-0 rounded-lg border border-white/10 px-2.5 py-1.5 text-xs text-white/75">{t('To‘xtatish')}</button>}</div>}
       </div>
       {chatError && <p className="mb-3 rounded-xl bg-red-500/10 p-3 text-xs text-red-300">{chatError}</p>}
+      {editingMessageIndex !== null && <div className="mb-2 flex items-center justify-between rounded-lg border border-violet-300/20 bg-violet-400/10 px-3 py-2 text-xs text-violet-100"><span>{t('Xabarni tahrirlash')}</span><button type="button" onClick={() => { setEditingMessageIndex(null); setChatPrompt('') }} className="rounded px-2 py-1 hover:bg-white/10">{t('Tahrirlash bekor')}</button></div>}
       <form onSubmit={sendMessage} className="flex gap-2">
         <input value={chatPrompt} onChange={event => setChatPrompt(event.target.value)} maxLength={6000} placeholder={t('Xabaringizni yozing...')} className="min-w-0 flex-1 rounded-xl border border-white/10 bg-white/5 px-3 py-3 text-sm outline-none placeholder:text-white/30 focus:border-violet-400/50" />
-        <button disabled={!historyLoaded || chatLoading || !chatPrompt.trim()} aria-label={t('Xabar yuborish')} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-cyan-400 text-black disabled:opacity-40"><Icon name="send" size={19} /></button>
+        <button disabled={!historyLoaded || chatLoading || !chatPrompt.trim()} aria-label={editingMessageIndex !== null ? t('Tahrirni yuborish') : t('Xabar yuborish')} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-cyan-400 text-black disabled:opacity-40"><Icon name="send" size={19} /></button>
       </form>
       <p className="mt-2 text-[10px] text-white/35">{chatMode === 'research' ? t('Manbalar suhbat tarixida saqlanadi. Web qidiruv 2 kredit sarflaydi.') : t('Suhbat tarixi profilingizda saqlanadi.')}</p>
     </Screen>
