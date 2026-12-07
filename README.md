@@ -11,6 +11,7 @@ NEURA AI is a Telegram Mini App built with React, TypeScript, Vite, Tailwind CSS
 - Text-to-speech endpoint using OpenAI audio generation.
 - Document text analysis and coding assistant modes through the chat API.
 - Durable chat message history stored in Supabase and loaded in chronological order.
+- Authenticated project workspaces with isolated chat histories, project creation, and deletion.
 - Atomic credit reservation and automatic refund when a provider request fails.
 - Frontend and API are deployed from the restore-ui branch as a Vercel Preview.
 
@@ -43,4 +44,4 @@ Run npm install and npm run dev from the repository root. Copy the server enviro
 
 ## Not yet implemented
 
-Video generation, speech transcription, document upload and extraction, payment processing (including Telegram Stars), and referral rewards still require separate provider integrations and product decisions. The UI must not represent these as active until their server-side flows are implemented and tested.
+Video generation, speech transcription, document upload and extraction, project renaming, payment processing (including Telegram Stars), and referral rewards still require separate provider integrations and product decisions. The UI must not represent these as active until their server-side flows are implemented and tested.
