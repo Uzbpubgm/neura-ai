@@ -192,7 +192,8 @@ function translate(language: Language, value: string): string {
   return COPY[language][value] ?? value
 }
 
-type Message = { role: 'user' | 'assistant'; content: string }
+type Citation = { title: string; url: string }
+type Message = { role: 'user' | 'assistant'; content: string; citations?: Citation[] }
 type Project = { id: string; name: string; created_at: string; updated_at: string }
 type Profile = { telegram_id: number; username: string | null; first_name: string; plan: string; credits: number }
 type TelegramWebApp = { initData?: string; initDataUnsafe?: { user?: { first_name?: string; username?: string } }; ready?: () => void; expand?: () => void }
@@ -283,6 +284,7 @@ export default function App() {
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null)
   const [activeProjectName, setActiveProjectName] = useState('Umumiy chat')
   const [chatPrompt, setChatPrompt] = useState('')
+  const [chatMode, setChatMode] = useState<'chat' | 'research'>('chat')
   const [chatLoading, setChatLoading] = useState(false)
   const [chatError, setChatError] = useState('')
   useEffect(() => { const container = document.getElementById('neura-chat-messages'); if (container) container.scrollTop = container.scrollHeight }, [messages, chatLoading])
@@ -356,6 +358,7 @@ export default function App() {
   const openChat = (projectId: string | null, name: string) => {
     setActiveProjectId(projectId)
     setActiveProjectName(name)
+    setChatMode('chat')
     setMessages([])
     setHistoryLoaded(false)
     setChatError('')
@@ -427,8 +430,8 @@ export default function App() {
     setChatError('')
     setChatLoading(true)
     try {
-      const result = await postApi<{ reply: string; credits: number }>('/api/chat', { initData, prompt, history: previous, projectId: activeProjectId })
-      setMessages(current => [...current, { role: 'assistant', content: result.reply }])
+      const result = await postApi<{ reply: string; credits: number; citations?: Citation[] }>('/api/chat', { initData, prompt, history: previous, projectId: activeProjectId, mode: chatMode })
+      setMessages(current => [...current, { role: 'assistant', content: result.reply, citations: result.citations ?? [] }])
       if (activeProjectId) setProjects(current => current.map(project => project.id === activeProjectId ? { ...project, updated_at: new Date().toISOString() } : project).sort((a, b) => b.updated_at.localeCompare(a.updated_at)))
       setProfile(current => current ? { ...current, credits: result.credits } : current)
     } catch (error) {
@@ -563,11 +566,15 @@ export default function App() {
   let body: ReactNode
   if (screen === 'chat') {
     body = <Screen backLabel={t('Orqaga')} title={activeProjectName || 'AI Chat'} onBack={() => setScreen(null)}>
-      <div className="mb-3 flex items-center justify-between"><Status>{t('1 xabar = 1 kredit')}</Status><span className="text-xs text-white/50">{profile ? profile.credits + ' kredit' : '— kredit'}</span></div>
+      <div className="mb-3 flex items-center justify-between"><Status>{chatMode === 'research' ? 'Web Research = 2 kredit' : t('1 xabar = 1 kredit')}</Status><span className="text-xs text-white/50">{profile ? profile.credits + ' kredit' : '— kredit'}</span></div>
+      <div className="mb-3 grid grid-cols-2 gap-2 rounded-xl border border-white/10 bg-black/20 p-1">
+        <button type="button" onClick={() => setChatMode('chat')} aria-pressed={chatMode === 'chat'} className={'rounded-lg px-3 py-2 text-xs font-medium transition ' + (chatMode === 'chat' ? 'bg-violet-500/25 text-white' : 'text-white/45')}>Oddiy chat</button>
+        <button type="button" onClick={() => setChatMode('research')} aria-pressed={chatMode === 'research'} className={'rounded-lg px-3 py-2 text-xs font-medium transition ' + (chatMode === 'research' ? 'bg-cyan-400/20 text-cyan-100' : 'text-white/45')}>Web Research</button>
+      </div>
       <div id="neura-chat-messages" className="mb-3 max-h-[58svh] min-h-64 space-y-3 overflow-y-auto rounded-2xl border border-white/10 bg-black/20 p-3">
         {messages.length === 0 && <div className="py-7 text-center">
           <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-violet-300/15 bg-gradient-to-br from-violet-500/20 to-cyan-400/10 text-violet-200"><Icon name="sparkle" size={26} /></div>
-          <p className="font-semibold">NEURA AI Chat</p>
+          <p className="font-semibold">{chatMode === 'research' ? 'NEURA AI Research' : 'NEURA AI Chat'}</p>
           <p className="mx-auto mt-1 max-w-[230px] text-xs leading-5 text-white/45">{t('Savolingizni yozing. Javoblar shu yerda ko‘rinadi.')}</p>
           <div className="mt-5 grid grid-cols-1 gap-2 text-left">
             {[
@@ -582,15 +589,19 @@ export default function App() {
             {message.role === 'assistant' && <button type="button" onClick={() => { void navigator.clipboard?.writeText(message.content) }} className="rounded-lg px-2 py-1 text-[10px] text-cyan-300/75 transition hover:bg-cyan-300/10 hover:text-cyan-200">Nusxa olish</button>}
           </div>
           <p className="whitespace-pre-wrap break-words leading-6">{message.content}</p>
+          {!!message.citations?.length && <div className="mt-3 border-t border-white/10 pt-2">
+            <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-cyan-200/70">Manbalar</p>
+            <div className="space-y-1">{message.citations.map((citation, citationIndex) => <a key={citation.url + citationIndex} href={citation.url} target="_blank" rel="noopener noreferrer" className="block break-all text-xs leading-5 text-cyan-300 underline decoration-cyan-300/30 underline-offset-2">{citation.title}</a>)}</div>
+          </div>}
         </div>)}
-        {chatLoading && <div className="mr-5 flex items-center gap-2 rounded-2xl border border-white/5 bg-white/[.07] p-3 text-sm text-white/60"><span className="h-2 w-2 animate-pulse rounded-full bg-cyan-300" /> Javob tayyorlanmoqda…</div>}
+        {chatLoading && <div className="mr-5 flex items-center gap-2 rounded-2xl border border-white/5 bg-white/[.07] p-3 text-sm text-white/60"><span className="h-2 w-2 animate-pulse rounded-full bg-cyan-300" /> {chatMode === 'research' ? 'Internetdan izlanmoqda…' : 'Javob tayyorlanmoqda…'}</div>}
       </div>
       {chatError && <p className="mb-3 rounded-xl bg-red-500/10 p-3 text-xs text-red-300">{chatError}</p>}
       <form onSubmit={sendMessage} className="flex gap-2">
         <input value={chatPrompt} onChange={event => setChatPrompt(event.target.value)} maxLength={6000} placeholder={t('Xabaringizni yozing...')} className="min-w-0 flex-1 rounded-xl border border-white/10 bg-white/5 px-3 py-3 text-sm outline-none placeholder:text-white/30 focus:border-violet-400/50" />
         <button disabled={!historyLoaded || chatLoading || !chatPrompt.trim()} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-cyan-400 text-black disabled:opacity-40"><Icon name="send" size={19} /></button>
       </form>
-      <p className="mt-2 text-[10px] text-white/35">{t('Suhbat tarixi profilingizda saqlanadi.')}</p>
+      <p className="mt-2 text-[10px] text-white/35">{chatMode === 'research' ? 'Manbalar suhbat tarixida saqlanadi. Web qidiruv 2 kredit sarflaydi.' : t('Suhbat tarixi profilingizda saqlanadi.')}</p>
     </Screen>
   } else if (screen === 'image') {
     body = <Screen backLabel={t('Orqaga')} title="AI Image" onBack={() => setScreen(null)}>
