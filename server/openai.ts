@@ -1,7 +1,7 @@
 type OpenAIMessage = { role: 'system' | 'user' | 'assistant'; content: string }
 
 function apiKey(): string {
-  const value = process.env.OPENAI_API_KEY
+  const value = process.env.OPENAI_API_KEY2 || process.env.OPENAI_API_KEY
   if (!value) throw new Error('OPENAI_NOT_CONFIGURED')
   return value
 }
