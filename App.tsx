@@ -55,7 +55,7 @@ const COPY: Record<Language, Record<string, string>> = {
     'Til':'Language',
     'Tilni tanlang':'Choose language',
     'Standart til':'Default language',
-    'Xabarlar hozircha faqat shu sessiya davomida saqlanadi.':'Messages are currently kept only for this session.',
+    'Suhbat tarixi profilingizda saqlanadi.':'Your chat history is saved to your profile.',
     'Mini App’ni Telegram ichidan oching. Brauzerda AI amallari ishlamaydi.':'Open the Mini App inside Telegram. AI features do not work in a browser.',
     'AI Chat':'AI Chat',
     'AI Image':'AI Image',
@@ -145,7 +145,7 @@ const COPY: Record<Language, Record<string, string>> = {
     'Til':'Язык',
     'Tilni tanlang':'Выберите язык',
     'Standart til':'Язык по умолчанию',
-    'Xabarlar hozircha faqat shu sessiya davomida saqlanadi.':'Сообщения пока хранятся только в текущем сеансе.',
+    'Suhbat tarixi profilingizda saqlanadi.':'История чатов сохраняется в вашем профиле.',
     'Mini App’ni Telegram ichidan oching. Brauzerda AI amallari ishlamaydi.':'Откройте Mini App в Telegram. В браузере функции AI недоступны.',
     'AI Chat':'AI Chat',
     'AI Image':'AI Image',
@@ -272,6 +272,7 @@ export default function App() {
   const [chatPrompt, setChatPrompt] = useState('')
   const [chatLoading, setChatLoading] = useState(false)
   const [chatError, setChatError] = useState('')
+  useEffect(() => { const container = document.getElementById('neura-chat-messages'); if (container) container.scrollTop = container.scrollHeight }, [messages, chatLoading])
   const [imagePrompt, setImagePrompt] = useState('')
   const [imageResult, setImageResult] = useState('')
   const [imageLoading, setImageLoading] = useState(false)
@@ -477,17 +478,33 @@ export default function App() {
   if (screen === 'chat') {
     body = <Screen backLabel={t('Orqaga')} title="AI Chat" onBack={() => setScreen(null)}>
       <div className="mb-3 flex items-center justify-between"><Status>{t('1 xabar = 1 kredit')}</Status><span className="text-xs text-white/50">{profile ? profile.credits + ' kredit' : '— kredit'}</span></div>
-      <div className="mb-3 min-h-64 space-y-3 rounded-2xl border border-white/10 bg-black/20 p-3">
-        {messages.length === 0 && <div className="py-10 text-center"><div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-500/20 text-violet-300"><Icon name="sparkle" size={26} /></div><p className="font-medium">NEURA AI Chat</p><p className="mt-1 text-xs text-white/45">{t('Savolingizni yozing. Javoblar shu yerda ko‘rinadi.')}</p></div>}
-        {messages.map((message, index) => <div key={index} className={message.role === 'user' ? 'ml-8 rounded-2xl rounded-br-sm bg-violet-500/25 p-3 text-sm' : 'mr-5 rounded-2xl rounded-bl-sm bg-white/10 p-3 text-sm text-white/90'}><p className="mb-1 text-[10px] text-white/40">{message.role === 'user' ? t('Siz') : 'NEURA AI'}</p><p className="whitespace-pre-wrap break-words">{message.content}</p></div>)}
-        {chatLoading && <div className="mr-5 rounded-2xl bg-white/10 p-3 text-sm text-white/60">Javob tayyorlanmoqda…</div>}
+      <div id="neura-chat-messages" className="mb-3 max-h-[58svh] min-h-64 space-y-3 overflow-y-auto rounded-2xl border border-white/10 bg-black/20 p-3">
+        {messages.length === 0 && <div className="py-7 text-center">
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-violet-300/15 bg-gradient-to-br from-violet-500/20 to-cyan-400/10 text-violet-200"><Icon name="sparkle" size={26} /></div>
+          <p className="font-semibold">NEURA AI Chat</p>
+          <p className="mx-auto mt-1 max-w-[230px] text-xs leading-5 text-white/45">{t('Savolingizni yozing. Javoblar shu yerda ko‘rinadi.')}</p>
+          <div className="mt-5 grid grid-cols-1 gap-2 text-left">
+            {[
+              { label: 'Mavzuni sodda tushuntir', prompt: 'Quyidagi mavzuni sodda tilda, misollar bilan tushuntir: ' },
+              { label: 'Menga reja tuzib ber', prompt: 'Maqsadimga erishish uchun aniq, bosqichma-bosqich reja tuzib ber: ' },
+              { label: 'Matnni yaxshilab ber', prompt: 'Quyidagi matnni mazmunini saqlagan holda aniq va ravon qilib tahrirla: ' },
+            ].map(item => <button key={item.label} type="button" onClick={() => setChatPrompt(item.prompt)} className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[.04] px-3 py-3 text-xs text-white/75 transition hover:border-violet-300/25 hover:bg-white/[.07] active:scale-[.99]"><span>{item.label}</span><Icon name="next" size={14} /></button>)}
+          </div>
+        </div>}
+        {messages.map((message, index) => <div key={index} className={message.role === 'user' ? 'ml-8 rounded-2xl rounded-br-sm bg-violet-500/25 p-3 text-sm' : 'mr-2 rounded-2xl rounded-bl-sm border border-white/5 bg-white/[.07] p-3 text-sm text-white/90'}>
+          <div className="mb-2 flex items-center justify-between gap-2"><p className="text-[10px] font-semibold tracking-wide text-white/40">{message.role === 'user' ? t('Siz') : 'NEURA AI'}</p>
+            {message.role === 'assistant' && <button type="button" onClick={() => { void navigator.clipboard?.writeText(message.content) }} className="rounded-lg px-2 py-1 text-[10px] text-cyan-300/75 transition hover:bg-cyan-300/10 hover:text-cyan-200">Nusxa olish</button>}
+          </div>
+          <p className="whitespace-pre-wrap break-words leading-6">{message.content}</p>
+        </div>)}
+        {chatLoading && <div className="mr-5 flex items-center gap-2 rounded-2xl border border-white/5 bg-white/[.07] p-3 text-sm text-white/60"><span className="h-2 w-2 animate-pulse rounded-full bg-cyan-300" /> Javob tayyorlanmoqda…</div>}
       </div>
       {chatError && <p className="mb-3 rounded-xl bg-red-500/10 p-3 text-xs text-red-300">{chatError}</p>}
       <form onSubmit={sendMessage} className="flex gap-2">
         <input value={chatPrompt} onChange={event => setChatPrompt(event.target.value)} maxLength={6000} placeholder={t('Xabaringizni yozing...')} className="min-w-0 flex-1 rounded-xl border border-white/10 bg-white/5 px-3 py-3 text-sm outline-none placeholder:text-white/30 focus:border-violet-400/50" />
         <button disabled={!historyLoaded || chatLoading || !chatPrompt.trim()} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-cyan-400 text-black disabled:opacity-40"><Icon name="send" size={19} /></button>
       </form>
-      <p className="mt-2 text-[10px] text-white/35">{t('Xabarlar hozircha faqat shu sessiya davomida saqlanadi.')}</p>
+      <p className="mt-2 text-[10px] text-white/35">{t('Suhbat tarixi profilingizda saqlanadi.')}</p>
     </Screen>
   } else if (screen === 'image') {
     body = <Screen backLabel={t('Orqaga')} title="AI Image" onBack={() => setScreen(null)}>
