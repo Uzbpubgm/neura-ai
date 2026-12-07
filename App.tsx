@@ -134,6 +134,16 @@ const COPY: Record<Language, Record<string, string>> = {
     "Umumiy chat": "General chat",
     "Loyihalar": "Projects",
     "Loyihalarni qidirish...": "Search projects...",
+    "Faol": "Active",
+    "Arxiv": "Archived",
+    "Mahkamlash": "Pin",
+    "Mahkamdan olish": "Unpin",
+    "Arxivlash": "Archive",
+    "Arxivdan chiqarish": "Restore from archive",
+    "Mahkamlangan": "Pinned",
+    "Arxiv bo‘sh": "Archive is empty",
+    "Faol loyihalar yo‘q": "No active projects",
+    "Baza migratsiyasi kerak": "Database migration required. Apply the project management migration first.",
     "Chatni eksport qilish": "Export chat",
     "Yangilangan:": "Updated:",
     "Yangi loyiha nomi...": "New project name...",
@@ -358,6 +368,16 @@ const COPY: Record<Language, Record<string, string>> = {
     "Umumiy chat": "Общий чат",
     "Loyihalar": "Проекты",
     "Loyihalarni qidirish...": "Поиск проектов...",
+    "Faol": "Активные",
+    "Arxiv": "Архив",
+    "Mahkamlash": "Закрепить",
+    "Mahkamdan olish": "Открепить",
+    "Arxivlash": "В архив",
+    "Arxivdan chiqarish": "Восстановить из архива",
+    "Mahkamlangan": "Закреплено",
+    "Arxiv bo‘sh": "Архив пуст",
+    "Faol loyihalar yo‘q": "Нет активных проектов",
+    "Baza migratsiyasi kerak": "Требуется миграция базы данных. Сначала примените миграцию управления проектами.",
     "Chatni eksport qilish": "Экспорт чата",
     "Yangilangan:": "Обновлено:",
     "Yangi loyiha nomi...": "Название нового проекта...",
@@ -525,8 +545,8 @@ function renderMessageContent(content: string): ReactNode {
   return <>{nodes}</>
 }
 
-type Message = { id?: string; role: 'user' | 'assistant'; content: string; citations?: Citation[] }
-type Project = { id: string; name: string; created_at: string; updated_at: string }
+type Message = { id?: string | number; role: 'user' | 'assistant'; content: string; citations?: Citation[] }
+type Project = { id: string; name: string; created_at: string; updated_at: string; is_pinned?: boolean; is_archived?: boolean }
 type Profile = { telegram_id: number; username: string | null; first_name: string; plan: string; credits: number }
 type TelegramWebApp = { initData?: string; initDataUnsafe?: { user?: { first_name?: string; username?: string; language_code?: string } }; colorScheme?: string; themeParams?: Record<string, string>; ready?: () => void; expand?: () => void; onEvent?: (event: string, callback: (...args: unknown[]) => void) => void; offEvent?: (event: string, callback: (...args: unknown[]) => void) => void; BackButton?: { show?: () => void; hide?: () => void; onClick?: (callback: () => void) => void; offClick?: (callback: () => void) => void }; HapticFeedback?: { impactOccurred?: (style: string) => void; notificationOccurred?: (type: string) => void; selectionChanged?: () => void }; setHeaderColor?: (color: string) => void; setBackgroundColor?: (color: string) => void }
 declare global { interface Window { Telegram?: { WebApp?: TelegramWebApp } } }
@@ -542,6 +562,9 @@ const ICON_PATHS: Record<string, string> = {
   discover: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M15 9l-2 5-5 1 2-5z',
   history: 'M12 7v5l3 2 M4 12a8 8 0 1 0 3-6 M4 4v4h4',
   folder: 'M3 6h7l2 2h9v11H3z M3 10h18',
+  pin: 'M16 3l5 5-4 1-4 4v4l-2 2-2-6-6-2 2-2h4l4-4z M5 19l5-5',
+  archive: 'M3 4h18v4H3z M5 8v12h14V8 M9 12h6',
+  unarchive: 'M3 4h18v4H3z M5 8v12h14V8 M12 16v-6 M9 13l3-3 3 3',
   trash: 'M4 7h16 M10 11v6 M14 11v6 M6 7l1 14h10l1-14 M9 7V4h6v3',
   edit: 'M12 20h9 M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z',
   user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21a8 8 0 0 1 16 0',
@@ -612,6 +635,7 @@ export default function App() {
   const [projectsLoaded, setProjectsLoaded] = useState(false)
   const [projectName, setProjectName] = useState('')
   const [projectSearch, setProjectSearch] = useState('')
+  const [projectView, setProjectView] = useState<'active' | 'archived'>('active')
   const [editingProjectId, setEditingProjectId] = useState<string | null>(null)
   const [editingProjectName, setEditingProjectName] = useState('')
   const [projectError, setProjectError] = useState('')
@@ -625,7 +649,7 @@ export default function App() {
   const [messageActionKey, setMessageActionKey] = useState<string | null>(null)
   const [chatSearch, setChatSearch] = useState('')
   const [editingMessageIndex, setEditingMessageIndex] = useState<number | null>(null)
-  const [editingMessageId, setEditingMessageId] = useState<string | null>(null)
+  const [editingMessageId, setEditingMessageId] = useState<string | number | null>(null)
   const [chatError, setChatError] = useState('')
   useEffect(() => { const container = document.getElementById('neura-chat-messages'); if (container) container.scrollTop = container.scrollHeight }, [messages, chatLoading])
   const [imagePrompt, setImagePrompt] = useState('')
@@ -714,6 +738,7 @@ export default function App() {
   }, [screen, tab, tg])
 
   const userName = displayName.trim() || profile?.first_name || unsafeUser?.first_name || t('Mehmon')
+  const visibleProjects = projects.filter(project => !!project.is_archived === (projectView === 'archived')).filter(project => project.name.toLocaleLowerCase().includes(projectSearch.trim().toLocaleLowerCase())).sort((a, b) => Number(!!b.is_pinned) - Number(!!a.is_pinned) || b.updated_at.localeCompare(a.updated_at))
   const tool = TOOLS.find(item => item.id === screen)
   const go = (next: Tab) => { haptic(); setScreen(null); setTab(next) }
   const openChat = (projectId: string | null, name: string) => {
@@ -748,7 +773,7 @@ export default function App() {
     setProjectError('')
     try {
       const result = await postApi<{ project: Project }>('/api/projects', { initData, action: 'create', name })
-      setProjects(current => [result.project, ...current].slice(0, 50))
+      setProjects(current => [{ ...result.project, is_pinned: false, is_archived: false }, ...current].slice(0, 50))
       setProjectName('')
       openChat(result.project.id, result.project.name)
     } catch (error) {
@@ -764,12 +789,26 @@ export default function App() {
     setProjectError('')
     try {
       const result = await postApi<{ project: Project }>('/api/projects', { initData, action: 'rename', projectId, name })
-      setProjects(current => current.map(project => project.id === projectId ? result.project : project).sort((a, b) => b.updated_at.localeCompare(a.updated_at)))
+      setProjects(current => current.map(project => project.id === projectId ? { ...project, ...result.project } : project).sort((a, b) => Number(!!b.is_pinned) - Number(!!a.is_pinned) || b.updated_at.localeCompare(a.updated_at)))
       if (activeProjectId === projectId) setActiveProjectName(result.project.name)
       setEditingProjectId(null)
       setEditingProjectName('')
     } catch (error) {
       setProjectError(localizedError(language, error))
+    } finally { setProjectBusy(false) }
+  }
+
+  async function updateProjectFlag(projectId: string, action: 'pin' | 'archive', enabled: boolean) {
+    if (!initData || projectBusy) return
+    setProjectBusy(true)
+    setProjectError('')
+    try {
+      const result = await postApi<{ project: Project }>('/api/projects', { initData, action, projectId, enabled })
+      setProjects(current => current.map(project => project.id === projectId ? { ...project, ...result.project } : project)
+        .sort((a, b) => Number(!!b.is_pinned) - Number(!!a.is_pinned) || b.updated_at.localeCompare(a.updated_at)))
+    } catch (error) {
+      const message = error instanceof Error ? error.message : ''
+      setProjectError(message.toLowerCase().includes('migration') ? t('Baza migratsiyasi kerak') : localizedError(language, error))
     } finally { setProjectBusy(false) }
   }
 
@@ -1197,9 +1236,13 @@ export default function App() {
         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500/25 to-cyan-400/20"><Icon name="chat" size={20} /></div>
         <div className="min-w-0 flex-1"><p className="text-sm font-semibold">{t('Umumiy chat')}</p><p className="text-xs text-white/45">{t('Loyihaga biriktirilmagan suhbatlar')}</p></div><Icon name="next" size={16} />
       </button>
+      <div className="mb-3 grid grid-cols-2 gap-2 rounded-xl border border-white/10 bg-black/20 p-1">
+        <button type="button" onClick={() => setProjectView('active')} aria-pressed={projectView === 'active'} className={'rounded-lg px-3 py-2 text-xs ' + (projectView === 'active' ? 'bg-violet-500/25 text-white' : 'text-white/45')}>{t('Faol')}</button>
+        <button type="button" onClick={() => setProjectView('archived')} aria-pressed={projectView === 'archived'} className={'rounded-lg px-3 py-2 text-xs ' + (projectView === 'archived' ? 'bg-cyan-400/20 text-cyan-100' : 'text-white/45')}>{t('Arxiv')}</button>
+      </div>
       <input value={projectSearch} onChange={event => setProjectSearch(event.target.value)} placeholder={t('Loyihalarni qidirish...')} aria-label={t('Loyihalarni qidirish...')} className="mb-3 w-full rounded-xl border border-white/10 bg-white/[.04] px-3 py-2.5 text-xs text-white" />
-      {!projectsLoaded ? <p className="py-6 text-center text-xs text-white/40">{t('Loyihalar yuklanmoqda…')}</p> : projects.length === 0 ? <div className={card + ' p-6 text-center text-sm text-white/50'}>{t('Hozircha loyiha yo‘q. Yuqoridan birinchi loyihangizni yarating.')}</div> :
-        {projectSearch.trim() && !projects.some(project => project.name.toLowerCase().includes(projectSearch.trim().toLowerCase())) && <p className="py-5 text-center text-xs text-white/40">{t('Natija topilmadi')}</p>}<div className="space-y-2">{projects.filter(project => project.name.toLowerCase().includes(projectSearch.trim().toLowerCase())).map(project => <div key={project.id} className={card + ' flex items-center gap-2 p-3'}>
+      {!projectsLoaded ? <p className="py-6 text-center text-xs text-white/40">{t('Loyihalar yuklanmoqda…')}</p> : visibleProjects.length === 0 ? <div className={card + ' p-6 text-center text-sm text-white/50'}>{projectSearch.trim() ? t('Natija topilmadi') : projectView === 'archived' ? t('Arxiv bo‘sh') : t('Faol loyihalar yo‘q')}</div> :
+        <div className="space-y-2">{visibleProjects.map(project => <div key={project.id} className={card + ' flex items-center gap-1 p-3'}>
           {editingProjectId === project.id ? <form onSubmit={event => renameProject(event, project.id)} className="flex min-w-0 flex-1 gap-2">
             <input autoFocus value={editingProjectName} onChange={event => setEditingProjectName(event.target.value)} maxLength={60} className="min-w-0 flex-1 rounded-lg border border-white/10 bg-white/5 px-2 py-2 text-sm outline-none focus:border-violet-400/50" />
             <button type="submit" disabled={!editingProjectName.trim() || projectBusy} className="rounded-lg bg-cyan-300/15 px-3 text-xs text-cyan-200 disabled:opacity-40">{t('Saqlash')}</button>
@@ -1207,12 +1250,15 @@ export default function App() {
           </form> : <>
             <button onClick={() => openChat(project.id, project.name)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400/20 to-violet-500/20"><Icon name="folder" size={19} /></div>
-              <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{project.name}</p><p className="text-[10px] text-white/40">{t('Yangilangan:')} {new Date(project.updated_at).toLocaleDateString(language === 'ru' ? 'ru-RU' : language === 'en' ? 'en-US' : 'uz-UZ')}</p></div>
+              <div className="min-w-0 flex-1"><p className="flex items-center gap-1 truncate text-sm font-semibold">{project.name}{project.is_pinned && <span className="text-[9px] text-cyan-200">· {t('Mahkamlangan')}</span>}</p><p className="text-[10px] text-white/40">{t('Yangilangan:')} {new Date(project.updated_at).toLocaleDateString(language === 'ru' ? 'ru-RU' : language === 'en' ? 'en-US' : 'uz-UZ')}</p></div>
             </button>
-            <button type="button" disabled={projectBusy} onClick={() => { setEditingProjectId(project.id); setEditingProjectName(project.name) }} aria-label={t('Loyiha nomini o‘zgartirish')} className="rounded-lg p-2 text-white/35 hover:bg-cyan-300/10 hover:text-cyan-200 disabled:opacity-40"><Icon name="edit" size={16} /></button>
-            <button type="button" disabled={projectBusy} onClick={() => { void deleteProject(project.id) }} aria-label={t('Loyihani o‘chirish')} className="rounded-lg p-2 text-white/35 hover:bg-red-400/10 hover:text-red-300 disabled:opacity-40"><Icon name="trash" size={16} /></button>
+            <button type="button" disabled={projectBusy} onClick={() => void updateProjectFlag(project.id, 'pin', !project.is_pinned)} aria-label={t(project.is_pinned ? 'Mahkamdan olish' : 'Mahkamlash')} title={t(project.is_pinned ? 'Mahkamdan olish' : 'Mahkamlash')} className={'rounded-lg p-2 disabled:opacity-30 ' + (project.is_pinned ? 'text-cyan-200' : 'text-white/35 hover:text-cyan-200')}><Icon name="pin" size={15} /></button>
+            <button type="button" disabled={projectBusy} onClick={() => { setEditingProjectId(project.id); setEditingProjectName(project.name) }} aria-label={t('Loyiha nomini o‘zgartirish')} title={t('Loyiha nomini o‘zgartirish')} className="rounded-lg p-2 text-white/35 hover:bg-cyan-300/10 hover:text-cyan-200 disabled:opacity-40"><Icon name="edit" size={15} /></button>
+            <button type="button" disabled={projectBusy} onClick={() => void updateProjectFlag(project.id, 'archive', !project.is_archived)} aria-label={t(project.is_archived ? 'Arxivdan chiqarish' : 'Arxivlash')} title={t(project.is_archived ? 'Arxivdan chiqarish' : 'Arxivlash')} className="rounded-lg p-2 text-white/35 hover:bg-white/10 hover:text-white/80 disabled:opacity-40"><Icon name={project.is_archived ? 'unarchive' : 'archive'} size={15} /></button>
+            <button type="button" disabled={projectBusy} onClick={() => { void deleteProject(project.id) }} aria-label={t('Loyihani o‘chirish')} title={t('Loyihani o‘chirish')} className="rounded-lg p-2 text-white/35 hover:bg-red-400/10 hover:text-red-300 disabled:opacity-40"><Icon name="trash" size={15} /></button>
           </>}
         </div>)}</div>}
+
     </div>
   } else {
     body = <div className="p-4">
