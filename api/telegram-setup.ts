@@ -1,0 +1,91 @@
+import type { ApiRequest, ApiResponse } from '../server/types.js'
+
+const page = `<!doctype html>
+<html lang="uz">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEURA AI — Telegram setup</title>
+<style>
+body{font:16px system-ui;background:#0b0b14;color:#f5f5f7;display:grid;place-items:center;min-height:100vh;margin:0}
+main{max-width:440px;padding:28px;border:1px solid #303044;border-radius:18px;background:#151522}
+button{padding:13px 18px;border:0;border-radius:10px;background:#7c5cff;color:white;font-weight:700;font-size:16px}
+p{line-height:1.5;color:#c7c7d4}#result{white-space:pre-wrap;margin-top:16px}
+</style></head>
+<body><main><h2>Telegram bot sozlamasi</h2>
+<p>Bu amal Preview muhitidagi Telegram webhook, /start, /app, /help buyruqlari va Mini App menyusini sozlaydi. Production sozlamalariga tegmaydi.</p>
+<button id="run">Telegram’ni sozlash</button><div id="result" role="status"></div>
+<script>
+document.getElementById('run').addEventListener('click',async()=>{
+ const b=document.getElementById('run'),o=document.getElementById('result');
+ b.disabled=true;o.textContent='Sozlanmoqda…';
+ try{const r=await fetch('/api/telegram-setup',{method:'POST',headers:{'Content-Type':'application/json'}});
+ const j=await r.json();if(!r.ok)throw new Error(j.error||'Sozlash amalga oshmadi');
+ o.textContent='Muvaffaqiyatli: webhook, buyruqlar va Mini App menyusi sozlandi.';b.textContent='Tayyor';
+ }catch(e){o.textContent='Xatolik: '+e.message;b.disabled=false;}
+});
+</script></main></body></html>`
+
+async function telegram(token: string, method: string, payload: Record<string, unknown>) {
+  const response = await fetch('https://api.telegram.org/bot' + token + '/' + method, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+  const result = await response.json().catch(() => ({})) as { ok?: boolean; description?: string }
+  if (!response.ok || !result.ok) throw new Error(method + ': ' + (result.description || response.statusText))
+}
+
+export default async function handler(req: ApiRequest, res: ApiResponse) {
+  const appUrl = process.env.TELEGRAM_MINI_APP_URL
+  if (!appUrl) return res.status(503).json({ error: 'Mini App URL is not configured' })
+
+  let appOrigin: string
+  try { appOrigin = new URL(appUrl).origin } catch { return res.status(503).json({ error: 'Mini App URL is invalid' }) }
+
+  // This administrative page is intended only for the SSO-protected Preview deployment.
+  if (req.headers.host !== new URL(appUrl).host) return res.status(403).json({ error: 'Use the protected Preview deployment URL' })
+
+  res.setHeader('Cache-Control', 'no-store, max-age=0')
+  if (req.method === 'GET') {
+    res.setHeader('Content-Type', 'text/html; charset=utf-8')
+    res.statusCode = 200
+    return res.end(page)
+  }
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
+
+  if (req.headers.origin !== appOrigin) return res.status(403).json({ error: 'Cross-origin request rejected' })
+
+  const token = process.env.TELEGRAM_BOT_TOKEN2 || process.env.TELEGRAM_BOT_TOKEN
+  const secret = process.env.TELEGRAM_WEBHOOK_SECRET2 || process.env.TELEGRAM_WEBHOOK_SECRET
+  const webhookUrl = process.env.TELEGRAM_WEBHOOK_URL
+  if (!token || !secret || !webhookUrl) return res.status(503).json({ error: 'Telegram environment variables are missing' })
+  if (!/^[A-Za-z0-9_-]{1,256}$/.test(secret)) return res.status(503).json({ error: 'Webhook secret format is invalid' })
+
+  let webhook: URL
+  try { webhook = new URL(webhookUrl) } catch { return res.status(503).json({ error: 'Webhook URL is invalid' }) }
+  if (webhook.protocol !== 'https:' || webhook.origin !== appOrigin || webhook.pathname !== '/api/telegram-webhook') {
+    return res.status(503).json({ error: 'Webhook URL must point to this Preview deployment' })
+  }
+
+  try {
+    await telegram(token, 'setWebhook', {
+      url: webhook.toString(),
+      secret_token: secret,
+      allowed_updates: ['message'],
+      drop_pending_updates: false,
+    })
+    await telegram(token, 'setMyCommands', {
+      commands: [
+        { command: 'start', description: 'NEURA AI botni boshlash' },
+        { command: 'app', description: 'NEURA AI Mini App’ni ochish' },
+        { command: 'help', description: 'Yordam va buyruqlar' },
+      ],
+    })
+    await telegram(token, 'setChatMenuButton', {
+      menu_button: { type: 'web_app', text: 'NEURA AI', web_app: { url: appUrl } },
+    })
+    return res.status(200).json({ ok: true })
+  } catch (error) {
+    console.error('[NEURA TELEGRAM SETUP]', error instanceof Error ? error.message : 'Unknown error')
+    return res.status(502).json({ error: 'Telegram sozlamasi bajarilmadi. Environment variables va bot holatini tekshiring.' })
+  }
+}
