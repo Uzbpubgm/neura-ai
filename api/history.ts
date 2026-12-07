@@ -2,19 +2,32 @@ import { readJsonBody, requirePost, serverError, type ApiRequest, type ApiRespon
 import { database, upsertTelegramUser } from '../server/database.js'
 import { verifyTelegramInitData } from '../server/telegram.js'
 
+const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   if (!requirePost(req, res)) return
   try {
-    const { initData } = readJsonBody(req)
+    const { initData, projectId = null } = readJsonBody(req)
     if (typeof initData !== 'string') return res.status(400).json({ error: 'Telegram session data is required' })
+    if (projectId !== null && (typeof projectId !== 'string' || !uuidPattern.test(projectId))) {
+      return res.status(400).json({ error: 'A valid project ID is required' })
+    }
     const token = process.env.TELEGRAM_BOT_TOKEN2 || process.env.TELEGRAM_BOT_TOKEN
     if (!token) return res.status(503).json({ error: 'Telegram authentication is not configured' })
     const user = verifyTelegramInitData(initData, token)
     await upsertTelegramUser(user)
-    const { data, error } = await database()
-      .from('chat_messages')
+    const db = database()
+    if (projectId) {
+      const { data: project, error: projectError } = await db.from('projects')
+        .select('id').eq('id', projectId).eq('telegram_id', user.id).maybeSingle()
+      if (projectError) throw new Error('Project access check failed: ' + projectError.message)
+      if (!project) return res.status(404).json({ error: 'Project not found' })
+    }
+    let query = db.from('chat_messages')
       .select('role, content, created_at')
       .eq('telegram_id', user.id)
+    query = projectId ? query.eq('project_id', projectId) : query.is('project_id', null)
+    const { data, error } = await query
       .order('created_at', { ascending: false })
       .order('id', { ascending: false })
       .limit(100)
