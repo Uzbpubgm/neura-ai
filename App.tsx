@@ -66,6 +66,7 @@ export default function App() {
   const [profile, setProfile] = useState<Profile | null>(null)
   const [authError, setAuthError] = useState('')
   const [messages, setMessages] = useState<Message[]>([])
+  const [historyLoaded, setHistoryLoaded] = useState(false)
   const [chatPrompt, setChatPrompt] = useState('')
   const [chatLoading, setChatLoading] = useState(false)
   const [chatError, setChatError] = useState('')
@@ -84,6 +85,16 @@ export default function App() {
       .catch(error => { if (!cancelled) setAuthError(error instanceof Error ? error.message : 'Autentifikatsiya xatosi') })
     return () => { cancelled = true }
   }, [initData, tg])
+
+  useEffect(() => {
+    if (screen !== 'chat' || !initData || historyLoaded) return
+    let cancelled = false
+    postApi<{ messages: Message[] }>('/api/history', { initData })
+      .then(result => { if (!cancelled) setMessages(result.messages ?? []) })
+      .catch(error => { if (!cancelled) setChatError(error instanceof Error ? error.message : 'Tarix yuklanmadi') })
+      .finally(() => { if (!cancelled) setHistoryLoaded(true) })
+    return () => { cancelled = true }
+  }, [screen, initData, historyLoaded])
 
   const userName = profile?.first_name || unsafeUser?.first_name || 'Mehmon'
   const tool = TOOLS.find(item => item.id === screen)
@@ -190,7 +201,13 @@ export default function App() {
       </button>)}{filtered.length === 0 && <p className="text-sm text-white/40">Hech narsa topilmadi.</p>}</div>
     </div>
   } else if (tab === 'history') {
-    body = <div className="p-4"><h2 className="mb-3 text-xl font-semibold">Tarix</h2><div className={card + ' p-6 text-center text-sm text-white/50'}>Doimiy tarix saqlash keyingi bosqichda ulanadi. Joriy Chat sessiyasi yopilmaguncha saqlanadi.</div></div>
+    body = <div className="p-4"><h2 className="mb-3 text-xl font-semibold">Tarix</h2>
+      {messages.length === 0 ? <div className={card + ' p-6 text-center text-sm text-white/50'}>Hozircha saqlangan chat yo‘q. AI Chat orqali suhbat boshlang.</div> :
+        <div className="space-y-2">{messages.slice(-30).map((message, index) => <div key={index} className={card + ' p-3'}>
+          <p className="mb-1 text-[10px] text-white/40">{message.role === 'user' ? 'Siz' : 'NEURA AI'}</p>
+          <p className="whitespace-pre-wrap break-words text-sm text-white/80">{message.content}</p>
+        </div>)}</div>}
+    </div>
   } else {
     body = <div className="p-4">
       <div className="mb-5 flex items-center gap-3"><div className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-cyan-400 text-xl font-bold text-black">{userName[0]?.toUpperCase()}</div><div><p className="font-semibold">{userName}</p><p className="text-xs text-white/50">{profile?.username ? '@' + profile.username : unsafeUser?.username ? '@' + unsafeUser.username : 'Telegram foydalanuvchi'}</p></div></div>
