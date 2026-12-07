@@ -406,23 +406,70 @@ export default function App() {
     } finally { setWorkspaceLoading(false) }
   }
 
-  const onboarding = onboardingStep < 5 ? <main className="relative min-h-[100svh] overflow-hidden bg-[radial-gradient(ellipse_at_15%_0%,#6651ff_0%,transparent_42%),linear-gradient(155deg,#1728a8_0%,#176ee9_48%,#35c8ee_100%)] px-5 pb-10 pt-[max(28px,env(safe-area-inset-top))] text-white">
-    <div className="mx-auto flex min-h-[88svh] max-w-md flex-col">
-      <div className="mb-8 flex items-center justify-between">
-        <div className="flex items-center gap-2"><div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/20 font-black">N</div><span className="text-lg font-bold tracking-wide">NEURA <span className="font-normal">AI</span></span></div>
-        {onboardingStep > 0 && <button onClick={finishOnboarding} className="rounded-full bg-white/20 px-4 py-2 text-sm font-medium">O‘tkazib yuborish</button>}
+  const onboarding = onboardingStep < 5 ? <main className="relative min-h-[100svh] overflow-hidden bg-[radial-gradient(ellipse_at_50%_-15%,rgba(124,58,237,.32),transparent_52%),radial-gradient(ellipse_at_100%_100%,rgba(34,211,238,.10),transparent_42%),#0b0b14] px-5 pb-8 pt-[max(24px,env(safe-area-inset-top))] text-white">
+    <div className="pointer-events-none absolute -left-24 top-1/3 h-64 w-64 rounded-full bg-violet-600/10 blur-3xl" />
+    <div className="pointer-events-none absolute -right-24 bottom-10 h-64 w-64 rounded-full bg-cyan-400/10 blur-3xl" />
+    <div className="relative mx-auto flex min-h-[calc(100svh-56px)] max-w-md flex-col">
+      <header className="mb-8 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-violet-300/25 bg-gradient-to-br from-violet-500 to-cyan-400 text-lg font-black text-[#090914] shadow-lg shadow-violet-950/30">N</div>
+          <div><p className="text-base font-bold tracking-[.16em]">NEURA <span className="font-medium text-cyan-300">AI</span></p><p className="text-[10px] tracking-[.18em] text-white/40">YOUR AI WORKSPACE</p></div>
+        </div>
+        {onboardingStep > 0 && <button onClick={finishOnboarding} className="rounded-full border border-white/10 bg-white/5 px-3.5 py-2 text-xs font-medium text-white/65 transition hover:bg-white/10 active:scale-95">O‘tkazib yuborish</button>}
+      </header>
+      <div className="mb-7">
+        <div className="mb-2 flex items-center justify-between text-[10px] font-medium uppercase tracking-[.16em] text-white/40"><span>Sozlash</span><span>{onboardingStep + 1} / 5</span></div>
+        <div className="flex gap-1.5">{[0,1,2,3,4].map(step => <div key={step} className={'h-1 flex-1 rounded-full transition-all duration-300 ' + (step <= onboardingStep ? 'bg-gradient-to-r from-violet-400 to-cyan-300 shadow-[0_0_12px_rgba(139,92,246,.45)]' : 'bg-white/10')} />)}</div>
       </div>
-      <div className="mb-8 flex gap-1.5">{[0,1,2,3,4].map(step => <div key={step} className={'h-1.5 flex-1 rounded-full ' + (step <= onboardingStep ? 'bg-white' : 'bg-white/25')} />)}</div>
-      <div className="flex flex-1 flex-col justify-center pb-8">
-        <div className="mb-6 flex justify-center"><div className="flex h-28 w-28 items-center justify-center rounded-[2rem] border border-white/40 bg-white/20 text-6xl shadow-2xl shadow-blue-950/20 backdrop-blur">✦</div></div>
-        {onboardingStep === 0 && <div className="text-center"><p className="mb-3 text-sm font-semibold uppercase tracking-[.22em] text-cyan-100">Your AI workspace</p><h1 className="text-4xl font-extrabold leading-tight">Salom! NEURA AI’ga xush kelibsiz ✨</h1><p className="mx-auto mt-5 max-w-xs text-base leading-7 text-blue-50">O‘qish, ijod va kundalik vazifalar uchun aqlli yordamchingiz.</p><div className="mt-8 space-y-3 text-left text-sm"><div className="rounded-2xl border border-white/20 bg-white/15 p-4">🤝 Shaxsiy AI yordamchi</div><div className="rounded-2xl border border-white/20 bg-white/15 p-4">⚡ Bir joyda foydali AI vositalari</div><div className="rounded-2xl border border-white/20 bg-white/15 p-4">🎯 Sizga mos tavsiyalar</div></div></div>}
-        {onboardingStep === 1 && <div><h1 className="text-center text-3xl font-extrabold leading-tight">O‘zingiz haqingizda ayting</h1><p className="mt-3 text-center text-blue-50">NEURA sizga mosroq yordam berishi uchun</p><textarea value={about} onChange={event=>setAbout(event.target.value)} maxLength={240} rows={4} placeholder="Masalan: Ingliz tili va dasturlashni o‘rganaman..." className="mt-8 w-full rounded-3xl border border-white/30 bg-white/20 p-4 text-base text-white outline-none placeholder:text-blue-100/80" /><p className="mt-2 text-right text-xs text-blue-100">{about.length}/240</p></div>}
-        {onboardingStep === 2 && <div><h1 className="text-center text-3xl font-extrabold">Nimalar sizni qiziqtiradi?</h1><p className="mt-3 text-center text-blue-50">Bir nechta yo‘nalishni tanlang</p><div className="mt-7 grid grid-cols-2 gap-3">{interestOptions.map(([emoji,label])=><button key={label} onClick={()=>toggleInterest(label)} className={'rounded-2xl border px-3 py-4 text-left text-sm font-semibold transition ' + (interests.includes(label) ? 'border-white bg-white text-blue-700 shadow-lg' : 'border-white/30 bg-white/15 text-white')}>{emoji} {label}</button>)}</div></div>}
-        {onboardingStep === 3 && <div><h1 className="text-center text-3xl font-extrabold">Sizning yo‘nalishingiz?</h1><p className="mt-3 text-center text-blue-50">Tavsiyalarni moslashtirish uchun</p><div className="mt-7 grid grid-cols-2 gap-3">{roleOptions.map(item=><button key={item} onClick={()=>setRole(item)} className={'rounded-2xl border px-4 py-4 text-sm font-semibold ' + (role===item ? 'border-white bg-white text-blue-700' : 'border-white/30 bg-white/15 text-white')}>{item==='Student'?'🎓':item==='Developer'?'💻':item==='Designer'?'🎨':item==='Content creator'?'🎬':item==='Founder'?'🚀':'✨'} {item}</button>)}</div></div>}
-        {onboardingStep === 4 && <div><h1 className="text-center text-3xl font-extrabold">Sizni nima deb chaqiray?</h1><p className="mt-3 text-center text-blue-50">Ismingizni kiriting</p><input value={displayName} onChange={event=>setDisplayName(event.target.value)} maxLength={32} placeholder="Ismingiz" className="mt-8 w-full rounded-full border border-white/30 bg-white/20 px-5 py-4 text-lg text-white outline-none placeholder:text-blue-100" /><p className="mt-3 text-center text-xs text-blue-100">Bu ism faqat ilova ichidagi profilingizda ko‘rinadi.</p></div>}
+      <div className="flex flex-1 flex-col justify-center pb-7">
+        <div className="mb-6 flex justify-center">
+          <div className="relative flex h-24 w-24 items-center justify-center rounded-[2rem] border border-violet-300/20 bg-gradient-to-br from-violet-500/20 to-cyan-400/10 shadow-2xl shadow-violet-950/30 backdrop-blur-xl">
+            <div className="absolute inset-2 rounded-[1.4rem] border border-white/5" />
+            <span className="bg-gradient-to-br from-white via-violet-100 to-cyan-200 bg-clip-text text-5xl font-black text-transparent">✦</span>
+            <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-[#0b0b14] bg-cyan-300 shadow-[0_0_14px_rgba(103,232,249,.8)]" />
+          </div>
+        </div>
+        {onboardingStep === 0 && <div className="text-center">
+          <p className="mb-3 text-[11px] font-semibold uppercase tracking-[.24em] text-cyan-300">Aqlli yordamchi · yagona ish maydoni</p>
+          <h1 className="text-[2rem] font-extrabold leading-[1.15] tracking-tight">NEURA AI’ga <span className="bg-gradient-to-r from-violet-300 to-cyan-300 bg-clip-text text-transparent">xush kelibsiz</span></h1>
+          <p className="mx-auto mt-4 max-w-xs text-sm leading-6 text-white/55">O‘qish, ijod va kundalik vazifalaringiz uchun barcha AI imkoniyatlari bir joyda.</p>
+          <div className="mt-7 space-y-2.5 text-left">
+            <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[.045] p-3.5 backdrop-blur"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-400/15 text-lg">✧</span><div><p className="text-sm font-semibold">Shaxsiy AI yordamchi</p><p className="mt-0.5 text-xs text-white/40">Savollar, g‘oyalar va kundalik vazifalar</p></div></div>
+            <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[.045] p-3.5 backdrop-blur"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-400/15 text-lg">⌘</span><div><p className="text-sm font-semibold">Foydali AI vositalari</p><p className="mt-0.5 text-xs text-white/40">Matn, rasm, ovoz va kod bilan ishlash</p></div></div>
+            <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[.045] p-3.5 backdrop-blur"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-400/15 text-lg">◈</span><div><p className="text-sm font-semibold">Sizga mos tajriba</p><p className="mt-0.5 text-xs text-white/40">Qiziqishlaringizga mos tavsiyalar</p></div></div>
+          </div>
+        </div>}
+        {onboardingStep === 1 && <div>
+          <div className="mb-2 text-center text-[11px] font-semibold uppercase tracking-[.2em] text-cyan-300">01 · Siz haqingizda</div>
+          <h1 className="text-center text-3xl font-extrabold tracking-tight">O‘zingiz haqingizda ayting</h1>
+          <p className="mt-3 text-center text-sm text-white/50">NEURA sizga mosroq yordam berishi uchun</p>
+          <textarea value={about} onChange={event=>setAbout(event.target.value)} maxLength={240} rows={4} placeholder="Masalan: Ingliz tili va dasturlashni o‘rganaman..." className="mt-7 w-full rounded-2xl border border-white/10 bg-white/[.05] p-4 text-sm leading-6 text-white outline-none transition placeholder:text-white/25 focus:border-violet-400/50 focus:bg-white/[.07]" />
+          <p className="mt-2 text-right text-xs text-white/35">{about.length}/240</p>
+        </div>}
+        {onboardingStep === 2 && <div>
+          <div className="mb-2 text-center text-[11px] font-semibold uppercase tracking-[.2em] text-cyan-300">02 · Qiziqishlar</div>
+          <h1 className="text-center text-3xl font-extrabold tracking-tight">Nimalar sizni qiziqtiradi?</h1>
+          <p className="mt-3 text-center text-sm text-white/50">Bir nechta yo‘nalishni tanlang</p>
+          <div className="mt-7 grid grid-cols-2 gap-2.5">{interestOptions.map(([emoji,label])=><button key={label} onClick={()=>toggleInterest(label)} className={'flex min-h-[58px] items-center gap-2.5 rounded-2xl border px-3 py-3 text-left text-xs font-semibold transition active:scale-[.98] ' + (interests.includes(label) ? 'border-violet-300/60 bg-violet-400/15 text-white shadow-[0_0_18px_rgba(139,92,246,.12)]' : 'border-white/10 bg-white/[.04] text-white/65 hover:bg-white/[.07]')}><span className="text-lg">{emoji}</span><span>{label}</span>{interests.includes(label) && <span className="ml-auto text-cyan-300">✓</span>}</button>)}</div>
+        </div>}
+        {onboardingStep === 3 && <div>
+          <div className="mb-2 text-center text-[11px] font-semibold uppercase tracking-[.2em] text-cyan-300">03 · Yo‘nalish</div>
+          <h1 className="text-center text-3xl font-extrabold tracking-tight">Sizning yo‘nalishingiz?</h1>
+          <p className="mt-3 text-center text-sm text-white/50">Tavsiyalarni moslashtirish uchun tanlang</p>
+          <div className="mt-7 grid grid-cols-2 gap-2.5">{roleOptions.map(item=><button key={item} onClick={()=>setRole(item)} className={'rounded-2xl border px-3 py-4 text-sm font-semibold transition active:scale-[.98] ' + (role===item ? 'border-violet-300/60 bg-violet-400/15 text-white shadow-[0_0_18px_rgba(139,92,246,.12)]' : 'border-white/10 bg-white/[.04] text-white/65 hover:bg-white/[.07]')}>{item==='Student'?'🎓':item==='Developer'?'💻':item==='Designer'?'🎨':item==='Content creator'?'🎬':item==='Founder'?'🚀':'✦'} <span className="ml-1">{item}</span>{role===item && <span className="ml-2 text-cyan-300">✓</span>}</button>)}</div>
+        </div>}
+        {onboardingStep === 4 && <div>
+          <div className="mb-2 text-center text-[11px] font-semibold uppercase tracking-[.2em] text-cyan-300">04 · Profil</div>
+          <h1 className="text-center text-3xl font-extrabold tracking-tight">Sizni nima deb chaqiray?</h1>
+          <p className="mt-3 text-center text-sm text-white/50">Ismingizni kiriting</p>
+          <input value={displayName} onChange={event=>setDisplayName(event.target.value)} maxLength={32} placeholder="Ismingiz" className="mt-8 w-full rounded-2xl border border-white/10 bg-white/[.05] px-5 py-4 text-base text-white outline-none transition placeholder:text-white/25 focus:border-violet-400/50 focus:bg-white/[.07]" />
+          <p className="mt-3 text-center text-xs text-white/35">Bu ism faqat ilova ichidagi profilingizda ko‘rinadi.</p>
+        </div>}
       </div>
-      <button onClick={()=>onboardingStep===4 ? finishOnboarding() : setOnboardingStep(step=>Math.min(4,step+1))} className="w-full rounded-full bg-white py-4 text-base font-bold text-blue-700 shadow-xl shadow-blue-950/20">{onboardingStep===4?'✨ Boshlash':onboardingStep===0?'Boshlash':'Davom etish'} →</button>
-      <p className="mt-4 text-center text-[11px] text-white/75">NEURA AI · Your smart workspace</p>
+      <div className="mt-auto">
+        <button onClick={()=>onboardingStep===4 ? finishOnboarding() : setOnboardingStep(step=>Math.min(4,step+1))} className="group flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-violet-500 to-cyan-400 py-4 text-sm font-bold text-[#080812] shadow-lg shadow-violet-950/30 transition hover:brightness-110 active:scale-[.99]">{onboardingStep===4?'NEURA AI’ni boshlash':onboardingStep===0?'Boshlash':'Davom etish'} <span className="text-base transition-transform group-hover:translate-x-1">→</span></button>
+        <p className="mt-4 text-center text-[10px] tracking-wide text-white/30">NEURA AI · YOUR SMART WORKSPACE</p>
+      </div>
     </div>
   </main> : null
 
