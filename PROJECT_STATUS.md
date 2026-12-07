@@ -1,21 +1,48 @@
-# PROJECT STATUS
+# NEURA AI — PROJECT STATUS
 
-## Completed
-- PHASE 0: discovery, architecture, cost estimate.
-- PHASE 1 (partial): app skeleton in app/ builds successfully (React, TS, Vite, Tailwind, Telegram SDK, Supabase client). .gitignore and env templates created.
+## Completed in branch restore-ui
 
-## In progress
-- PHASE 1: uploading code to GitHub (repo: neura-ai, private).
+- Restored the Telegram Mini App dashboard interface.
+- Added Telegram Web App SDK bootstrap and mobile viewport handling.
+- Added server-side Telegram initData HMAC verification with expiry checks.
+- Added Supabase profile upsert and atomic credit reservation/refund functions.
+- Added backend endpoints for AI chat, image generation, text-to-speech, and chat history.
+- Added coding-assistant and pasted-text document-analysis modes.
+- Added the initial Supabase schema migration for Telegram users, usage ledger, and chat history.
+- Added server environment-variable documentation.
+- Added TypeScript checks for API and private server modules.
 
-## Blocked
-- No GitHub connector in Claude chat: code is delivered as a zip and uploaded by the user.
+## Validation
+
+- Vercel Preview build completed successfully for the restore-ui branch.
+- TypeScript build and Vite production build completed.
+- Preview homepage returns HTTP 200.
+- API routes load and return HTTP 405 for GET requests, as expected for POST-only endpoints.
+- Production deployment and main branch have not been changed.
+
+## External setup still required
+
+- No Preview environment variables are currently configured in Vercel.
+- Apply supabase/migrations/202612070001_initial_schema.sql to the intended Supabase project.
+- Configure TELEGRAM_BOT_TOKEN, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, and OPENAI_API_KEY in Vercel Preview settings.
+- Configure the optional OpenAI TTS model/voice variables if needed.
+- The Preview deployment is protected by Vercel SSO; a public HTTPS URL or an explicitly permitted access configuration is required before a Telegram bot can open it.
+
+## Not implemented yet
+
+- Video generation provider integration.
+- Audio transcription and voice input.
+- PDF/DOCX file upload and parsing (document mode currently accepts pasted text).
+- Telegram Stars payments, subscription enforcement, and refunds.
+- Referral links and reward logic.
+- Telegram bot webhook, /start and /help commands, and menu-button setup.
+- Production deployment and merge to main.
 
 ## Next steps
-- Connect Vercel to the GitHub repo; confirm Supabase region (currently ap-southeast-2); PHASE 2 UI.
 
-## Known issues
-- Supabase project is in Sydney, may be slow for Central Asia users.
-- Vercel Hobby is non-commercial only; move to Pro before taking payments.
-
-## Required user actions
-- Upload project files to GitHub repo.
+1. Connect the Supabase project and apply the migration.
+2. Add the server-side Preview environment variables in Vercel.
+3. Test Telegram authentication, chat, image, voice, credits, and saved history end-to-end.
+4. Select and integrate a video provider.
+5. Add file-based document processing and Telegram bot commands.
+6. Open and review a pull request before any production merge.
