@@ -22,5 +22,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["main.tsx", "App.tsx", "api/**/*.ts"]
+  "include": ["main.tsx", "App.tsx", "api/**/*.ts", "server/**/*.ts"]
 }
