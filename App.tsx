@@ -24,7 +24,15 @@ const COPY: Record<Language, Record<string, string>> = {
     'AI Chat':'AI Chat','AI Image':'AI Image','AI Voice':'AI Voice','AI Documents':'AI Documents','AI Coding':'AI Coding',
     'Kredit balansi ulanmoqda':'Loading credit balance','API tayyor':'API ready','Tez kunda':'Coming soon',
     '1 xabar = 1 kredit':'1 message = 1 credit','1 rasm = 5 kredit':'1 image = 5 credits','1 audio = 2 kredit':'1 audio = 2 credits','1 so‘rov = 1 kredit':'1 request = 1 credit',
-    'Home':'Home','Discover':'Discover','History':'History','Profile':'Profile'
+    'Home':'Home','Discover':'Discover','History':'History','Profile':'Profile',
+    'Tarif':'Plan','Kredit':'Credits','FREE':'FREE','Mehmon':'Guest','Telegram foydalanuvchi':'Telegram user','Kredit balansi ulanmoqda':'Loading credits',
+    'API tayyor':'API ready','Tez kunda':'Coming soon','Ushbu vosita backend API orqali ishlaydi.':'This tool works through the backend API.','Bu vosita provayderi va server integratsiyasi tugagach ishga tushadi.':'This tool will be available after provider and server integration.',
+    'Qanday rasm yaratilsin? Batafsil tasvir yozing...':'Describe the image you want to create...','Ovozga aylantiriladigan matnni kiriting...':'Enter text to convert to speech...','Vazifani yozing yoki kodingizni joylang. Masalan: xatoni top va tuzatilgan variantni tushuntir...':'Describe the task or paste code. For example: find the bug and explain the fix...',
+    'AI Chat uchun Mini App’ni Telegram ichidan oching.':'Open the Mini App inside Telegram to use AI Chat.','AI Image uchun Mini App’ni Telegram ichidan oching.':'Open the Mini App inside Telegram to use AI Image.','AI Voice uchun Mini App’ni Telegram ichidan oching.':'Open the Mini App inside Telegram to use AI Voice.','Ushbu vosita uchun Mini App’ni Telegram ichidan oching.':'Open the Mini App inside Telegram to use this tool.',
+    'Server bilan bog‘lanishda xatolik':'Server connection error','Autentifikatsiya xatosi':'Authentication error','Tarix yuklanmadi':'History could not be loaded','Xabar yuborilmadi':'Message could not be sent','Rasm yaratilmadi':'Image generation failed','Ovoz yaratilmadi':'Audio generation failed','So‘rov bajarilmadi':'Request failed',
+    'Tariflar':'Plans','Do‘stlarni taklif qilish':'Invite friends','Sozlamalar':'Settings','Yordam markazi':'Help center','FREE tarif hozircha boshlang‘ich kreditlar bilan ishlaydi. PRO va ULTRA tariflari hamda to‘lovlar keyingi bosqichda ulanadi.':'The FREE plan currently includes starter credits. PRO, ULTRA and payments are coming later.','Referal havola va mukofot kreditlari hali server tomonda ishlab chiqilmoqda.':'Referral links and reward credits are still being developed on the server.','Til va bildirishnoma sozlamalari keyingi bosqichda qo‘shiladi.':'Language and notification settings are coming soon.','Yordam markazi va murojaatlarni boshqarish keyingi bosqichda qo‘shiladi.':'The help center and support requests are coming soon.',
+    '1 xabar = 1 kredit':'1 message = 1 credit','1 rasm = 5 kredit':'1 image = 5 credits','1 audio = 2 kredit':'1 audio = 2 credits','1 so‘rov = 1 kredit':'1 request = 1 credit','kredit':'credits','Siz':'You','Hozircha saqlangan chat yo‘q. AI Chat orqali suhbat boshlang.':'No saved chats yet. Start a conversation in AI Chat.',
+    'Xabarlar hozircha faqat shu sessiya davomida saqlanadi.':'Messages are currently kept only for this session.','Orqaga':'Back','Qanday rasm yaratilsin? Batafsil tasvir yozing...':'Describe the image you want to create...'
   },
   ru: {
     'Orqaga':'Назад','Tariflar':'Тарифы','Sozlamalar':'Настройки','Yordam markazi':'Центр помощи','Do‘stlarni taklif qilish':'Пригласить друзей',
@@ -44,7 +52,15 @@ const COPY: Record<Language, Record<string, string>> = {
     'AI Chat':'AI Chat','AI Image':'AI Image','AI Voice':'AI Voice','AI Documents':'AI Documents','AI Coding':'AI Coding',
     'Kredit balansi ulanmoqda':'Загрузка баланса кредитов','API tayyor':'API готов','Tez kunda':'Скоро',
     '1 xabar = 1 kredit':'1 сообщение = 1 кредит','1 rasm = 5 kredit':'1 изображение = 5 кредитов','1 audio = 2 kredit':'1 аудио = 2 кредита','1 so‘rov = 1 kredit':'1 запрос = 1 кредит',
-    'Home':'Главная','Discover':'Обзор','History':'История','Profile':'Профиль'
+    'Home':'Главная','Discover':'Обзор','History':'История','Profile':'Профиль',
+    'Tarif':'Тариф','Kredit':'Кредиты','Mehmon':'Гость','Telegram foydalanuvchi':'Пользователь Telegram','Kredit balansi ulanmoqda':'Загрузка кредитов','API tayyor':'API готов','Tez kunda':'Скоро',
+    'Ushbu vosita backend API orqali ishlaydi.':'Этот инструмент работает через серверный API.','Bu vosita provayderi va server integratsiyasi tugagach ishga tushadi.':'Инструмент станет доступен после интеграции провайдера и сервера.',
+    'Qanday rasm yaratilsin? Batafsil tasvir yozing...':'Опишите изображение, которое нужно создать...','Ovozga aylantiriladigan matnni kiriting...':'Введите текст для озвучивания...','Vazifani yozing yoki kodingizni joylang. Masalan: xatoni top va tuzatilgan variantni tushuntir...':'Опишите задачу или вставьте код. Например: найдите ошибку и объясните исправление.',
+    'AI Chat uchun Mini App’ni Telegram ichidan oching.':'Откройте Mini App в Telegram, чтобы использовать AI Chat.','AI Image uchun Mini App’ni Telegram ichidan oching.':'Откройте Mini App в Telegram, чтобы использовать AI Image.','AI Voice uchun Mini App’ni Telegram ichidan oching.':'Откройте Mini App в Telegram, чтобы использовать AI Voice.','Ushbu vosita uchun Mini App’ni Telegram ichidan oching.':'Откройте Mini App в Telegram, чтобы использовать этот инструмент.',
+    'Server bilan bog‘lanishda xatolik':'Ошибка соединения с сервером','Autentifikatsiya xatosi':'Ошибка авторизации','Tarix yuklanmadi':'Не удалось загрузить историю','Xabar yuborilmadi':'Не удалось отправить сообщение','Rasm yaratilmadi':'Не удалось создать изображение','Ovoz yaratilmadi':'Не удалось создать аудио','So‘rov bajarilmadi':'Не удалось выполнить запрос',
+    'FREE tarif hozircha boshlang‘ich kreditlar bilan ishlaydi. PRO va ULTRA tariflari hamda to‘lovlar keyingi bosqichda ulanadi.':'Тариф FREE пока включает стартовые кредиты. PRO, ULTRA и оплата появятся позже.','Referal havola va mukofot kreditlari hali server tomonda ishlab chiqilmoqda.':'Реферальные ссылки и бонусные кредиты ещё разрабатываются на сервере.','Til va bildirishnoma sozlamalari keyingi bosqichda qo‘shiladi.':'Настройки языка и уведомлений появятся позже.','Yordam markazi va murojaatlarni boshqarish keyingi bosqichda qo‘shiladi.':'Центр помощи и обращения в поддержку появятся позже.',
+    '1 xabar = 1 kredit':'1 сообщение = 1 кредит','1 rasm = 5 kredit':'1 изображение = 5 кредитов','1 audio = 2 kredit':'1 аудио = 2 кредита','1 so‘rov = 1 kredit':'1 запрос = 1 кредит','kredit':'кредитов','Siz':'Вы','Hozircha saqlangan chat yo‘q. AI Chat orqali suhbat boshlang.':'История пока пуста. Начните чат в AI Chat.',
+    'Xabarlar hozircha faqat shu sessiya davomida saqlanadi.':'Сообщения пока хранятся только в текущем сеансе.','Orqaga':'Назад'
   }
 }
 function translate(language: Language, value: string): string {
@@ -93,7 +109,7 @@ const INFO: Record<string, { title: string; text: string }> = {
 }
 const card = 'rounded-2xl border border-white/10 bg-white/5 backdrop-blur'
 function Screen({ title, onBack, children }: { title: string; onBack: () => void; children: ReactNode }) {
-  return <div className="p-4"><button onClick={onBack} className="mb-4 flex items-center gap-1 text-sm text-white/70 active:opacity-60"><Icon name="back" size={18} /> Orqaga</button><h2 className="mb-3 text-xl font-semibold">{title}</h2>{children}</div>
+  return <div className="p-4"><button onClick={onBack} className="mb-4 flex items-center gap-1 text-sm text-white/70 active:opacity-60"><Icon name="back" size={18} /> {t('Orqaga')}</button><h2 className="mb-3 text-xl font-semibold">{title}</h2>{children}</div>
 }
 function Status({ children }: { children: ReactNode }) {
   return <span className="inline-flex rounded-full border border-cyan-400/20 bg-cyan-400/10 px-2 py-1 text-[11px] text-cyan-300">{children}</span>
@@ -239,46 +255,46 @@ export default function App() {
   let body: ReactNode
   if (screen === 'chat') {
     body = <Screen title="AI Chat" onBack={() => setScreen(null)}>
-      <div className="mb-3 flex items-center justify-between"><Status>1 xabar = 1 kredit</Status><span className="text-xs text-white/50">{profile ? profile.credits + ' kredit' : '— kredit'}</span></div>
+      <div className="mb-3 flex items-center justify-between"><Status>{t('1 xabar = 1 kredit')}</Status><span className="text-xs text-white/50">{profile ? profile.credits + ' kredit' : '— kredit'}</span></div>
       <div className="mb-3 min-h-64 space-y-3 rounded-2xl border border-white/10 bg-black/20 p-3">
-        {messages.length === 0 && <div className="py-10 text-center"><div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-500/20 text-violet-300"><Icon name="sparkle" size={26} /></div><p className="font-medium">NEURA AI Chat</p><p className="mt-1 text-xs text-white/45">Savolingizni yozing. Javoblar shu yerda ko‘rinadi.</p></div>}
-        {messages.map((message, index) => <div key={index} className={message.role === 'user' ? 'ml-8 rounded-2xl rounded-br-sm bg-violet-500/25 p-3 text-sm' : 'mr-5 rounded-2xl rounded-bl-sm bg-white/10 p-3 text-sm text-white/90'}><p className="mb-1 text-[10px] text-white/40">{message.role === 'user' ? 'Siz' : 'NEURA AI'}</p><p className="whitespace-pre-wrap break-words">{message.content}</p></div>)}
+        {messages.length === 0 && <div className="py-10 text-center"><div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-500/20 text-violet-300"><Icon name="sparkle" size={26} /></div><p className="font-medium">NEURA AI Chat</p><p className="mt-1 text-xs text-white/45">{t('Savolingizni yozing. Javoblar shu yerda ko‘rinadi.')}</p></div>}
+        {messages.map((message, index) => <div key={index} className={message.role === 'user' ? 'ml-8 rounded-2xl rounded-br-sm bg-violet-500/25 p-3 text-sm' : 'mr-5 rounded-2xl rounded-bl-sm bg-white/10 p-3 text-sm text-white/90'}><p className="mb-1 text-[10px] text-white/40">{message.role === 'user' ? t('Siz') : 'NEURA AI'}</p><p className="whitespace-pre-wrap break-words">{message.content}</p></div>)}
         {chatLoading && <div className="mr-5 rounded-2xl bg-white/10 p-3 text-sm text-white/60">Javob tayyorlanmoqda…</div>}
       </div>
       {chatError && <p className="mb-3 rounded-xl bg-red-500/10 p-3 text-xs text-red-300">{chatError}</p>}
       <form onSubmit={sendMessage} className="flex gap-2">
-        <input value={chatPrompt} onChange={event => setChatPrompt(event.target.value)} maxLength={6000} placeholder="Xabaringizni yozing..." className="min-w-0 flex-1 rounded-xl border border-white/10 bg-white/5 px-3 py-3 text-sm outline-none placeholder:text-white/30 focus:border-violet-400/50" />
+        <input value={chatPrompt} onChange={event => setChatPrompt(event.target.value)} maxLength={6000} placeholder={t('Xabaringizni yozing...')} className="min-w-0 flex-1 rounded-xl border border-white/10 bg-white/5 px-3 py-3 text-sm outline-none placeholder:text-white/30 focus:border-violet-400/50" />
         <button disabled={!historyLoaded || chatLoading || !chatPrompt.trim()} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-cyan-400 text-black disabled:opacity-40"><Icon name="send" size={19} /></button>
       </form>
-      <p className="mt-2 text-[10px] text-white/35">Xabarlar hozircha faqat shu sessiya davomida saqlanadi.</p>
+      <p className="mt-2 text-[10px] text-white/35">{t('Xabarlar hozircha faqat shu sessiya davomida saqlanadi.')}</p>
     </Screen>
   } else if (screen === 'image') {
     body = <Screen title="AI Image" onBack={() => setScreen(null)}>
-      <div className="mb-3 flex items-center justify-between"><Status>1 rasm = 5 kredit</Status><span className="text-xs text-white/50">{profile ? profile.credits + ' kredit' : '— kredit'}</span></div>
+      <div className="mb-3 flex items-center justify-between"><Status>{t('1 rasm = 5 kredit')}</Status><span className="text-xs text-white/50">{profile ? profile.credits + ' kredit' : '— kredit'}</span></div>
       <form onSubmit={createImage} className="space-y-3">
-        <textarea value={imagePrompt} onChange={event => setImagePrompt(event.target.value)} maxLength={1500} rows={4} placeholder="Qanday rasm yaratilsin? Batafsil tasvir yozing..." className="w-full resize-none rounded-xl border border-white/10 bg-white/5 p-3 text-sm outline-none placeholder:text-white/30 focus:border-violet-400/50" />
-        <button disabled={imageLoading || !imagePrompt.trim()} className="w-full rounded-xl bg-gradient-to-r from-fuchsia-500 to-violet-500 px-4 py-3 text-sm font-semibold text-white disabled:opacity-40">{imageLoading ? 'Rasm yaratilmoqda…' : 'Rasm yaratish'}</button>
+        <textarea value={imagePrompt} onChange={event => setImagePrompt(event.target.value)} maxLength={1500} rows={4} placeholder={t('Qanday rasm yaratilsin? Batafsil tasvir yozing...')} className="w-full resize-none rounded-xl border border-white/10 bg-white/5 p-3 text-sm outline-none placeholder:text-white/30 focus:border-violet-400/50" />
+        <button disabled={imageLoading || !imagePrompt.trim()} className="w-full rounded-xl bg-gradient-to-r from-fuchsia-500 to-violet-500 px-4 py-3 text-sm font-semibold text-white disabled:opacity-40">{imageLoading ? t('Rasm yaratilmoqda…') : t('Rasm yaratish')}</button>
       </form>
       {imageError && <p className="mt-3 rounded-xl bg-red-500/10 p-3 text-xs text-red-300">{imageError}</p>}
-      {imageResult && <div className="mt-4 space-y-2"><img src={imageResult} alt="NEURA AI yaratgan rasm" className="w-full rounded-2xl border border-white/10" /><a href={imageResult} download="neura-ai-image.png" className="block rounded-xl border border-white/10 p-3 text-center text-sm">Rasmni saqlash</a></div>}
+      {imageResult && <div className="mt-4 space-y-2"><img src={imageResult} alt="NEURA AI yaratgan rasm" className="w-full rounded-2xl border border-white/10" /><a href={imageResult} download="neura-ai-image.png" className="block rounded-xl border border-white/10 p-3 text-center text-sm">{t('Rasmni saqlash')}</a></div>}
     </Screen>
   } else if (screen === 'voice') {
     body = <Screen title="AI Voice" onBack={() => setScreen(null)}>
-      <div className="mb-3 flex items-center justify-between"><Status>1 audio = 2 kredit</Status><span className="text-xs text-white/50">{profile ? profile.credits + ' kredit' : '— kredit'}</span></div>
+      <div className="mb-3 flex items-center justify-between"><Status>{t('1 audio = 2 kredit')}</Status><span className="text-xs text-white/50">{profile ? profile.credits + ' kredit' : '— kredit'}</span></div>
       <form onSubmit={createVoice} className="space-y-3">
-        <textarea value={voiceText} onChange={event => setVoiceText(event.target.value)} maxLength={3000} rows={5} placeholder="Ovozga aylantiriladigan matnni kiriting..." className="w-full resize-none rounded-xl border border-white/10 bg-white/5 p-3 text-sm outline-none placeholder:text-white/30 focus:border-cyan-400/50" />
-        <button disabled={voiceLoading || !voiceText.trim()} className="w-full rounded-xl bg-gradient-to-r from-cyan-400 to-teal-400 px-4 py-3 text-sm font-semibold text-black disabled:opacity-40">{voiceLoading ? 'Ovoz yaratilmoqda…' : 'Ovoz yaratish'}</button>
+        <textarea value={voiceText} onChange={event => setVoiceText(event.target.value)} maxLength={3000} rows={5} placeholder={t('Ovozga aylantiriladigan matnni kiriting...')} className="w-full resize-none rounded-xl border border-white/10 bg-white/5 p-3 text-sm outline-none placeholder:text-white/30 focus:border-cyan-400/50" />
+        <button disabled={voiceLoading || !voiceText.trim()} className="w-full rounded-xl bg-gradient-to-r from-cyan-400 to-teal-400 px-4 py-3 text-sm font-semibold text-black disabled:opacity-40">{voiceLoading ? t('Ovoz yaratilmoqda…') : t('Ovoz yaratish')}</button>
       </form>
       {voiceError && <p className="mt-3 rounded-xl bg-red-500/10 p-3 text-xs text-red-300">{voiceError}</p>}
-      {voiceAudio && <div className={card + ' mt-4 space-y-3 p-4'}><p className="text-sm font-medium">Tayyor audio</p><audio controls src={voiceAudio} className="w-full" /><a href={voiceAudio} download="neura-ai-voice.mp3" className="block rounded-xl border border-white/10 p-3 text-center text-sm">Audioni saqlash</a></div>}
+      {voiceAudio && <div className={card + ' mt-4 space-y-3 p-4'}><p className="text-sm font-medium">{t('Tayyor audio')}</p><audio controls src={voiceAudio} className="w-full" /><a href={voiceAudio} download="neura-ai-voice.mp3" className="block rounded-xl border border-white/10 p-3 text-center text-sm" >{t('Audioni saqlash')}</a></div>}
     </Screen>
   } else if (screen === 'docs' || screen === 'code') {
     const documentsMode = screen === 'docs'
     body = <Screen title={documentsMode ? 'AI Documents' : 'AI Coding'} onBack={() => setScreen(null)}>
-      <div className="mb-3 flex items-center justify-between"><Status>1 so‘rov = 1 kredit</Status><span className="text-xs text-white/50">{profile ? profile.credits + ' kredit' : '— kredit'}</span></div>
+      <div className="mb-3 flex items-center justify-between"><Status>{t('1 so‘rov = 1 kredit')}</Status><span className="text-xs text-white/50">{profile ? profile.credits + ' kredit' : '— kredit'}</span></div>
       <form onSubmit={runWorkspace} className="space-y-3">
-        <textarea value={workspacePrompt} onChange={event => setWorkspacePrompt(event.target.value)} maxLength={6000} rows={8} placeholder={documentsMode ? 'Hujjat matnini shu yerga joylang (6000 belgigacha)...' : 'Vazifani yozing yoki kodingizni joylang. Masalan: xatoni top va tuzatilgan variantni tushuntir...'} className="w-full resize-y rounded-xl border border-white/10 bg-white/5 p-3 text-sm outline-none placeholder:text-white/30 focus:border-violet-400/50" />
-        <button disabled={workspaceLoading || !workspacePrompt.trim()} className="w-full rounded-xl bg-gradient-to-r from-indigo-500 to-violet-500 px-4 py-3 text-sm font-semibold disabled:opacity-40">{workspaceLoading ? 'Tahlil qilinmoqda…' : documentsMode ? 'Hujjatni tahlil qilish' : 'Kod bo‘yicha yordam olish'}</button>
+        <textarea value={workspacePrompt} onChange={event => setWorkspacePrompt(event.target.value)} maxLength={6000} rows={8} placeholder={t(documentsMode ? 'Hujjat matnini shu yerga joylang (6000 belgigacha)...' : 'Vazifani yozing yoki kodingizni joylang. Masalan: xatoni top va tuzatilgan variantni tushuntir...')} className="w-full resize-y rounded-xl border border-white/10 bg-white/5 p-3 text-sm outline-none placeholder:text-white/30 focus:border-violet-400/50" />
+        <button disabled={workspaceLoading || !workspacePrompt.trim()} className="w-full rounded-xl bg-gradient-to-r from-indigo-500 to-violet-500 px-4 py-3 text-sm font-semibold disabled:opacity-40">{workspaceLoading ? t('Tahlil qilinmoqda…') : documentsMode ? t('Hujjatni tahlil qilish') : t('Kod bo‘yicha yordam olish')}</button>
       </form>
       {workspaceError && <p className="mt-3 rounded-xl bg-red-500/10 p-3 text-xs text-red-300">{workspaceError}</p>}
       {workspaceReply && <div className={card + ' mt-4 p-4'}><p className="mb-2 text-xs font-semibold text-cyan-300">NEURA AI</p><p className="whitespace-pre-wrap break-words text-sm leading-6 text-white/85">{workspaceReply}</p></div>}
@@ -294,37 +310,37 @@ export default function App() {
       </div>
     </Screen>
   } else if (screen && INFO[screen]) {
-    body = <Screen title={INFO[screen].title} onBack={() => setScreen(null)}><div className={card + ' p-5 text-sm text-white/70'}>{INFO[screen].text}<div className="mt-3"><Status>Keyingi bosqich</Status></div></div></Screen>
+    body = <Screen title={INFO[screen].title} onBack={() => setScreen(null)}><div className={card + ' p-5 text-sm text-white/70'}>{t(INFO[screen].text)}<div className="mt-3"><Status>Keyingi bosqich</Status></div></div></Screen>
   } else if (tab === 'home') {
     body = <div className="p-4">
       <p className="text-sm text-white/50">{t('Salom,')}</p><h1 className="mb-4 text-2xl font-bold">{userName}</h1>
       {authError && <div className="mb-4 rounded-xl border border-amber-400/20 bg-amber-400/10 p-3 text-xs text-amber-200">{authError}</div>}
       <div className={card + ' mb-5 flex items-center justify-between p-4'}>
-        <div><p className="text-xs text-white/50">Tarif</p><p className="font-semibold">{profile?.plan ?? 'FREE'}</p><p className="mt-1 text-xs text-white/50">{profile ? profile.credits + ' kredit' : 'Kredit balansi ulanmoqda'}</p></div>
-        <button onClick={() => setScreen('plans')} className="rounded-xl bg-gradient-to-r from-violet-500 to-cyan-400 px-3 py-2 text-sm font-medium text-black active:opacity-70">Tariflar</button>
+        <div><p className="text-xs text-white/50">{t('Tarif')}</p><p className="font-semibold">{profile?.plan ?? 'FREE'}</p><p className="mt-1 text-xs text-white/50">{profile ? profile.credits + ' ' + t('kredit') : t('Kredit balansi ulanmoqda')}</p></div>
+        <button onClick={() => setScreen('plans')} className="rounded-xl bg-gradient-to-r from-violet-500 to-cyan-400 px-3 py-2 text-sm font-medium text-black active:opacity-70">{t('Tariflar')}</button>
       </div>
       <div className="mb-2 flex items-center justify-between"><h3 className="text-sm text-white/50">{t('AI vositalar')}</h3><button onClick={() => go('discover')} className="text-xs text-cyan-300">{t('Barchasi')}</button></div>
       <div className="grid grid-cols-2 gap-3">
         {TOOLS.map(item => <button key={item.id} onClick={() => setScreen(item.id)} className={card + ' p-4 text-left transition active:scale-95'}>
           <div className={'mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ' + item.gradient}><Icon name={item.id} size={20} /></div>
-          <p className="text-sm font-medium">{item.name}</p><p className="mt-1 text-[11px] text-white/45">{item.active ? 'API tayyor' : 'Tez kunda'}</p>
+          <p className="text-sm font-medium">{item.name}</p><p className="mt-1 text-[11px] text-white/45">{t(item.active ? 'API tayyor' : 'Tez kunda')}</p>
         </button>)}
       </div>
     </div>
   } else if (tab === 'discover') {
     const filtered = TOOLS.filter(item => (item.name + item.desc).toLowerCase().includes(query.toLowerCase()))
     body = <div className="p-4"><h2 className="mb-3 text-xl font-semibold">{t('Kashf qilish')}</h2>
-      <input value={query} onChange={event => setQuery(event.target.value)} placeholder="Vosita qidirish..." className="mb-4 w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm outline-none placeholder:text-white/30" />
+      <input value={query} onChange={event => setQuery(event.target.value)} placeholder={t('Vosita qidirish...')} className="mb-4 w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm outline-none placeholder:text-white/30" />
       <div className="space-y-3">{filtered.map(item => <button key={item.id} onClick={() => setScreen(item.id)} className={card + ' flex w-full items-center gap-3 p-4 text-left active:opacity-70'}>
         <div className={'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ' + item.gradient}><Icon name={item.id} size={20} /></div>
-        <div className="min-w-0 flex-1"><p className="text-sm font-medium">{item.name}</p><p className="text-xs text-white/50">{item.desc}</p></div><Icon name="next" size={16} />
+        <div className="min-w-0 flex-1"><p className="text-sm font-medium">{item.name}</p><p className="text-xs text-white/50">{t(item.desc)}</p></div><Icon name="next" size={16} />
       </button>)}{filtered.length === 0 && <p className="text-sm text-white/40">{t('Hech narsa topilmadi.')}</p>}</div>
     </div>
   } else if (tab === 'history') {
     body = <div className="p-4"><h2 className="mb-3 text-xl font-semibold">{t('Tarix')}</h2>
-      {messages.length === 0 ? <div className={card + ' p-6 text-center text-sm text-white/50'}>Hozircha saqlangan chat yo‘q. AI Chat orqali suhbat boshlang.</div> :
+      {messages.length === 0 ? <div className={card + ' p-6 text-center text-sm text-white/50'}>{t('Hozircha saqlangan chat yo‘q. AI Chat orqali suhbat boshlang.')}</div> :
         <div className="space-y-2">{messages.slice(-30).map((message, index) => <div key={index} className={card + ' p-3'}>
-          <p className="mb-1 text-[10px] text-white/40">{message.role === 'user' ? 'Siz' : 'NEURA AI'}</p>
+          <p className="mb-1 text-[10px] text-white/40">{message.role === 'user' ? t('Siz') : 'NEURA AI'}</p>
           <p className="whitespace-pre-wrap break-words text-sm text-white/80">{message.content}</p>
         </div>)}</div>}
     </div>
@@ -340,7 +356,7 @@ export default function App() {
   return <div className="min-h-screen bg-[radial-gradient(ellipse_at_top,#2a1b5c_0%,#0b0b14_55%)] pb-24">
     {body}
     <nav className="fixed inset-x-0 bottom-0 flex justify-around border-t border-white/10 bg-[#0b0b14]/90 py-2 backdrop-blur" style={{ paddingBottom: 'max(8px, env(safe-area-inset-bottom))' }}>
-      {navigation.map(([id, label]) => <button key={id} onClick={() => go(id)} className={'flex flex-col items-center gap-0.5 px-3 py-1 text-[11px] ' + (tab === id ? 'text-cyan-300' : 'text-white/40')}><Icon name={id === 'profile' ? 'user' : id} size={22} />{label}</button>)}
+      {navigation.map(([id, label]) => <button key={id} onClick={() => go(id)} className={'flex flex-col items-center gap-0.5 px-3 py-1 text-[11px] ' + (tab === id ? 'text-cyan-300' : 'text-white/40')}><Icon name={id === 'profile' ? 'user' : id} size={22} />{t(label)}</button>)}
     </nav>
   </div>
 }
