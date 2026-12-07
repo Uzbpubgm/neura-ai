@@ -193,6 +193,7 @@ function translate(language: Language, value: string): string {
 }
 
 type Message = { role: 'user' | 'assistant'; content: string }
+type Project = { id: string; name: string; created_at: string; updated_at: string }
 type Profile = { telegram_id: number; username: string | null; first_name: string; plan: string; credits: number }
 type TelegramWebApp = { initData?: string; initDataUnsafe?: { user?: { first_name?: string; username?: string } }; ready?: () => void; expand?: () => void }
 declare global { interface Window { Telegram?: { WebApp?: TelegramWebApp } } }
@@ -269,6 +270,13 @@ export default function App() {
   const [authError, setAuthError] = useState('')
   const [messages, setMessages] = useState<Message[]>([])
   const [historyLoaded, setHistoryLoaded] = useState(false)
+  const [projects, setProjects] = useState<Project[]>([])
+  const [projectsLoaded, setProjectsLoaded] = useState(false)
+  const [projectName, setProjectName] = useState('')
+  const [projectError, setProjectError] = useState('')
+  const [projectBusy, setProjectBusy] = useState(false)
+  const [activeProjectId, setActiveProjectId] = useState<string | null>(null)
+  const [activeProjectName, setActiveProjectName] = useState('Umumiy chat')
   const [chatPrompt, setChatPrompt] = useState('')
   const [chatLoading, setChatLoading] = useState(false)
   const [chatError, setChatError] = useState('')
@@ -318,18 +326,73 @@ export default function App() {
   }, [initData, tg])
 
   useEffect(() => {
+    if (!initData) return
+    let cancelled = false
+    postApi<{ projects: Project[] }>('/api/projects', { initData, action: 'list' })
+      .then(result => { if (!cancelled) setProjects(result.projects ?? []) })
+      .catch(error => { if (!cancelled) setProjectError(error instanceof Error ? error.message : 'Loyihalar yuklanmadi') })
+      .finally(() => { if (!cancelled) setProjectsLoaded(true) })
+    return () => { cancelled = true }
+  }, [initData])
+
+  useEffect(() => {
     if (screen !== 'chat' || !initData || historyLoaded) return
     let cancelled = false
-    postApi<{ messages: Message[] }>('/api/history', { initData })
+    postApi<{ messages: Message[] }>('/api/history', { initData, projectId: activeProjectId })
       .then(result => { if (!cancelled) setMessages(result.messages ?? []) })
       .catch(error => { if (!cancelled) setChatError(error instanceof Error ? error.message : 'Tarix yuklanmadi') })
       .finally(() => { if (!cancelled) setHistoryLoaded(true) })
     return () => { cancelled = true }
-  }, [screen, initData, historyLoaded])
+  }, [screen, initData, historyLoaded, activeProjectId])
 
   const userName = displayName.trim() || profile?.first_name || unsafeUser?.first_name || 'Mehmon'
   const tool = TOOLS.find(item => item.id === screen)
   const go = (next: Tab) => { setScreen(null); setTab(next) }
+  const openChat = (projectId: string | null, name: string) => {
+    setActiveProjectId(projectId)
+    setActiveProjectName(name)
+    setMessages([])
+    setHistoryLoaded(false)
+    setChatError('')
+    setScreen('chat')
+  }
+
+  async function createProject(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const name = projectName.trim()
+    if (!name || projectBusy) return
+    if (!initData) { setProjectError('Loyiha yaratish uchun Mini App’ni Telegram ichidan oching.'); return }
+    setProjectBusy(true)
+    setProjectError('')
+    try {
+      const result = await postApi<{ project: Project }>('/api/projects', { initData, action: 'create', name })
+      setProjects(current => [result.project, ...current].slice(0, 50))
+      setProjectName('')
+      openChat(result.project.id, result.project.name)
+    } catch (error) {
+      setProjectError(error instanceof Error ? error.message : 'Loyiha yaratilmadi')
+    } finally { setProjectBusy(false) }
+  }
+
+  async function deleteProject(projectId: string) {
+    if (!initData || projectBusy) return
+    if (!window.confirm('Loyihani va uning chat tarixini o‘chirishni tasdiqlaysizmi?')) return
+    setProjectBusy(true)
+    setProjectError('')
+    try {
+      await postApi<{ deleted: boolean }>('/api/projects', { initData, action: 'delete', projectId })
+      setProjects(current => current.filter(project => project.id !== projectId))
+      if (activeProjectId === projectId) {
+        setActiveProjectId(null)
+        setActiveProjectName('Umumiy chat')
+        setMessages([])
+        setHistoryLoaded(false)
+        setScreen(null)
+      }
+    } catch (error) {
+      setProjectError(error instanceof Error ? error.message : 'Loyiha o‘chirilmadi')
+    } finally { setProjectBusy(false) }
+  }
 
   async function sendMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -342,8 +405,9 @@ export default function App() {
     setChatError('')
     setChatLoading(true)
     try {
-      const result = await postApi<{ reply: string; credits: number }>('/api/chat', { initData, prompt, history: previous })
+      const result = await postApi<{ reply: string; credits: number }>('/api/chat', { initData, prompt, history: previous, projectId: activeProjectId })
       setMessages(current => [...current, { role: 'assistant', content: result.reply }])
+      if (activeProjectId) setProjects(current => current.map(project => project.id === activeProjectId ? { ...project, updated_at: new Date().toISOString() } : project).sort((a, b) => b.updated_at.localeCompare(a.updated_at)))
       setProfile(current => current ? { ...current, credits: result.credits } : current)
     } catch (error) {
       setMessages(current => current.slice(0, -1))
@@ -476,7 +540,7 @@ export default function App() {
 
   let body: ReactNode
   if (screen === 'chat') {
-    body = <Screen backLabel={t('Orqaga')} title="AI Chat" onBack={() => setScreen(null)}>
+    body = <Screen backLabel={t('Orqaga')} title={activeProjectName || 'AI Chat'} onBack={() => setScreen(null)}>
       <div className="mb-3 flex items-center justify-between"><Status>{t('1 xabar = 1 kredit')}</Status><span className="text-xs text-white/50">{profile ? profile.credits + ' kredit' : '— kredit'}</span></div>
       <div id="neura-chat-messages" className="mb-3 max-h-[58svh] min-h-64 space-y-3 overflow-y-auto rounded-2xl border border-white/10 bg-black/20 p-3">
         {messages.length === 0 && <div className="py-7 text-center">
@@ -562,10 +626,10 @@ export default function App() {
         { label: 'G‘oya topib ber', prompt: 'Menga yangi va foydali loyiha g‘oyalarini taklif qil.' },
         { label: 'Post matni yoz', prompt: 'Ijtimoiy tarmoq uchun qiziqarli post matni yoz.' },
         { label: 'Matnni tarjima qil', prompt: 'Quyidagi matnni tarjima qilishga yordam ber: ' },
-      ].map(item => <button key={item.label} onClick={() => { setChatPrompt(item.prompt); setScreen('chat') }} className={card + ' min-h-16 px-2 py-3 text-xs font-medium active:scale-95'}>{t(item.label)}</button>)}</div></section>
+      ].map(item => <button key={item.label} onClick={() => { setChatPrompt(item.prompt); openChat(null, 'Umumiy chat') }} className={card + ' min-h-16 px-2 py-3 text-xs font-medium active:scale-95'}>{t(item.label)}</button>)}</div></section>
       <div className="mb-2 flex items-center justify-between"><h3 className="text-sm text-white/50">{t('AI vosital')}</h3><button onClick={() => go('discover')} className="text-xs text-cyan-300">{t('Barchasi')}</button></div>
       <div className="grid grid-cols-2 gap-3">
-        {TOOLS.map(item => <button key={item.id} onClick={() => setScreen(item.id)} className={card + ' p-4 text-left transition active:scale-95'}>
+        {TOOLS.map(item => <button key={item.id} onClick={() => item.id === 'chat' ? openChat(null, 'Umumiy chat') : setScreen(item.id)} className={card + ' p-4 text-left transition active:scale-95'}>
           <div className={'mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ' + item.gradient}><Icon name={item.id} size={20} /></div>
           <p className="text-sm font-medium">{item.name}</p><p className="mt-1 text-[11px] text-white/45">{t(item.active ? 'API tayyor' : 'Tez kunda')}</p>
         </button>)}
@@ -575,17 +639,30 @@ export default function App() {
     const filtered = TOOLS.filter(item => (item.name + item.desc).toLowerCase().includes(query.toLowerCase()))
     body = <div className="p-4"><h2 className="mb-3 text-xl font-semibold">{t('Kashf qilish')}</h2>
       <input value={query} onChange={event => setQuery(event.target.value)} placeholder={t('Vosita qidirish...')} className="mb-4 w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm outline-none placeholder:text-white/30" />
-      <div className="space-y-3">{filtered.map(item => <button key={item.id} onClick={() => setScreen(item.id)} className={card + ' flex w-full items-center gap-3 p-4 text-left active:opacity-70'}>
+      <div className="space-y-3">{filtered.map(item => <button key={item.id} onClick={() => item.id === 'chat' ? openChat(null, 'Umumiy chat') : setScreen(item.id)} className={card + ' flex w-full items-center gap-3 p-4 text-left active:opacity-70'}>
         <div className={'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ' + item.gradient}><Icon name={item.id} size={20} /></div>
         <div className="min-w-0 flex-1"><p className="text-sm font-medium">{item.name}</p><p className="text-xs text-white/50">{t(item.desc)}</p></div><Icon name="next" size={16} />
       </button>)}{filtered.length === 0 && <p className="text-sm text-white/40">{t('Hech narsa topilmadi.')}</p>}</div>
     </div>
   } else if (tab === 'history') {
-    body = <div className="p-4"><h2 className="mb-3 text-xl font-semibold">{t('Tarix')}</h2>
-      {messages.length === 0 ? <div className={card + ' p-6 text-center text-sm text-white/50'}>{t('Hozircha saqlangan chat yo‘q. AI Chat orqali suhbat boshlang.')}</div> :
-        <div className="space-y-2">{messages.slice(-30).map((message, index) => <div key={index} className={card + ' p-3'}>
-          <p className="mb-1 text-[10px] text-white/40">{message.role === 'user' ? t('Siz') : 'NEURA AI'}</p>
-          <p className="whitespace-pre-wrap break-words text-sm text-white/80">{message.content}</p>
+    body = <div className="p-4">
+      <div className="mb-4 flex items-center justify-between"><h2 className="text-xl font-semibold">Loyihalar</h2><Status>{projects.length}/50</Status></div>
+      <form onSubmit={createProject} className={card + ' mb-3 flex gap-2 p-3'}>
+        <input value={projectName} onChange={event => setProjectName(event.target.value)} maxLength={60} placeholder="Yangi loyiha nomi..." className="min-w-0 flex-1 bg-transparent px-2 text-sm outline-none placeholder:text-white/35" />
+        <button disabled={!projectName.trim() || projectBusy} className="rounded-xl bg-gradient-to-r from-violet-500 to-cyan-400 px-4 py-2 text-sm font-bold text-black disabled:opacity-40">{projectBusy ? '…' : '+'}</button>
+      </form>
+      {projectError && <p className="mb-3 rounded-xl bg-red-500/10 p-3 text-xs text-red-300">{projectError}</p>}
+      <button onClick={() => openChat(null, 'Umumiy chat')} className={card + ' mb-3 flex w-full items-center gap-3 p-4 text-left'}>
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500/25 to-cyan-400/20"><Icon name="chat" size={20} /></div>
+        <div className="min-w-0 flex-1"><p className="text-sm font-semibold">Umumiy chat</p><p className="text-xs text-white/45">Loyihaga biriktirilmagan suhbatlar</p></div><Icon name="next" size={16} />
+      </button>
+      {!projectsLoaded ? <p className="py-6 text-center text-xs text-white/40">Loyihalar yuklanmoqda…</p> : projects.length === 0 ? <div className={card + ' p-6 text-center text-sm text-white/50'}>Hozircha loyiha yo‘q. Yuqoridan birinchi loyihangizni yarating.</div> :
+        <div className="space-y-2">{projects.map(project => <div key={project.id} className={card + ' flex items-center gap-2 p-3'}>
+          <button onClick={() => openChat(project.id, project.name)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400/20 to-violet-500/20"><Icon name="folder" size={19} /></div>
+            <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{project.name}</p><p className="text-[10px] text-white/40">Yangilangan: {new Date(project.updated_at).toLocaleDateString()}</p></div>
+          </button>
+          <button type="button" disabled={projectBusy} onClick={() => { void deleteProject(project.id) }} aria-label="Loyihani o‘chirish" className="rounded-lg p-2 text-white/35 hover:bg-red-400/10 hover:text-red-300 disabled:opacity-40"><Icon name="trash" size={16} /></button>
         </div>)}</div>}
     </div>
   } else {
