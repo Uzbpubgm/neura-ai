@@ -1,15 +1,24 @@
 import { readJsonBody, requirePost, serverError, type ApiRequest, type ApiResponse } from '../server/types.js'
 import { database, refundCredits, reserveCredits, upsertTelegramUser } from '../server/database.js'
-import { generateChatReply, generateWebResearch } from '../server/openai.js'
+import { generateChatReply, generateWebResearch, streamChatReply } from '../server/openai.js'
 import { verifyTelegramInitData } from '../server/telegram.js'
 
 type HistoryItem = { role: 'user' | 'assistant'; content: string }
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
+function sendEvent(res: ApiResponse, event: Record<string, unknown>) {
+  res.write('data: ' + JSON.stringify(event) + '\n\n')
+}
+
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   if (!requirePost(req, res)) return
   let telegramId: number | undefined
   let reservedCredits = 0
+  let streamController: AbortController | undefined
+  let streamReply = ''
+  let streamPrompt = ''
+  let streamProjectId: string | null = null
+  let streamStarted = false
   try {
     const body = readJsonBody(req)
     if (typeof body.initData !== 'string') return res.status(400).json({ error: 'Telegram session data is required' })
@@ -45,6 +54,38 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     const creditCost = isResearch ? 2 : 1
     const credits = await reserveCredits(user.id, creditCost, isResearch ? 'research' : 'chat')
     reservedCredits = creditCost
+
+    if (!isResearch && body.stream === true) {
+      streamStarted = true
+      streamPrompt = body.prompt.trim()
+      streamProjectId = projectId
+      streamController = new AbortController()
+      res.status(200)
+      res.setHeader('Content-Type', 'text/event-stream; charset=utf-8')
+      res.setHeader('Cache-Control', 'no-cache, no-transform')
+      res.setHeader('Connection', 'keep-alive')
+      res.setHeader('X-Accel-Buffering', 'no')
+      res.on('close', () => { if (!res.writableEnded) streamController?.abort() })
+      await streamChatReply(streamPrompt, history, mode, language, streamController.signal, token => {
+        streamReply += token
+        if (!res.destroyed) sendEvent(res, { type: 'delta', text: token })
+      })
+      const { error: historyError } = await db.from('chat_messages').insert([
+        { telegram_id: user.id, project_id: projectId, role: 'user', content: streamPrompt, citations: [] },
+        { telegram_id: user.id, project_id: projectId, role: 'assistant', content: streamReply, citations: [] },
+      ])
+      if (historyError) console.error('[NEURA API] Chat history save failed', historyError.message)
+      if (projectId) {
+        const { error: updateError } = await db.from('projects').update({ updated_at: new Date().toISOString() })
+          .eq('id', projectId).eq('telegram_id', user.id)
+        if (updateError) console.error('[NEURA API] Project timestamp update failed', updateError.message)
+      }
+      reservedCredits = 0
+      sendEvent(res, { type: 'done', credits })
+      res.end()
+      return
+    }
+
     const research = isResearch ? await generateWebResearch(body.prompt.trim(), history, language) : null
     const reply = research?.reply ?? await generateChatReply(body.prompt.trim(), history, mode, language)
     const citations = research?.citations ?? []
@@ -54,23 +95,38 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     ])
     if (historyError) console.error('[NEURA API] Chat history save failed', historyError.message)
     if (projectId) {
-      const { error: updateError } = await db.from('projects')
-        .update({ updated_at: new Date().toISOString() }).eq('id', projectId).eq('telegram_id', user.id)
+      const { error: updateError } = await db.from('projects').update({ updated_at: new Date().toISOString() })
+        .eq('id', projectId).eq('telegram_id', user.id)
       if (updateError) console.error('[NEURA API] Project timestamp update failed', updateError.message)
     }
+    reservedCredits = 0
     return res.status(200).json({ reply, credits, citations })
   } catch (error) {
+    if (streamStarted && streamController?.signal.aborted && streamReply.trim() && telegramId !== undefined) {
+      try {
+        const db = database()
+        await db.from('chat_messages').insert([
+          { telegram_id: telegramId, project_id: streamProjectId, role: 'user', content: streamPrompt, citations: [] },
+          { telegram_id: telegramId, project_id: streamProjectId, role: 'assistant', content: streamReply, citations: [] },
+        ])
+        if (streamProjectId) await db.from('projects').update({ updated_at: new Date().toISOString() })
+          .eq('id', streamProjectId).eq('telegram_id', telegramId)
+        reservedCredits = 0
+      } catch (saveError) { console.error('[NEURA API] Stopped response history save failed', saveError) }
+    }
     if (reservedCredits > 0 && telegramId !== undefined) {
-      try { await refundCredits(telegramId, reservedCredits, 'ai_request_failed') } catch (refundError) {
-        console.error('[NEURA API] Credit refund requires attention', refundError)
+      try { await refundCredits(telegramId, reservedCredits, 'ai_request_failed') }
+      catch (refundError) { console.error('[NEURA API] Credit refund requires attention', refundError) }
+    }
+    if (res.headersSent) {
+      if (!res.destroyed) {
+        sendEvent(res, { type: 'error', error: 'Javobni yaratishda xatolik yuz berdi.' })
+        res.end()
       }
+      return
     }
-    if (error instanceof Error && error.message === 'INSUFFICIENT_CREDITS') {
-      return res.status(402).json({ error: 'Kredit yetarli emas. Tarifni yangilang yoki kredit oling.' })
-    }
-    if (error instanceof Error && error.message.includes('OPENAI_NOT_CONFIGURED')) {
-      return res.status(503).json({ error: 'AI provider is not configured yet' })
-    }
+    if (error instanceof Error && error.message === 'INSUFFICIENT_CREDITS') return res.status(402).json({ error: 'Kredit yetarli emas. Tarifni yangilang yoki kredit oling.' })
+    if (error instanceof Error && error.message.includes('OPENAI_NOT_CONFIGURED')) return res.status(503).json({ error: 'AI provider is not configured yet' })
     if (error instanceof Error && (error.message.includes('Telegram') || error.message.includes('Invalid'))) {
       return res.status(401).json({ error: 'Telegram session is invalid or expired. Reopen the Mini App.' })
     }
