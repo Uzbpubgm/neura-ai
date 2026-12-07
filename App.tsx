@@ -199,6 +199,10 @@ const COPY: Record<Language, Record<string, string>> = {
     "Other": "Other",
     "Javob tayyorlanmoqda…": "Preparing a reply…",
     "To‘xtatish": "Stop",
+    "Qayta urinish": "Retry",
+    "Tarjima qilish": "Translate",
+    "Qisqartirish": "Summarize",
+    "Amal bajarilmoqda…": "Working…",
     "Xabar yuborilmadi": "Message could not be sent",
     "Rasm yaratilmadi": "Image generation failed",
     "Ovoz yaratilmadi": "Voice generation failed",
@@ -412,6 +416,10 @@ const COPY: Record<Language, Record<string, string>> = {
     "Other": "Другое",
     "Javob tayyorlanmoqda…": "Готовим ответ…",
     "To‘xtatish": "Остановить",
+    "Qayta urinish": "Повторить",
+    "Tarjima qilish": "Перевести",
+    "Qisqartirish": "Кратко изложить",
+    "Amal bajarilmoqda…": "Выполняется…",
     "Xabar yuborilmadi": "Не удалось отправить сообщение",
     "Rasm yaratilmadi": "Не удалось создать изображение",
     "Ovoz yaratilmadi": "Не удалось создать аудио",
@@ -581,6 +589,7 @@ export default function App() {
   const [chatMode, setChatMode] = useState<'chat' | 'research'>('chat')
   const [chatLoading, setChatLoading] = useState(false)
   const [chatAbortController, setChatAbortController] = useState<AbortController | null>(null)
+  const [messageActionKey, setMessageActionKey] = useState<string | null>(null)
   const [chatError, setChatError] = useState('')
   useEffect(() => { const container = document.getElementById('neura-chat-messages'); if (container) container.scrollTop = container.scrollHeight }, [messages, chatLoading])
   const [imagePrompt, setImagePrompt] = useState('')
@@ -826,6 +835,47 @@ export default function App() {
     } finally { setChatLoading(false); setChatAbortController(null) }
   }
 
+
+  async function runMessageAction(index: number, action: 'retry' | 'translate' | 'summarize') {
+    if (chatLoading || messageActionKey) return
+    const message = messages[index]
+    if (!message || message.role !== 'assistant' || !message.content.trim() || !initData) return
+    const preceding = messages.slice(0, index)
+    let userIndex = -1
+    for (let i = preceding.length - 1; i >= 0; i--) {
+      if (preceding[i].role === 'user') { userIndex = i; break }
+    }
+    if (userIndex < 0) return
+    const originalPrompt = messages[userIndex].content
+    const history = action === 'retry' ? messages.slice(0, userIndex) : messages.slice(0, index)
+    const prompt = action === 'retry'
+      ? originalPrompt
+      : action === 'translate'
+        ? 'Translate the following assistant response into ' + (language === 'ru' ? 'Russian' : language === 'en' ? 'English' : 'Uzbek (Latin script)') + '. Preserve meaning and formatting. Return only the translation.\n\n' + message.content
+        : 'Summarize the following assistant response in ' + (language === 'ru' ? 'Russian' : language === 'en' ? 'English' : 'Uzbek (Latin script)') + '. Keep the key facts and important caveats. Be concise.\n\n' + message.content
+    const key = index + ':' + action
+    setMessageActionKey(key)
+    setChatError('')
+    try {
+      const result = await postApi<{ reply: string; credits: number; citations?: Citation[] }>('/api/chat', {
+        initData, prompt, history, projectId: activeProjectId,
+        mode: chatMode, language,
+      })
+      setMessages(current => [...current,
+        { role: 'user', content: action === 'retry' ? originalPrompt : action === 'translate' ? t('Tarjima qilish') : t('Qisqartirish') },
+        { role: 'assistant', content: result.reply, citations: result.citations ?? [] },
+      ])
+      setProfile(current => current ? { ...current, credits: result.credits } : current)
+      if (activeProjectId) setProjects(current => current.map(project => project.id === activeProjectId ? { ...project, updated_at: new Date().toISOString() } : project).sort((x, y) => y.updated_at.localeCompare(x.updated_at)))
+      tg?.HapticFeedback?.notificationOccurred?.('success')
+    } catch (error) {
+      setChatError(localizedError(language, error))
+      tg?.HapticFeedback?.notificationOccurred?.('error')
+    } finally {
+      setMessageActionKey(null)
+    }
+  }
+
   async function createImage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const prompt = imagePrompt.trim()
@@ -975,7 +1025,12 @@ export default function App() {
         </div>}
         {messages.map((message, index) => <div key={index} className={message.role === 'user' ? 'ml-8 rounded-2xl rounded-br-sm bg-violet-500/25 p-3 text-sm' : 'mr-2 rounded-2xl rounded-bl-sm border border-white/5 bg-white/[.07] p-3 text-sm text-white/90'}>
           <div className="mb-2 flex items-center justify-between gap-2"><p className="text-[10px] font-semibold tracking-wide text-white/40">{message.role === 'user' ? t('Siz') : 'NEURA AI'}</p>
-            {message.role === 'assistant' && <button type="button" onClick={() => { void navigator.clipboard?.writeText(message.content) }} className="rounded-lg px-2 py-1 text-[10px] text-cyan-300/75 transition hover:bg-cyan-300/10 hover:text-cyan-200">{t('Nusxa olish')}</button>}
+            {message.role === 'assistant' && <div className="flex flex-wrap items-center gap-1">
+              <button type="button" onClick={() => { void navigator.clipboard?.writeText(message.content) }} className="rounded-lg px-2 py-1 text-[10px] text-cyan-300/75 transition hover:bg-cyan-300/10 hover:text-cyan-200">{t('Nusxa olish')}</button>
+              {!!message.content.trim() && <button type="button" disabled={!!messageActionKey || chatLoading} onClick={() => void runMessageAction(index, 'retry')} className="rounded-lg px-2 py-1 text-[10px] text-white/55 transition hover:bg-white/10 disabled:opacity-30">{messageActionKey === index + ':retry' ? t('Amal bajarilmoqda…') : t('Qayta urinish')}</button>}
+              {!!message.content.trim() && <button type="button" disabled={!!messageActionKey || chatLoading} onClick={() => void runMessageAction(index, 'translate')} className="rounded-lg px-2 py-1 text-[10px] text-white/55 transition hover:bg-white/10 disabled:opacity-30">{messageActionKey === index + ':translate' ? '…' : t('Tarjima qilish')}</button>}
+              {!!message.content.trim() && <button type="button" disabled={!!messageActionKey || chatLoading} onClick={() => void runMessageAction(index, 'summarize')} className="rounded-lg px-2 py-1 text-[10px] text-white/55 transition hover:bg-white/10 disabled:opacity-30">{messageActionKey === index + ':summarize' ? '…' : t('Qisqartirish')}</button>}
+            </div>}
           </div>
           <p className="whitespace-pre-wrap break-words leading-6">{message.content}</p>
           {!!message.citations?.length && <div className="mt-3 border-t border-white/10 pt-2">
