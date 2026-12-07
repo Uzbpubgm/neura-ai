@@ -97,31 +97,43 @@ export async function generateWebResearch(
     { role: 'user', content: prompt },
   ]
   const result = await openAIRequest('responses', {
-    model: process.env.OPENAI_WEB_SEARCH_MODEL || 'gpt-6.2-astra',
+    model: process.env.OPENAI_WEB_SEARCH_MODEL || 'gpt-5.5',
     tools: [{ type: 'web_search', search_context_size: 'medium' }],
     tool_choice: 'required',
+    include: ['web_search_call.action.sources'],
     input,
   })
   const outputText = typeof result.output_text === 'string' ? result.output_text : ''
   const output = Array.isArray(result.output) ? result.output as Array<Record<string, unknown>> : []
   const citations: ResearchCitation[] = []
   const seen = new Set<string>()
+  const addCitation = (titleValue: unknown, urlValue: unknown) => {
+    const url = typeof urlValue === 'string' ? urlValue : ''
+    if (!/^https:\/\//i.test(url) || seen.has(url)) return
+    let fallbackTitle = 'Source'
+    try { fallbackTitle = new URL(url).hostname } catch { return }
+    seen.add(url)
+    citations.push({
+      title: typeof titleValue === 'string' && titleValue.trim() ? titleValue.trim().slice(0, 180) : fallbackTitle,
+      url,
+    })
+  }
   for (const item of output) {
+    if (item.type === 'web_search_call' && item.action && typeof item.action === 'object') {
+      const action = item.action as Record<string, unknown>
+      if (Array.isArray(action.sources)) {
+        for (const source of action.sources as Array<Record<string, unknown>>) {
+          addCitation(source.title, source.url)
+        }
+      }
+    }
     if (item.type !== 'message' || !Array.isArray(item.content)) continue
     for (const part of item.content as Array<Record<string, unknown>>) {
       if (!Array.isArray(part.annotations)) continue
       for (const annotation of part.annotations as Array<Record<string, unknown>>) {
         if (annotation.type !== 'url_citation' || !annotation.url_citation || typeof annotation.url_citation !== 'object') continue
         const citation = annotation.url_citation as Record<string, unknown>
-        const url = typeof citation.url === 'string' ? citation.url : ''
-        if (!/^https:\/\//i.test(url) || seen.has(url)) continue
-        let fallbackTitle = 'Source'
-        try { fallbackTitle = new URL(url).hostname } catch { continue }
-        seen.add(url)
-        citations.push({
-          title: typeof citation.title === 'string' && citation.title.trim() ? citation.title.trim().slice(0, 180) : fallbackTitle,
-          url,
-        })
+        addCitation(citation.title, citation.url)
       }
     }
   }
