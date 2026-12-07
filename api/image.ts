@@ -1,0 +1,42 @@
+import { readJsonBody, requirePost, serverError, type ApiRequest, type ApiResponse } from './_lib/types'
+import { refundCredits, reserveCredits, upsertTelegramUser } from './_lib/database'
+import { generateImage } from './_lib/openai'
+import { verifyTelegramInitData } from './_lib/telegram'
+
+export default async function handler(req: ApiRequest, res: ApiResponse) {
+  if (!requirePost(req, res)) return
+  let telegramId: number | undefined
+  let reserved = false
+  try {
+    const body = readJsonBody(req)
+    if (typeof body.initData !== 'string') return res.status(400).json({ error: 'Telegram session data is required' })
+    if (typeof body.prompt !== 'string' || !body.prompt.trim() || body.prompt.length > 1500) {
+      return res.status(400).json({ error: 'Image prompt must contain 1–1500 characters' })
+    }
+    const token = process.env.TELEGRAM_BOT_TOKEN
+    if (!token) return res.status(503).json({ error: 'Telegram authentication is not configured' })
+    const user = verifyTelegramInitData(body.initData, token)
+    telegramId = user.id
+    await upsertTelegramUser(user)
+    const credits = await reserveCredits(user.id, 5, 'image')
+    reserved = true
+    const image = await generateImage(body.prompt.trim())
+    return res.status(200).json({ image: 'data:image/png;base64,' + image, credits })
+  } catch (error) {
+    if (reserved && telegramId !== undefined) {
+      try { await refundCredits(telegramId, 5, 'image_failed') } catch (refundError) {
+        console.error('[NEURA API] Credit refund requires attention', refundError)
+      }
+    }
+    if (error instanceof Error && error.message === 'INSUFFICIENT_CREDITS') {
+      return res.status(402).json({ error: 'Kredit yetarli emas. Rasm yaratish uchun 5 kredit kerak.' })
+    }
+    if (error instanceof Error && error.message.includes('OPENAI_NOT_CONFIGURED')) {
+      return res.status(503).json({ error: 'AI image provider is not configured yet' })
+    }
+    if (error instanceof Error && (error.message.includes('Telegram') || error.message.includes('Invalid'))) {
+      return res.status(401).json({ error: 'Telegram session is invalid or expired. Reopen the Mini App.' })
+    }
+    return serverError(res, error)
+  }
+}
