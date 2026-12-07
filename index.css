@@ -10,3 +10,38 @@ button, input, textarea { font: inherit; }
 button { -webkit-touch-callout: none; }
 ::selection { color: #080812; background: rgba(103, 232, 249, .75); }
 :focus-visible { outline: 2px solid rgba(103, 232, 249, .8); outline-offset: 3px; }
+
+
+:root {
+  --neura-fallback-bg: #0b0b14;
+  --neura-fallback-text: #e8e8f2;
+}
+html, body { min-height: 100%; }
+html { background: var(--tg-bg-color, var(--neura-fallback-bg)); }
+body {
+  min-height: 100svh;
+  background: var(--tg-bg-color, var(--neura-fallback-bg));
+  color: var(--tg-text-color, var(--neura-fallback-text));
+  overscroll-behavior-y: none;
+}
+.neura-shell {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(92, 57, 177, .28), transparent 48%),
+    var(--tg-bg-color, var(--neura-fallback-bg));
+}
+.neura-bottom-nav {
+  background: color-mix(in srgb, var(--tg-bg-color, #0b0b14) 92%, transparent);
+  border-color: color-mix(in srgb, var(--tg-text-color, #fff) 12%, transparent);
+}
+button { cursor: pointer; touch-action: manipulation; }
+button:disabled { cursor: not-allowed; }
+input, textarea { font-size: 16px; }
+img, audio { max-width: 100%; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
