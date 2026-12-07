@@ -797,9 +797,7 @@ export default function App() {
         setMessages(current => [...current, { role: 'assistant', content: result.reply, citations: result.citations ?? [] }])
         const refreshedHistory = await postApi<{ messages: Message[] }>('/api/history', { initData, projectId: activeProjectId })
         setMessages(refreshedHistory.messages ?? [])
-        const refreshedHistory = await postApi<{ messages: Message[] }>('/api/history', { initData, projectId: activeProjectId })
-      setMessages(refreshedHistory.messages ?? [])
-      tg?.HapticFeedback?.notificationOccurred?.('success')
+        tg?.HapticFeedback?.notificationOccurred?.('success')
         if (activeProjectId) setProjects(current => current.map(project => project.id === activeProjectId ? { ...project, updated_at: new Date().toISOString() } : project).sort((a, b) => b.updated_at.localeCompare(a.updated_at)))
         setProfile(current => current ? { ...current, credits: result.credits } : current)
       } catch (error) {
@@ -862,6 +860,8 @@ export default function App() {
         setProfile(current => current ? { ...current, credits: receivedCredits as number } : current)
         if (activeProjectId) setProjects(current => current.map(project => project.id === activeProjectId ? { ...project, updated_at: new Date().toISOString() } : project).sort((a, b) => b.updated_at.localeCompare(a.updated_at)))
       }
+      const refreshedHistory = await postApi<{ messages: Message[] }>('/api/history', { initData, projectId: activeProjectId })
+      setMessages(refreshedHistory.messages ?? [])
       tg?.HapticFeedback?.notificationOccurred?.('success')
     } catch (error) {
       if (!controller.signal.aborted) {
