@@ -19,15 +19,18 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   let streamPrompt = ''
   let streamProjectId: string | null = null
   let streamStarted = false
-  let truncateCreatedAt: string | null = null
+  let truncateFromId: number | null = null
   try {
     const body = readJsonBody(req)
     if (typeof body.initData !== 'string') return res.status(400).json({ error: 'Telegram session data is required' })
     if (typeof body.prompt !== 'string' || !body.prompt.trim() || body.prompt.length > 6000) {
       return res.status(400).json({ error: 'Message must contain 1–6000 characters' })
     }
-    const truncateFromMessageId = body.truncateFromMessageId ?? null
-    if (truncateFromMessageId !== null && (typeof truncateFromMessageId !== 'string' || !uuidPattern.test(truncateFromMessageId))) {
+    const rawTruncateId = body.truncateFromMessageId ?? null
+    const truncateFromMessageId = rawTruncateId === null ? null :
+      typeof rawTruncateId === 'number' && Number.isSafeInteger(rawTruncateId) && rawTruncateId > 0 ? rawTruncateId :
+      typeof rawTruncateId === 'string' && /^[1-9][0-9]*$/.test(rawTruncateId) && Number.isSafeInteger(Number(rawTruncateId)) ? Number(rawTruncateId) : null
+    if (rawTruncateId !== null && truncateFromMessageId === null) {
       return res.status(400).json({ error: 'A valid message ID is required' })
     }
     const projectId = body.projectId ?? null
@@ -47,16 +50,16 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       const { data: targetMessage, error: targetError } = await targetQuery.maybeSingle()
       if (targetError) throw new Error('Message edit check failed: ' + targetError.message)
       if (!targetMessage) return res.status(404).json({ error: 'Message not found' })
-      truncateCreatedAt = targetMessage.created_at
+      truncateFromId = Number(targetMessage.id)
     }
-    const truncateHistory = async () => {
-      if (!truncateCreatedAt) return
+    const truncateHistory = async (firstNewMessageId: number) => {
+      if (!truncateFromId) return
       let deleteQuery = db.from('chat_messages').delete()
-        .eq('telegram_id', user.id).gte('created_at', truncateCreatedAt)
+        .eq('telegram_id', user.id).gte('id', truncateFromId).lt('id', firstNewMessageId)
       deleteQuery = projectId ? deleteQuery.eq('project_id', projectId) : deleteQuery.is('project_id', null)
       const { error: deleteError } = await deleteQuery
       if (deleteError) throw new Error('Could not update chat history: ' + deleteError.message)
-      truncateCreatedAt = null
+      truncateFromId = null
     }
     if (projectId) {
       const { data: project, error: projectError } = await db.from('projects')
@@ -93,12 +96,12 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         streamReply += token
         if (!res.destroyed) sendEvent(res, { type: 'delta', text: token })
       })
-      await truncateHistory()
-      const { error: historyError } = await db.from('chat_messages').insert([
+      const { data: savedMessages, error: historyError } = await db.from('chat_messages').insert([
         { telegram_id: user.id, project_id: projectId, role: 'user', content: streamPrompt, citations: [] },
         { telegram_id: user.id, project_id: projectId, role: 'assistant', content: streamReply, citations: [] },
-      ])
-      if (historyError) console.error('[NEURA API] Chat history save failed', historyError.message)
+      ]).select('id')
+      if (historyError) throw new Error('Chat history save failed: ' + historyError.message)
+      if (savedMessages?.length && truncateFromId) await truncateHistory(Number(savedMessages[0].id))
       if (projectId) {
         const { error: updateError } = await db.from('projects').update({ updated_at: new Date().toISOString() })
           .eq('id', projectId).eq('telegram_id', user.id)
@@ -113,12 +116,12 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     const research = isResearch ? await generateWebResearch(body.prompt.trim(), history, language) : null
     const reply = research?.reply ?? await generateChatReply(body.prompt.trim(), history, mode, language)
     const citations = research?.citations ?? []
-    await truncateHistory()
-    const { error: historyError } = await db.from('chat_messages').insert([
+    const { data: savedMessages, error: historyError } = await db.from('chat_messages').insert([
       { telegram_id: user.id, project_id: projectId, role: 'user', content: body.prompt.trim(), citations: [] },
       { telegram_id: user.id, project_id: projectId, role: 'assistant', content: reply, citations },
-    ])
-    if (historyError) console.error('[NEURA API] Chat history save failed', historyError.message)
+    ]).select('id')
+    if (historyError) throw new Error('Chat history save failed: ' + historyError.message)
+    if (savedMessages?.length && truncateFromId) await truncateHistory(Number(savedMessages[0].id))
     if (projectId) {
       const { error: updateError } = await db.from('projects').update({ updated_at: new Date().toISOString() })
         .eq('id', projectId).eq('telegram_id', user.id)
@@ -130,17 +133,19 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     if (streamStarted && streamController?.signal.aborted && streamReply.trim() && telegramId !== undefined) {
       try {
         const db = database()
-        if (truncateCreatedAt) {
-          let deleteQuery = db.from('chat_messages').delete().eq('telegram_id', telegramId).gte('created_at', truncateCreatedAt)
+        const { data: savedMessages, error: historyError } = await db.from('chat_messages').insert([
+          { telegram_id: telegramId, project_id: streamProjectId, role: 'user', content: streamPrompt, citations: [] },
+          { telegram_id: telegramId, project_id: streamProjectId, role: 'assistant', content: streamReply, citations: [] },
+        ]).select('id')
+        if (historyError) throw new Error('Could not save stopped response: ' + historyError.message)
+        if (savedMessages?.length && truncateFromId) {
+          let deleteQuery = db.from('chat_messages').delete().eq('telegram_id', telegramId)
+            .gte('id', truncateFromId).lt('id', Number(savedMessages[0].id))
           deleteQuery = streamProjectId ? deleteQuery.eq('project_id', streamProjectId) : deleteQuery.is('project_id', null)
           const { error: deleteError } = await deleteQuery
           if (deleteError) throw new Error('Could not update stopped chat history: ' + deleteError.message)
-          truncateCreatedAt = null
+          truncateFromId = null
         }
-        await db.from('chat_messages').insert([
-          { telegram_id: telegramId, project_id: streamProjectId, role: 'user', content: streamPrompt, citations: [] },
-          { telegram_id: telegramId, project_id: streamProjectId, role: 'assistant', content: streamReply, citations: [] },
-        ])
         if (streamProjectId) await db.from('projects').update({ updated_at: new Date().toISOString() })
           .eq('id', streamProjectId).eq('telegram_id', telegramId)
         reservedCredits = 0
