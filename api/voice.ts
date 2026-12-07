@@ -13,7 +13,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     if (typeof body.text !== 'string' || !body.text.trim() || body.text.length > 3000) {
       return res.status(400).json({ error: 'Text must contain 1–3000 characters' })
     }
-    const token = process.env.TELEGRAM_BOT_TOKEN
+    const token = process.env.TELEGRAM_BOT_TOKEN2 || process.env.TELEGRAM_BOT_TOKEN
     if (!token) return res.status(503).json({ error: 'Telegram authentication is not configured' })
     const user = verifyTelegramInitData(body.initData, token)
     telegramId = user.id
