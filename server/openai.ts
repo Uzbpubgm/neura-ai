@@ -114,10 +114,12 @@ export async function generateWebResearch(
         if (annotation.type !== 'url_citation' || !annotation.url_citation || typeof annotation.url_citation !== 'object') continue
         const citation = annotation.url_citation as Record<string, unknown>
         const url = typeof citation.url === 'string' ? citation.url : ''
-        if (!/^https?:\/\//i.test(url) || seen.has(url)) continue
+        if (!/^https:\/\//i.test(url) || seen.has(url)) continue
+        let fallbackTitle = 'Source'
+        try { fallbackTitle = new URL(url).hostname } catch { continue }
         seen.add(url)
         citations.push({
-          title: typeof citation.title === 'string' && citation.title.trim() ? citation.title.trim().slice(0, 180) : new URL(url).hostname,
+          title: typeof citation.title === 'string' && citation.title.trim() ? citation.title.trim().slice(0, 180) : fallbackTitle,
           url,
         })
       }
