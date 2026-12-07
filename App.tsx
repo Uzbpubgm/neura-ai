@@ -32,8 +32,8 @@ const TOOLS = [
   { id: 'image', name: 'AI Image', desc: 'Matndan rasm yaratish', gradient: 'from-fuchsia-500 to-violet-500', active: true },
   { id: 'video', name: 'AI Video', desc: 'Matn yoki rasmdan video yaratish', gradient: 'from-blue-500 to-cyan-400', active: false },
   { id: 'voice', name: 'AI Voice', desc: 'Matnni tabiiy ovozga aylantirish', gradient: 'from-cyan-400 to-teal-400', active: true },
-  { id: 'docs', name: 'AI Documents', desc: 'PDF va hujjatlarni tahlil qilish', gradient: 'from-indigo-500 to-violet-500', active: false },
-  { id: 'code', name: 'AI Coding', desc: 'Kod yozish va xatolarni topish', gradient: 'from-sky-500 to-indigo-500', active: false },
+  { id: 'docs', name: 'AI Documents', desc: 'Matnli hujjatni tahlil qilish', gradient: 'from-indigo-500 to-violet-500', active: true },
+  { id: 'code', name: 'AI Coding', desc: 'Kod yozish va tushuntirish', gradient: 'from-sky-500 to-indigo-500', active: true },
 ] as const
 
 const INFO: Record<string, { title: string; text: string }> = {
@@ -78,6 +78,10 @@ export default function App() {
   const [voiceAudio, setVoiceAudio] = useState('')
   const [voiceLoading, setVoiceLoading] = useState(false)
   const [voiceError, setVoiceError] = useState('')
+  const [workspacePrompt, setWorkspacePrompt] = useState('')
+  const [workspaceReply, setWorkspaceReply] = useState('')
+  const [workspaceLoading, setWorkspaceLoading] = useState(false)
+  const [workspaceError, setWorkspaceError] = useState('')
 
   useEffect(() => {
     tg?.ready?.()
@@ -159,6 +163,27 @@ export default function App() {
     } finally { setVoiceLoading(false) }
   }
 
+  async function runWorkspace(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const prompt = workspacePrompt.trim()
+    if (!prompt || workspaceLoading) return
+    if (!initData) { setWorkspaceError('Ushbu vosita uchun Mini App’ni Telegram ichidan oching.'); return }
+    const mode = screen === 'code' ? 'coding' : 'documents'
+    const task = mode === 'documents'
+      ? 'Quyidagi hujjat matnini tahlil qil. Avval asosiy mazmunini qisqacha bayon qil, keyin muhim faktlar va noaniq joylarni ajrat. Faqat berilgan matnga tayan.\n\n' + prompt
+      : prompt
+    setWorkspaceError('')
+    setWorkspaceReply('')
+    setWorkspaceLoading(true)
+    try {
+      const result = await postApi<{ reply: string; credits: number }>('/api/chat', { initData, prompt: task, mode, history: [] })
+      setWorkspaceReply(result.reply)
+      setProfile(current => current ? { ...current, credits: result.credits } : current)
+    } catch (error) {
+      setWorkspaceError(error instanceof Error ? error.message : 'So‘rov bajarilmadi')
+    } finally { setWorkspaceLoading(false) }
+  }
+
   let body: ReactNode
   if (screen === 'chat') {
     body = <Screen title="AI Chat" onBack={() => setScreen(null)}>
@@ -194,6 +219,18 @@ export default function App() {
       </form>
       {voiceError && <p className="mt-3 rounded-xl bg-red-500/10 p-3 text-xs text-red-300">{voiceError}</p>}
       {voiceAudio && <div className={card + ' mt-4 space-y-3 p-4'}><p className="text-sm font-medium">Tayyor audio</p><audio controls src={voiceAudio} className="w-full" /><a href={voiceAudio} download="neura-ai-voice.mp3" className="block rounded-xl border border-white/10 p-3 text-center text-sm">Audioni saqlash</a></div>}
+    </Screen>
+  } else if (screen === 'docs' || screen === 'code') {
+    const documentsMode = screen === 'docs'
+    body = <Screen title={documentsMode ? 'AI Documents' : 'AI Coding'} onBack={() => setScreen(null)}>
+      <div className="mb-3 flex items-center justify-between"><Status>1 so‘rov = 1 kredit</Status><span className="text-xs text-white/50">{profile ? profile.credits + ' kredit' : '— kredit'}</span></div>
+      <form onSubmit={runWorkspace} className="space-y-3">
+        <textarea value={workspacePrompt} onChange={event => setWorkspacePrompt(event.target.value)} maxLength={6000} rows={8} placeholder={documentsMode ? 'Hujjat matnini shu yerga joylang (6000 belgigacha)...' : 'Vazifani yozing yoki kodingizni joylang. Masalan: xatoni top va tuzatilgan variantni tushuntir...'} className="w-full resize-y rounded-xl border border-white/10 bg-white/5 p-3 text-sm outline-none placeholder:text-white/30 focus:border-violet-400/50" />
+        <button disabled={workspaceLoading || !workspacePrompt.trim()} className="w-full rounded-xl bg-gradient-to-r from-indigo-500 to-violet-500 px-4 py-3 text-sm font-semibold disabled:opacity-40">{workspaceLoading ? 'Tahlil qilinmoqda…' : documentsMode ? 'Hujjatni tahlil qilish' : 'Kod bo‘yicha yordam olish'}</button>
+      </form>
+      {workspaceError && <p className="mt-3 rounded-xl bg-red-500/10 p-3 text-xs text-red-300">{workspaceError}</p>}
+      {workspaceReply && <div className={card + ' mt-4 p-4'}><p className="mb-2 text-xs font-semibold text-cyan-300">NEURA AI</p><p className="whitespace-pre-wrap break-words text-sm leading-6 text-white/85">{workspaceReply}</p></div>}
+      <p className="mt-3 text-[10px] text-white/35">{documentsMode ? 'Hozircha matnni joylash orqali ishlaydi; PDF/DOCX fayl yuklash keyingi bosqichda.' : 'Kod tahlil qilinadi, lekin loyiha ichida avtomatik bajarilmaydi.'}</p>
     </Screen>
   } else if (tool) {
     body = <Screen title={tool.name} onBack={() => setScreen(null)}>
