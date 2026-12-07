@@ -747,10 +747,12 @@ export default function App() {
     try {
       const result = await postApi<{ reply: string; credits: number; citations?: Citation[] }>('/api/chat', { initData, prompt, history: previous, projectId: activeProjectId, mode: chatMode, language })
       setMessages(current => [...current, { role: 'assistant', content: result.reply, citations: result.citations ?? [] }])
+      tg?.HapticFeedback?.notificationOccurred?.('success')
       if (activeProjectId) setProjects(current => current.map(project => project.id === activeProjectId ? { ...project, updated_at: new Date().toISOString() } : project).sort((a, b) => b.updated_at.localeCompare(a.updated_at)))
       setProfile(current => current ? { ...current, credits: result.credits } : current)
     } catch (error) {
       setMessages(current => current.slice(0, -1))
+      tg?.HapticFeedback?.notificationOccurred?.('error')
       setChatPrompt(prompt)
       setChatError(localizedError(language, error))
     } finally { setChatLoading(false) }
@@ -767,9 +769,11 @@ export default function App() {
     try {
       const result = await postApi<{ image: string; credits: number }>('/api/image', { initData, prompt, size: imageSize })
       setImageResult(result.image)
+      tg?.HapticFeedback?.notificationOccurred?.('success')
       setProfile(current => current ? { ...current, credits: result.credits } : current)
     } catch (error) {
       setImageError(localizedError(language, error))
+      tg?.HapticFeedback?.notificationOccurred?.('error')
     } finally { setImageLoading(false) }
   }
 
@@ -784,9 +788,11 @@ export default function App() {
     try {
       const result = await postApi<{ audio: string; credits: number }>('/api/voice', { initData, text })
       setVoiceAudio(result.audio)
+      tg?.HapticFeedback?.notificationOccurred?.('success')
       setProfile(current => current ? { ...current, credits: result.credits } : current)
     } catch (error) {
       setVoiceError(localizedError(language, error))
+      tg?.HapticFeedback?.notificationOccurred?.('error')
     } finally { setVoiceLoading(false) }
   }
 
@@ -873,7 +879,7 @@ export default function App() {
       </div>
       <div className="mt-auto">
         <button onClick={()=>onboardingStep===4 ? finishOnboarding() : setOnboardingStep(step=>Math.min(4,step+1))} className="group flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-violet-500 to-cyan-400 py-4 text-sm font-bold text-[#080812] shadow-lg shadow-violet-950/30 transition hover:brightness-110 active:scale-[.99]">{onboardingStep===4?t('NEURA AI’ni boshlash'):onboardingStep===0?t('Boshlash'):t('Davom etish')} <span className="text-base transition-transform group-hover:translate-x-1">→</span></button>
-        <p className="mt-4 text-center text-[10px] tracking-wide text-white/30">NEURA AI · YOUR SMART WORKSPACE</p>
+        <p className="mt-4 text-center text-[10px] tracking-wide text-white/30">NEURA AI · {t('Aqlli yordamchi · yagona ish maydoni')}</p>
       </div>
     </div>
   </main> : null
@@ -914,7 +920,7 @@ export default function App() {
       {chatError && <p className="mb-3 rounded-xl bg-red-500/10 p-3 text-xs text-red-300">{chatError}</p>}
       <form onSubmit={sendMessage} className="flex gap-2">
         <input value={chatPrompt} onChange={event => setChatPrompt(event.target.value)} maxLength={6000} placeholder={t('Xabaringizni yozing...')} className="min-w-0 flex-1 rounded-xl border border-white/10 bg-white/5 px-3 py-3 text-sm outline-none placeholder:text-white/30 focus:border-violet-400/50" />
-        <button disabled={!historyLoaded || chatLoading || !chatPrompt.trim()} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-cyan-400 text-black disabled:opacity-40"><Icon name="send" size={19} /></button>
+        <button disabled={!historyLoaded || chatLoading || !chatPrompt.trim()} aria-label={t('Xabar yuborish')} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-cyan-400 text-black disabled:opacity-40"><Icon name="send" size={19} /></button>
       </form>
       <p className="mt-2 text-[10px] text-white/35">{chatMode === 'research' ? t('Manbalar suhbat tarixida saqlanadi. Web qidiruv 2 kredit sarflaydi.') : t('Suhbat tarixi profilingizda saqlanadi.')}</p>
     </Screen>
@@ -927,7 +933,7 @@ export default function App() {
         <button disabled={imageLoading || !imagePrompt.trim()} className="w-full rounded-xl bg-gradient-to-r from-fuchsia-500 to-violet-500 px-4 py-3 text-sm font-semibold text-white disabled:opacity-40">{imageLoading ? t('Rasm yaratilmoqda…') : t('Rasm yaratish')}</button>
       </form>
       {imageError && <p className="mt-3 rounded-xl bg-red-500/10 p-3 text-xs text-red-300">{imageError}</p>}
-      {imageResult && <div className="mt-4 space-y-2"><img src={imageResult} alt={t('Rasm yaratish')} className="w-full rounded-2xl border border-white/10" /><a href={imageResult} download="neura-ai-image.png" className="block rounded-xl border border-white/10 p-3 text-center text-sm">{t('Rasmni saqlash')}</a></div>}
+      {imageResult && <div className="mt-4 space-y-2"><img src={imageResult} alt={t('Rasm yaratish')} style={{ aspectRatio: imageSize === '1024x1536' ? '2 / 3' : imageSize === '1536x1024' ? '3 / 2' : '1 / 1' }} className="w-full rounded-2xl border border-white/10 object-contain" /><a href={imageResult} download="neura-ai-image.png" className="block rounded-xl border border-white/10 p-3 text-center text-sm">{t('Rasmni saqlash')}</a></div>}
     </Screen>
   } else if (screen === 'voice') {
     body = <Screen backLabel={t('Orqaga')} title={t('AI Voice')} onBack={() => setScreen(null)}>
@@ -949,7 +955,7 @@ export default function App() {
       </form>
       {workspaceError && <p className="mt-3 rounded-xl bg-red-500/10 p-3 text-xs text-red-300">{workspaceError}</p>}
       {workspaceReply && <div className={card + ' mt-4 p-4'}><p className="mb-2 text-xs font-semibold text-cyan-300">NEURA AI</p><p className="whitespace-pre-wrap break-words text-sm leading-6 text-white/85">{workspaceReply}</p></div>}
-      <p className="mt-3 text-[10px] text-white/35">{documentsMode ? 'Hozircha matnni joylash orqali ishlaydi; PDF/DOCX fayl yuklash keyingi bosqichda.' : 'Kod tahlil qilinadi, lekin loyiha ichida avtomatik bajarilmaydi.'}</p>
+      <p className="mt-3 text-[10px] text-white/35">{documentsMode ? t('Matn tahlili hozircha nusxa ko‘chirilgan matn bilan ishlaydi. Fayl yuklash keyinroq qo‘shiladi.') : t('Kod tahlil qilinadi, lekin avtomatik bajarilmaydi.')}</p>
     </Screen>
   } else if (tool) {
     body = <Screen backLabel={t('Orqaga')} title={t(tool.name)} onBack={() => setScreen(null)}>
@@ -981,7 +987,7 @@ export default function App() {
       <div className="grid grid-cols-2 gap-3">
         {TOOLS.map(item => <button key={item.id} onClick={() => item.id === 'chat' ? openChat(null, 'Umumiy chat') : setScreen(item.id)} className={card + ' p-4 text-left transition active:scale-95'}>
           <div className={'mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ' + item.gradient}><Icon name={item.id} size={20} /></div>
-          <p className="text-sm font-medium">{item.name}</p><p className="mt-1 text-[11px] text-white/45">{t(item.active ? 'API tayyor' : 'Tez kunda')}</p>
+          <p className="text-sm font-medium">{t(item.name)}</p><p className="mt-1 text-[11px] text-white/45">{t(item.active ? 'API tayyor' : 'Tez kunda')}</p>
         </button>)}
       </div>
     </div>
@@ -991,7 +997,7 @@ export default function App() {
       <input value={query} onChange={event => setQuery(event.target.value)} placeholder={t('Vosita qidirish...')} className="mb-4 w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm outline-none placeholder:text-white/30" />
       <div className="space-y-3">{filtered.map(item => <button key={item.id} onClick={() => item.id === 'chat' ? openChat(null, 'Umumiy chat') : setScreen(item.id)} className={card + ' flex w-full items-center gap-3 p-4 text-left active:opacity-70'}>
         <div className={'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ' + item.gradient}><Icon name={item.id} size={20} /></div>
-        <div className="min-w-0 flex-1"><p className="text-sm font-medium">{item.name}</p><p className="text-xs text-white/50">{t(item.desc)}</p></div><Icon name="next" size={16} />
+        <div className="min-w-0 flex-1"><p className="text-sm font-medium">{t(item.name)}</p><p className="text-xs text-white/50">{t(item.desc)}</p></div><Icon name="next" size={16} />
       </button>)}{filtered.length === 0 && <p className="text-sm text-white/40">{t('Hech narsa topilmadi.')}</p>}</div>
     </div>
   } else if (tab === 'history') {
@@ -1024,18 +1030,18 @@ export default function App() {
     </div>
   } else {
     body = <div className="p-4">
-      <div className="mb-5 flex items-center gap-3"><div className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-cyan-400 text-xl font-bold text-black">{userName[0]?.toUpperCase()}</div><div><p className="font-semibold">{userName}</p><p className="text-xs text-white/50">{profile?.username ? '@' + profile.username : unsafeUser?.username ? '@' + unsafeUser.username : 'Telegram foydalanuvchi'}</p></div></div>
+      <div className="mb-5 flex items-center gap-3"><div className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-cyan-400 text-xl font-bold text-black">{userName[0]?.toUpperCase()}</div><div><p className="font-semibold">{userName}</p><p className="text-xs text-white/50">{profile?.username ? '@' + profile.username : unsafeUser?.username ? '@' + unsafeUser.username : t('Telegram foydalanuvchi')}</p></div></div>
       <div className="mb-4 grid grid-cols-2 gap-2"><div className={card + ' p-3'}><p className="text-xs text-white/45">{t('Tarif')}</p><p className="font-semibold">{profile?.plan ?? 'FREE'}</p></div><div className={card + ' p-3'}><p className="text-xs text-white/45">{t('Kredit')}</p><p className="font-semibold">{profile?.credits ?? '—'}</p></div></div>
-      <div className={card + ' mb-3 p-4'}><p className="mb-2 text-sm font-medium">{t('Til')}</p><div className="grid grid-cols-3 gap-2">{(['en','ru','uz'] as Language[]).map(code => <button key={code} onClick={() => changeLanguage(code)} className={'rounded-xl border px-3 py-2 text-sm font-semibold ' + (language === code ? 'border-cyan-300 bg-cyan-300/15 text-cyan-200' : 'border-white/10 bg-white/5 text-white/60')}>{code.toUpperCase()}</button>)}</div></div><div className="space-y-2">{Object.entries(INFO).map(([key, value]) => <button key={key} onClick={() => setScreen(key)} className={card + ' flex w-full items-center justify-between px-4 py-3 text-sm active:opacity-70'}>{t(value.title)}<Icon name="next" size={16} /></button>)}<button onClick={() => setScreen('help')} className={card + ' flex w-full items-center justify-between px-4 py-3 text-sm active:opacity-70'}>{t('Yordam')}<Icon name="next" size={16} /></button></div>
+      <div className={card + ' mb-3 p-4'}><p className="mb-2 text-sm font-medium">{t('Til')}</p><div className="grid grid-cols-3 gap-2">{(['en','ru','uz'] as Language[]).map(code => <button key={code} onClick={() => changeLanguage(code)} className={'rounded-xl border px-3 py-2 text-sm font-semibold ' + (language === code ? 'border-cyan-300 bg-cyan-300/15 text-cyan-200' : 'border-white/10 bg-white/5 text-white/60')}>{code.toUpperCase()}</button>)}</div></div><div className="space-y-2">{Object.entries(INFO).map(([key, value]) => <button key={key} onClick={() => setScreen(key)} className={card + ' flex w-full items-center justify-between px-4 py-3 text-sm active:opacity-70'}>{t(value.title)}<Icon name="next" size={16} /></button>)}</div>
     </div>
   }
 
   const navigation = [['home', 'Home'], ['discover', 'Discover'], ['history', 'History'], ['profile', 'Profile']] as const
   if (onboarding) return onboarding
 
-  return <div className="min-h-screen bg-[radial-gradient(ellipse_at_top,#2a1b5c_0%,#0b0b14_55%)] pb-24">
+  return <div className="neura-shell min-h-[100svh] pb-24 pt-[env(safe-area-inset-top)]">
     {body}
-    <nav className="fixed inset-x-0 bottom-0 flex justify-around border-t border-white/10 bg-[#0b0b14]/90 py-2 backdrop-blur" style={{ paddingBottom: 'max(8px, env(safe-area-inset-bottom))' }}>
+    <nav className="neura-bottom-nav fixed inset-x-0 bottom-0 z-20 flex justify-around border-t border-white/10 py-2 backdrop-blur" style={{ paddingBottom: 'max(8px, env(safe-area-inset-bottom))' }}>
       {navigation.map(([id, label]) => <button key={id} onClick={() => go(id)} className={'flex flex-col items-center gap-0.5 px-3 py-1 text-[11px] ' + (tab === id ? 'text-cyan-300' : 'text-white/40')}><Icon name={id === 'profile' ? 'user' : id} size={22} />{t(label)}</button>)}
     </nav>
   </div>
