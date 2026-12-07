@@ -1,7 +1,7 @@
-import { readJsonBody, requirePost, serverError, type ApiRequest, type ApiResponse } from './_lib/types'
-import { refundCredits, reserveCredits, upsertTelegramUser } from './_lib/database'
-import { generateChatReply } from './_lib/openai'
-import { verifyTelegramInitData } from './_lib/telegram'
+import { readJsonBody, requirePost, serverError, type ApiRequest, type ApiResponse } from '../server/types'
+import { refundCredits, reserveCredits, upsertTelegramUser } from '../server/database'
+import { generateChatReply } from '../server/openai'
+import { verifyTelegramInitData } from '../server/telegram'
 
 type HistoryItem = { role: 'user' | 'assistant'; content: string }
 
