@@ -8,6 +8,9 @@ NEURA AI is a Telegram Mini App built with React, TypeScript, Vite, Tailwind CSS
 - Supabase-backed Telegram profile and credit ledger.
 - AI chat endpoint using OpenAI Chat Completions.
 - Web Research mode using the OpenAI Responses API web_search tool, with clickable source citations saved in chat history.
+- Uzbek, English and Russian interface localization, including selected-language AI responses.
+- Telegram theme adaptation, native BackButton, haptic feedback, and safe-area-aware mobile layout.
+- AI Image aspect-ratio and style presets (square/portrait/landscape; auto/photo/3D/anime/illustration).
 - AI image generation endpoint using OpenAI Images API.
 - Text-to-speech endpoint using OpenAI audio generation.
 - Document text analysis and coding assistant modes through the chat API.
