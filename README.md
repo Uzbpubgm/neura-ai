@@ -14,14 +14,14 @@ NEURA AI is a Telegram Mini App built with React, TypeScript, Vite, Tailwind CSS
 - AI image generation endpoint using OpenAI Images API.
 - Text-to-speech endpoint using OpenAI audio generation.
 - Document text analysis and coding assistant modes through the chat API.
-- Durable chat message history stored in Supabase and loaded in chronological order.
-- Authenticated project workspaces with isolated chat histories, project creation, renaming, and deletion (up to 50 projects per account).
+- Durable chat message history stored in Supabase and loaded in chronological order, with streaming replies, Stop, retry, translate, summarize, message editing, and code-block copy controls.
+- Authenticated project workspaces with isolated chat histories, search, renaming, pinning, archiving, restoration, deletion, and plain-text chat export (up to 50 projects per account).
 - Atomic credit reservation and automatic refund when a provider request fails.
-- The restore-ui branch is the Preview source; verify the latest deployment is READY before sharing it.
+- `feature/chat-streaming` is the current feature Preview branch. It is not merged into `restore-ui` or Production; verify its deployment is READY before sharing it.
 
 ## Required setup
 
-1. Create a Supabase project. Apply supabase/migrations/202612070001_initial_schema.sql in the Supabase SQL Editor.
+1. Create a Supabase project. Apply every SQL file in `supabase/migrations` in chronological order. The project-management feature specifically requires `20261207180000_project_management.sql` for the `is_pinned` and `is_archived` columns.
 2. In Vercel Project Settings -> Environment Variables, add the values listed in .env.server.example for the Preview environment first:
    - TELEGRAM_BOT_TOKEN: token from BotFather.
    - SUPABASE_URL: project URL.
@@ -29,7 +29,7 @@ NEURA AI is a Telegram Mini App built with React, TypeScript, Vite, Tailwind CSS
    - OPENAI_API_KEY: server-side OpenAI API key.
 3. Complete OpenAI API Organization Verification to use GPT Image models.
 4. Redeploy the Preview deployment after setting the variables.
-4. Configure the Telegram bot Mini App URL to the tested Preview URL only after access protection is configured for intended testers.
+5. Configure the Telegram bot Mini App URL to the tested Preview URL only after access protection is configured for intended testers.
 
 ## Telegram bot setup
 
