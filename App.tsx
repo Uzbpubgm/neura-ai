@@ -219,6 +219,25 @@ const COPY: Record<Language, Record<string, string>> = {
     "Rasm yaratish": "Generate image",
     "Rasm yaratilmoqda…": "Generating image…",
     "Rasmni saqlash": "Save image",
+    "AI Video": "AI Video",
+    "Suhbat, matn, tarjima va savollarga javob": "Chat, writing, translation and answers",
+    "Matn yoki rasmdan video yaratish": "Create videos from text or images",
+    "Tilni Profil bo‘limida o‘zgartiring. Ilova Telegram mavzusiga moslashadi.": "Change the language in Profile. The interface follows Telegram's theme.",
+    "Xatolik yuz berdi. Qayta urinib ko‘ring.": "Something went wrong. Please try again.",
+    "Autentifikatsiya xatosi": "Authentication error",
+    "AI xizmati hozircha sozlanmagan.": "The AI service is not configured yet.",
+    "Kredit yetarli emas. Tarifni yangilang yoki kredit oling.": "Not enough credits. Upgrade your plan or add credits.",
+    "Mini App’ni Telegram ichidan oching. Brauzerda AI amallari ishlamaydi.": "Open the Mini App inside Telegram. AI features are unavailable in a browser.",
+    "AI Chat uchun Mini App’ni Telegram ichidan oching.": "Open the Mini App inside Telegram to use AI Chat.",
+    "AI Image uchun Mini App’ni Telegram ichidan oching.": "Open the Mini App inside Telegram to use AI Image.",
+    "AI Voice uchun Mini App’ni Telegram ichidan oching.": "Open the Mini App inside Telegram to use AI Voice.",
+    "Ushbu vosita uchun Mini App’ni Telegram ichidan oching.": "Open the Mini App inside Telegram to use this tool.",
+    "Til va ko‘rinish sozlamalari Profil bo‘limida.": "Language and appearance settings are in Profile.",
+    "Matn tahlili hozircha nusxa ko‘chirilgan matn bilan ishlaydi. Fayl yuklash keyinroq qo‘shiladi.": "Text analysis currently works with pasted text. File uploads will be added later.",
+    "Kod tahlil qilinadi, lekin avtomatik bajarilmaydi.": "Code is analyzed, not executed automatically.",
+    "Manbalar bilan internet qidiruvi": "Web search with sources",
+    "Rasm yaratish uchun prompt yozing.": "Describe the image you want to create.",
+    "Rasm yaratish uchun OpenAI hisobida tasvir yaratish ruxsati talab qilinishi mumkin.": "Image generation may require image-generation access on the OpenAI account.",
     'kredit':'credits'
   },
   ru: {
@@ -431,11 +450,38 @@ const COPY: Record<Language, Record<string, string>> = {
     "Rasm yaratish": "Создать изображение",
     "Rasm yaratilmoqda…": "Создаём изображение…",
     "Rasmni saqlash": "Сохранить изображение",
+    "AI Video": "AI-видео",
+    "Suhbat, matn, tarjima va savollarga javob": "Чат, тексты, перевод и ответы",
+    "Matn yoki rasmdan video yaratish": "Создание видео по тексту или изображениям",
+    "Tilni Profil bo‘limida o‘zgartiring. Ilova Telegram mavzusiga moslashadi.": "Измените язык в разделе «Профиль». Интерфейс подстраивается под тему Telegram.",
+    "Xatolik yuz berdi. Qayta urinib ko‘ring.": "Произошла ошибка. Попробуйте ещё раз.",
+    "Autentifikatsiya xatosi": "Ошибка авторизации",
+    "AI xizmati hozircha sozlanmagan.": "Сервис ИИ пока не настроен.",
+    "Kredit yetarli emas. Tarifni yangilang yoki kredit oling.": "Недостаточно кредитов. Обновите тариф или пополните баланс.",
+    "Mini App’ni Telegram ichidan oching. Brauzerda AI amallari ishlamaydi.": "Откройте Mini App в Telegram. В браузере функции ИИ недоступны.",
+    "AI Chat uchun Mini App’ni Telegram ichidan oching.": "Откройте Mini App в Telegram, чтобы использовать AI-чат.",
+    "AI Image uchun Mini App’ni Telegram ichidan oching.": "Откройте Mini App в Telegram, чтобы создавать изображения.",
+    "AI Voice uchun Mini App’ni Telegram ichidan oching.": "Откройте Mini App в Telegram, чтобы создавать аудио.",
+    "Ushbu vosita uchun Mini App’ni Telegram ichidan oching.": "Откройте Mini App в Telegram, чтобы использовать этот инструмент.",
+    "Til va ko‘rinish sozlamalari Profil bo‘limida.": "Настройки языка и оформления находятся в разделе «Профиль».",
+    "Matn tahlili hozircha nusxa ko‘chirilgan matn bilan ishlaydi. Fayl yuklash keyinroq qo‘shiladi.": "Анализ пока работает с вставленным текстом. Загрузка файлов появится позже.",
+    "Kod tahlil qilinadi, lekin avtomatik bajarilmaydi.": "Код анализируется, но не выполняется автоматически.",
+    "Manbalar bilan internet qidiruvi": "Поиск в интернете с источниками",
+    "Rasm yaratish uchun prompt yozing.": "Опишите изображение, которое хотите создать.",
+    "Rasm yaratish uchun OpenAI hisobida tasvir yaratish ruxsati talab qilinishi mumkin.": "Для генерации изображений может потребоваться доступ к этой функции в аккаунте OpenAI.",
     'kredit':'кредитов'
   }
 }
 function translate(language: Language, value: string): string {
   return COPY[language][value] ?? value
+}
+
+function localizedError(language: Language, error: unknown): string {
+  const message = error instanceof Error ? error.message : ''
+  if (/insufficient_credits|not enough credits|kredit yetarli|credit/i.test(message)) return translate(language, 'Kredit yetarli emas. Tarifni yangilang yoki kredit oling.')
+  if (/telegram|authentication|auth/i.test(message)) return translate(language, 'Autentifikatsiya xatosi')
+  if (/not configured|openai_not_configured/i.test(message)) return translate(language, 'AI xizmati hozircha sozlanmagan.')
+  return translate(language, 'Xatolik yuz berdi. Qayta urinib ko‘ring.')
 }
 
 type Citation = { title: string; url: string }
@@ -480,7 +526,7 @@ const TOOLS = [
 const INFO: Record<string, { title: string; text: string }> = {
   plans: { title: 'Tariflar', text: 'FREE tarif hozircha boshlang‘ich kreditlar bilan ishlaydi. PRO va ULTRA tariflari hamda to‘lovlar keyingi bosqichda ulanadi.' },
   referral: { title: 'Do‘stlarni taklif qilish', text: 'Referal havola va mukofot kreditlari hali server tomonda ishlab chiqilmoqda.' },
-  settings: { title: 'Sozlamalar', text: 'Til va bildirishnoma sozlamalari keyingi bosqichda qo‘shiladi.' },
+  settings: { title: 'Sozlamalar', text: 'Til va ko‘rinish sozlamalari Profil bo‘limida.' },
   help: { title: 'Yordam markazi', text: 'Yordam markazi va murojaatlarni boshqarish keyingi bosqichda qo‘shiladi.' },
 }
 const card = 'rounded-2xl border border-white/10 bg-white/5 backdrop-blur'
@@ -583,11 +629,11 @@ export default function App() {
     }
     applyTheme()
     tg?.onEvent?.('themeChanged', applyTheme)
-    if (!initData) { setAuthError('Mini App’ni Telegram ichidan oching. Brauzerda AI amallari ishlamaydi.'); return }
+    if (!initData) { setAuthError(t('Mini App’ni Telegram ichidan oching. Brauzerda AI amallari ishlamaydi.')); return () => tg?.offEvent?.('themeChanged', applyTheme) }
     let cancelled = false
     postApi<{ user: Profile }>('/api/auth', { initData })
       .then(data => { if (!cancelled) { setProfile(data.user); setAuthError('') } })
-      .catch(error => { if (!cancelled) setAuthError(error instanceof Error ? error.message : 'Autentifikatsiya xatosi') })
+      .catch(error => { if (!cancelled) setAuthError(localizedError(language, error)) })
     return () => { cancelled = true; tg?.offEvent?.('themeChanged', applyTheme) }
   }, [initData, tg])
 
@@ -596,7 +642,7 @@ export default function App() {
     let cancelled = false
     postApi<{ projects: Project[] }>('/api/projects', { initData, action: 'list' })
       .then(result => { if (!cancelled) setProjects(result.projects ?? []) })
-      .catch(error => { if (!cancelled) setProjectError(error instanceof Error ? error.message : 'Loyihalar yuklanmadi') })
+      .catch(error => { if (!cancelled) setProjectError(localizedError(language, error)) })
       .finally(() => { if (!cancelled) setProjectsLoaded(true) })
     return () => { cancelled = true }
   }, [initData])
@@ -606,10 +652,19 @@ export default function App() {
     let cancelled = false
     postApi<{ messages: Message[] }>('/api/history', { initData, projectId: activeProjectId })
       .then(result => { if (!cancelled) setMessages(result.messages ?? []) })
-      .catch(error => { if (!cancelled) setChatError(error instanceof Error ? error.message : 'Tarix yuklanmadi') })
+      .catch(error => { if (!cancelled) setChatError(localizedError(language, error)) })
       .finally(() => { if (!cancelled) setHistoryLoaded(true) })
     return () => { cancelled = true }
   }, [screen, initData, historyLoaded, activeProjectId])
+
+  useEffect(() => {
+    const backButton = tg?.BackButton
+    if (!backButton) return
+    const handleBack = () => { if (screen) setScreen(null); else if (tab !== 'home') setTab('home') }
+    if (screen || tab !== 'home') { backButton.onClick?.(handleBack); backButton.show?.() }
+    else backButton.hide?.()
+    return () => { backButton.offClick?.(handleBack); backButton.hide?.() }
+  }, [screen, tab, tg])
 
   const userName = displayName.trim() || profile?.first_name || unsafeUser?.first_name || t('Mehmon')
   const tool = TOOLS.find(item => item.id === screen)
@@ -638,7 +693,7 @@ export default function App() {
       setProjectName('')
       openChat(result.project.id, result.project.name)
     } catch (error) {
-      setProjectError(error instanceof Error ? error.message : 'Loyiha yaratilmadi')
+      setProjectError(localizedError(language, error))
     } finally { setProjectBusy(false) }
   }
 
@@ -655,7 +710,7 @@ export default function App() {
       setEditingProjectId(null)
       setEditingProjectName('')
     } catch (error) {
-      setProjectError(error instanceof Error ? error.message : 'Loyiha nomi yangilanmadi')
+      setProjectError(localizedError(language, error))
     } finally { setProjectBusy(false) }
   }
 
@@ -675,7 +730,7 @@ export default function App() {
         setScreen(null)
       }
     } catch (error) {
-      setProjectError(error instanceof Error ? error.message : 'Loyiha o‘chirilmadi')
+      setProjectError(localizedError(language, error))
     } finally { setProjectBusy(false) }
   }
 
@@ -683,7 +738,7 @@ export default function App() {
     event.preventDefault()
     const prompt = chatPrompt.trim()
     if (!prompt || chatLoading) return
-    if (!initData) { setChatError('AI Chat uchun Mini App’ni Telegram ichidan oching.'); return }
+    if (!initData) { setChatError(t('AI Chat uchun Mini App’ni Telegram ichidan oching.')); return }
     const previous = messages
     setMessages(current => [...current, { role: 'user', content: prompt }])
     setChatPrompt('')
@@ -697,7 +752,7 @@ export default function App() {
     } catch (error) {
       setMessages(current => current.slice(0, -1))
       setChatPrompt(prompt)
-      setChatError(error instanceof Error ? error.message : 'Xabar yuborilmadi')
+      setChatError(localizedError(language, error))
     } finally { setChatLoading(false) }
   }
 
@@ -705,7 +760,7 @@ export default function App() {
     event.preventDefault()
     const prompt = imagePrompt.trim()
     if (!prompt || imageLoading) return
-    if (!initData) { setImageError('AI Image uchun Mini App’ni Telegram ichidan oching.'); return }
+    if (!initData) { setImageError(t('AI Image uchun Mini App’ni Telegram ichidan oching.')); return }
     setImageError('')
     setImageResult('')
     setImageLoading(true)
@@ -714,7 +769,7 @@ export default function App() {
       setImageResult(result.image)
       setProfile(current => current ? { ...current, credits: result.credits } : current)
     } catch (error) {
-      setImageError(error instanceof Error ? error.message : 'Rasm yaratilmadi')
+      setImageError(localizedError(language, error))
     } finally { setImageLoading(false) }
   }
 
@@ -722,7 +777,7 @@ export default function App() {
     event.preventDefault()
     const text = voiceText.trim()
     if (!text || voiceLoading) return
-    if (!initData) { setVoiceError('AI Voice uchun Mini App’ni Telegram ichidan oching.'); return }
+    if (!initData) { setVoiceError(t('AI Voice uchun Mini App’ni Telegram ichidan oching.')); return }
     setVoiceError('')
     setVoiceAudio('')
     setVoiceLoading(true)
@@ -731,7 +786,7 @@ export default function App() {
       setVoiceAudio(result.audio)
       setProfile(current => current ? { ...current, credits: result.credits } : current)
     } catch (error) {
-      setVoiceError(error instanceof Error ? error.message : 'Ovoz yaratilmadi')
+      setVoiceError(localizedError(language, error))
     } finally { setVoiceLoading(false) }
   }
 
@@ -739,7 +794,7 @@ export default function App() {
     event.preventDefault()
     const prompt = workspacePrompt.trim()
     if (!prompt || workspaceLoading) return
-    if (!initData) { setWorkspaceError('Ushbu vosita uchun Mini App’ni Telegram ichidan oching.'); return }
+    if (!initData) { setWorkspaceError(t('Ushbu vosita uchun Mini App’ni Telegram ichidan oching.')); return }
     const mode = screen === 'code' ? 'coding' : 'documents'
     const task = mode === 'documents'
       ? 'Quyidagi hujjat matnini tahlil qil. Avval asosiy mazmunini qisqacha bayon qil, keyin muhim faktlar va noaniq joylarni ajrat. Faqat berilgan matnga tayan.\n\n' + prompt
@@ -752,7 +807,7 @@ export default function App() {
       setWorkspaceReply(result.reply)
       setProfile(current => current ? { ...current, credits: result.credits } : current)
     } catch (error) {
-      setWorkspaceError(error instanceof Error ? error.message : 'So‘rov bajarilmadi')
+      setWorkspaceError(localizedError(language, error))
     } finally { setWorkspaceLoading(false) }
   }
 
@@ -841,12 +896,12 @@ export default function App() {
               { label: 'Mavzuni sodda tushuntir', prompt: 'Quyidagi mavzuni sodda tilda, misollar bilan tushuntir: ' },
               { label: 'Menga reja tuzib ber', prompt: 'Maqsadimga erishish uchun aniq, bosqichma-bosqich reja tuzib ber: ' },
               { label: 'Matnni yaxshilab ber', prompt: 'Quyidagi matnni mazmunini saqlagan holda aniq va ravon qilib tahrirla: ' },
-            ].map(item => <button key={item.label} type="button" onClick={() => setChatPrompt(item.prompt)} className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[.04] px-3 py-3 text-xs text-white/75 transition hover:border-violet-300/25 hover:bg-white/[.07] active:scale-[.99]"><span>{item.label}</span><Icon name="next" size={14} /></button>)}
+            ].map(item => <button key={item.label} type="button" onClick={() => setChatPrompt(t(item.prompt))} className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[.04] px-3 py-3 text-xs text-white/75 transition hover:border-violet-300/25 hover:bg-white/[.07] active:scale-[.99]"><span>{t(item.label)}</span><Icon name="next" size={14} /></button>)}
           </div>
         </div>}
         {messages.map((message, index) => <div key={index} className={message.role === 'user' ? 'ml-8 rounded-2xl rounded-br-sm bg-violet-500/25 p-3 text-sm' : 'mr-2 rounded-2xl rounded-bl-sm border border-white/5 bg-white/[.07] p-3 text-sm text-white/90'}>
           <div className="mb-2 flex items-center justify-between gap-2"><p className="text-[10px] font-semibold tracking-wide text-white/40">{message.role === 'user' ? t('Siz') : 'NEURA AI'}</p>
-            {message.role === 'assistant' && <button type="button" onClick={() => { void navigator.clipboard?.writeText(message.content) }} className="rounded-lg px-2 py-1 text-[10px] text-cyan-300/75 transition hover:bg-cyan-300/10 hover:text-cyan-200">Nusxa olish</button>}
+            {message.role === 'assistant' && <button type="button" onClick={() => { void navigator.clipboard?.writeText(message.content) }} className="rounded-lg px-2 py-1 text-[10px] text-cyan-300/75 transition hover:bg-cyan-300/10 hover:text-cyan-200">{t('Nusxa olish')}</button>}
           </div>
           <p className="whitespace-pre-wrap break-words leading-6">{message.content}</p>
           {!!message.citations?.length && <div className="mt-3 border-t border-white/10 pt-2">
@@ -854,7 +909,7 @@ export default function App() {
             <div className="space-y-1">{message.citations.map((citation, citationIndex) => <a key={citation.url + citationIndex} href={citation.url} target="_blank" rel="noopener noreferrer" className="block break-all text-xs leading-5 text-cyan-300 underline decoration-cyan-300/30 underline-offset-2">{citation.title}</a>)}</div>
           </div>}
         </div>)}
-        {chatLoading && <div className="mr-5 flex items-center gap-2 rounded-2xl border border-white/5 bg-white/[.07] p-3 text-sm text-white/60"><span className="h-2 w-2 animate-pulse rounded-full bg-cyan-300" /> {chatMode === 'research' ? t('Internetdan izlanmoqda…') : 'Javob tayyorlanmoqda…'}</div>}
+        {chatLoading && <div className="mr-5 flex items-center gap-2 rounded-2xl border border-white/5 bg-white/[.07] p-3 text-sm text-white/60"><span className="h-2 w-2 animate-pulse rounded-full bg-cyan-300" /> {chatMode === 'research' ? t('Internetdan izlanmoqda…') : t('Javob tayyorlanmoqda…')}</div>}
       </div>
       {chatError && <p className="mb-3 rounded-xl bg-red-500/10 p-3 text-xs text-red-300">{chatError}</p>}
       <form onSubmit={sendMessage} className="flex gap-2">
@@ -868,10 +923,11 @@ export default function App() {
       <div className="mb-3 flex items-center justify-between"><Status>{t('1 rasm = 5 kredit')}</Status><span className="text-xs text-white/50">{profile ? profile.credits + ' kredit' : '— kredit'}</span></div>
       <form onSubmit={createImage} className="space-y-3">
         <textarea value={imagePrompt} onChange={event => setImagePrompt(event.target.value)} maxLength={1500} rows={4} placeholder={t('Qanday rasm yaratilsin? Batafsil tasvir yozing...')} className="w-full resize-none rounded-xl border border-white/10 bg-white/5 p-3 text-sm outline-none placeholder:text-white/30 focus:border-violet-400/50" />
+        <div className={card + ' p-3'}><p className="mb-2 text-xs font-medium text-white/60">{t('Rasm nisbati')}</p><div className="grid grid-cols-3 gap-2">{([['1024x1024','Kvadrat'],['1024x1536','Portret'],['1536x1024','Landshaft']] as const).map(([size,label]) => <button key={size} type="button" onClick={() => { haptic(); setImageSize(size) }} aria-pressed={imageSize === size} className={'rounded-xl border px-2 py-2 text-xs ' + (imageSize === size ? 'border-cyan-300/50 bg-cyan-300/10 text-cyan-100' : 'border-white/10 bg-white/5 text-white/55')}>{t(label)}</button>)}</div></div>
         <button disabled={imageLoading || !imagePrompt.trim()} className="w-full rounded-xl bg-gradient-to-r from-fuchsia-500 to-violet-500 px-4 py-3 text-sm font-semibold text-white disabled:opacity-40">{imageLoading ? t('Rasm yaratilmoqda…') : t('Rasm yaratish')}</button>
       </form>
       {imageError && <p className="mt-3 rounded-xl bg-red-500/10 p-3 text-xs text-red-300">{imageError}</p>}
-      {imageResult && <div className="mt-4 space-y-2"><img src={imageResult} alt="NEURA AI yaratgan rasm" className="w-full rounded-2xl border border-white/10" /><a href={imageResult} download="neura-ai-image.png" className="block rounded-xl border border-white/10 p-3 text-center text-sm">{t('Rasmni saqlash')}</a></div>}
+      {imageResult && <div className="mt-4 space-y-2"><img src={imageResult} alt={t('Rasm yaratish')} className="w-full rounded-2xl border border-white/10" /><a href={imageResult} download="neura-ai-image.png" className="block rounded-xl border border-white/10 p-3 text-center text-sm">{t('Rasmni saqlash')}</a></div>}
     </Screen>
   } else if (screen === 'voice') {
     body = <Screen backLabel={t('Orqaga')} title={t('AI Voice')} onBack={() => setScreen(null)}>
@@ -900,8 +956,8 @@ export default function App() {
       <div className={card + ' p-5'}>
         <div className={'mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br ' + tool.gradient}><Icon name={tool.id} /></div>
         <p className="mb-3 text-sm text-white/70">{t(tool.desc)}</p>
-        {tool.active ? <Status>{t('Ulangan')}</Status> : <Status>Keyingi bosqich</Status>}
-        <p className="mt-3 text-xs text-white/40">{tool.active ? 'Ushbu vosita backend API orqali ishlaydi.' : 'Bu vosita provayderi va server integratsiyasi tugagach ishga tushadi.'}</p>
+        {tool.active ? <Status>{t('Ulangan')}</Status> : <Status>{t('Keyingi bosqich')}</Status>}
+        <p className="mt-3 text-xs text-white/40">{tool.active ? t('Ushbu vosita backend API orqali ishlaydi.') : t('Bu vosita provayderi va server integratsiyasi tugagach ishga tushadi.')}</p>
       </div>
     </Screen>
   } else if (screen && INFO[screen]) {
@@ -915,11 +971,12 @@ export default function App() {
         <div><p className="text-xs text-white/50">{t('Tarif')}</p><p className="font-semibold">{profile?.plan ?? 'FREE'}</p><p className="mt-1 text-xs text-white/50">{profile ? profile.credits + ' ' + t('kredit') : t('Kredit balansi ulanmoqda')}</p></div>
         <button onClick={() => setScreen('plans')} className="rounded-xl bg-gradient-to-r from-violet-500 to-cyan-400 px-3 py-2 text-sm font-medium text-black active:opacity-70">{t('Tariflar')}</button>
       </div>
-      <section className="mb-5"><h3 className="mb-2 text-sm text-white/50">{t('Tez boshlash')}</h3><div className="grid grid-cols-3 gap-2">{[
-        { label: 'G‘oya topib ber', prompt: 'Menga yangi va foydali loyiha g‘oyalarini taklif qil.' },
-        { label: 'Post matni yoz', prompt: 'Ijtimoiy tarmoq uchun qiziqarli post matni yoz.' },
-        { label: 'Matnni tarjima qil', prompt: 'Quyidagi matnni tarjima qilishga yordam ber: ' },
-      ].map(item => <button key={item.label} onClick={() => { setChatPrompt(item.prompt); openChat(null, 'Umumiy chat') }} className={card + ' min-h-16 px-2 py-3 text-xs font-medium active:scale-95'}>{t(item.label)}</button>)}</div></section>
+      <section className="mb-5"><div className="mb-2 flex items-center justify-between"><h3 className="text-sm font-semibold text-white/65">{t('Tez boshlash')}</h3><span className="text-[10px] text-white/30">4</span></div><div className="grid grid-cols-2 gap-2">{[
+        { icon: '✦', label: 'G‘oya topib ber', prompt: 'Menga yangi va foydali loyiha g‘oyalarini taklif qil.', hint: 'Yangi g‘oyalar' },
+        { icon: '✎', label: 'Post matni yoz', prompt: 'Ijtimoiy tarmoq uchun qiziqarli post matni yoz.', hint: 'Kontent yozish' },
+        { icon: '文', label: 'Matnni tarjima qil', prompt: 'Quyidagi matnni tarjima qilishga yordam ber: ', hint: 'Tarjima' },
+        { icon: '⌕', label: 'Internetdan izla', prompt: 'Menga shu mavzu bo‘yicha ishonchli manbalardan dolzarb ma’lumot top: ', hint: 'Dolzarb ma’lumot va manbalar', mode: 'research' as const },
+      ].map(item => <button key={item.label} onClick={() => { setChatPrompt(t(item.prompt)); openChat(null, 'Umumiy chat'); if (item.mode) setChatMode(item.mode) }} className={card + ' flex min-h-[78px] items-start gap-2.5 p-3 text-left transition active:scale-[.98]'}><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500/20 to-cyan-400/15 text-base text-cyan-100">{item.icon}</span><span className="min-w-0"><span className="block text-xs font-semibold leading-4">{t(item.label)}</span><span className="mt-1 block text-[10px] leading-4 text-white/40">{t(item.hint)}</span></span></button>)}</div></section>
       <div className="mb-2 flex items-center justify-between"><h3 className="text-sm text-white/50">{t('AI vosital')}</h3><button onClick={() => go('discover')} className="text-xs text-cyan-300">{t('Barchasi')}</button></div>
       <div className="grid grid-cols-2 gap-3">
         {TOOLS.map(item => <button key={item.id} onClick={() => item.id === 'chat' ? openChat(null, 'Umumiy chat') : setScreen(item.id)} className={card + ' p-4 text-left transition active:scale-95'}>
