@@ -23,8 +23,8 @@ const COPY: Record<Language, Record<string, string>> = {
     'Mini App’ni Telegram ichidan oching. Brauzerda AI amallari ishlamaydi.':'Open the Mini App inside Telegram. AI features do not work in a browser.',
     'AI Chat':'AI Chat','AI Image':'AI Image','AI Voice':'AI Voice','AI Documents':'AI Documents','AI Coding':'AI Coding',
     'Kredit balansi ulanmoqda':'Loading credit balance','API tayyor':'API ready','Tez kunda':'Coming soon',
-    'Xabarlar':'Messages','1 xabar = 1 kredit':'1 message = 1 credit','1 rasm = 5 kredit':'1 image = 5 credits','1 audio = 2 kredit':'1 audio = 2 credits','1 so‘rov = 1 kredit':'1 request = 1 credit',
-    'Tarix':'History','Profil':'Profile','Home':'Home','Discover':'Discover','History':'History','Profile':'Profile'
+    '1 xabar = 1 kredit':'1 message = 1 credit','1 rasm = 5 kredit':'1 image = 5 credits','1 audio = 2 kredit':'1 audio = 2 credits','1 so‘rov = 1 kredit':'1 request = 1 credit',
+    'Home':'Home','Discover':'Discover','History':'History','Profile':'Profile'
   },
   ru: {
     'Orqaga':'Назад','Tariflar':'Тарифы','Sozlamalar':'Настройки','Yordam markazi':'Центр помощи','Do‘stlarni taklif qilish':'Пригласить друзей',
