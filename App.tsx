@@ -607,6 +607,7 @@ export default function App() {
   const [projects, setProjects] = useState<Project[]>([])
   const [projectsLoaded, setProjectsLoaded] = useState(false)
   const [projectName, setProjectName] = useState('')
+  const [projectSearch, setProjectSearch] = useState('')
   const [editingProjectId, setEditingProjectId] = useState<string | null>(null)
   const [editingProjectName, setEditingProjectName] = useState('')
   const [projectError, setProjectError] = useState('')
@@ -1179,8 +1180,9 @@ export default function App() {
         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500/25 to-cyan-400/20"><Icon name="chat" size={20} /></div>
         <div className="min-w-0 flex-1"><p className="text-sm font-semibold">{t('Umumiy chat')}</p><p className="text-xs text-white/45">{t('Loyihaga biriktirilmagan suhbatlar')}</p></div><Icon name="next" size={16} />
       </button>
+      <input value={projectSearch} onChange={event => setProjectSearch(event.target.value)} placeholder="Loyihalarni qidirish..." className="mb-3 w-full rounded-xl border border-white/10 bg-white/[.04] px-3 py-2.5 text-xs text-white" />
       {!projectsLoaded ? <p className="py-6 text-center text-xs text-white/40">{t('Loyihalar yuklanmoqda…')}</p> : projects.length === 0 ? <div className={card + ' p-6 text-center text-sm text-white/50'}>{t('Hozircha loyiha yo‘q. Yuqoridan birinchi loyihangizni yarating.')}</div> :
-        <div className="space-y-2">{projects.map(project => <div key={project.id} className={card + ' flex items-center gap-2 p-3'}>
+        <div className="space-y-2">{projects.filter(project => project.name.toLowerCase().includes(projectSearch.trim().toLowerCase())).map(project => <div key={project.id} className={card + ' flex items-center gap-2 p-3'}>
           {editingProjectId === project.id ? <form onSubmit={event => renameProject(event, project.id)} className="flex min-w-0 flex-1 gap-2">
             <input autoFocus value={editingProjectName} onChange={event => setEditingProjectName(event.target.value)} maxLength={60} className="min-w-0 flex-1 rounded-lg border border-white/10 bg-white/5 px-2 py-2 text-sm outline-none focus:border-violet-400/50" />
             <button type="submit" disabled={!editingProjectName.trim() || projectBusy} className="rounded-lg bg-cyan-300/15 px-3 text-xs text-cyan-200 disabled:opacity-40">{t('Saqlash')}</button>
