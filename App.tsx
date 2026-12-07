@@ -2,6 +2,55 @@ import { useEffect, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 
 type Tab = 'home' | 'discover' | 'history' | 'profile'
+
+type Language = 'uz' | 'en' | 'ru'
+const COPY: Record<Language, Record<string, string>> = {
+  uz: {},
+  en: {
+    'Orqaga':'Back','Tariflar':'Plans','Sozlamalar':'Settings','Yordam markazi':'Help center','Do‘stlarni taklif qilish':'Invite friends',
+    'Salom,':'Hello,','AI vositalar':'AI tools','Barchasi':'All tools','Kashf qilish':'Discover','Tarix':'History','Profil':'Profile',
+    'Suhbat, matn, tarjima va savollarga javob':'Chat, writing, translation and answers','Matndan rasm yaratish':'Create images from text',
+    'Matnni tabiiy ovozga aylantirish':'Convert text to natural speech','Matnli hujjatni tahlil qilish':'Analyze text documents','Kod yozish va tushuntirish':'Write and explain code',
+    'Xabaringizni yozing...':'Write your message...','Javob tayyorlanmoqda…':'Preparing a reply…','Savolingizni yozing. Javoblar shu yerda ko‘rinadi.':'Ask a question. Replies will appear here.',
+    'Siz':'You','Javob yuborilmadi':'Message failed','Rasm yaratish':'Generate image','Rasm yaratilmoqda…':'Generating image…','Rasmni saqlash':'Save image',
+    'Ovoz yaratish':'Generate audio','Ovoz yaratilmoqda…':'Generating audio…','Audioni saqlash':'Save audio','Tayyor audio':'Audio ready',
+    'Hujjatni tahlil qilish':'Analyze document','Kod bo‘yicha yordam olish':'Get coding help','Tahlil qilinmoqda…':'Analyzing…',
+    'Hujjat matnini shu yerga joylang (6000 belgigacha)...':'Paste document text here (up to 6000 characters)...',
+    'Vosita qidirish...':'Search tools...','Hech narsa topilmadi.':'Nothing found.','Hozircha saqlangan chat yo‘q. AI Chat orqali suhbat boshlang.':'No saved chats yet. Start a conversation in AI Chat.',
+    'Ulangan':'Connected','Keyingi bosqich':'Coming soon','Tarif':'Plan','Kredit':'Credits','Yordam':'Help',
+    'NEURA AI buyruqlari':'NEURA AI commands','Til':'Language','Tilni tanlang':'Choose language','Standart til':'Default language',
+    'Xabarlar hozircha faqat shu sessiya davomida saqlanadi.':'Messages are currently kept only for this session.',
+    'Mini App’ni Telegram ichidan oching. Brauzerda AI amallari ishlamaydi.':'Open the Mini App inside Telegram. AI features do not work in a browser.',
+    'AI Chat':'AI Chat','AI Image':'AI Image','AI Voice':'AI Voice','AI Documents':'AI Documents','AI Coding':'AI Coding',
+    'Kredit balansi ulanmoqda':'Loading credit balance','API tayyor':'API ready','Tez kunda':'Coming soon',
+    'Xabarlar':'Messages','1 xabar = 1 kredit':'1 message = 1 credit','1 rasm = 5 kredit':'1 image = 5 credits','1 audio = 2 kredit':'1 audio = 2 credits','1 so‘rov = 1 kredit':'1 request = 1 credit',
+    'Tarix':'History','Profil':'Profile','Home':'Home','Discover':'Discover','History':'History','Profile':'Profile'
+  },
+  ru: {
+    'Orqaga':'Назад','Tariflar':'Тарифы','Sozlamalar':'Настройки','Yordam markazi':'Центр помощи','Do‘stlarni taklif qilish':'Пригласить друзей',
+    'Salom,':'Здравствуйте,','AI vositalar':'AI-инструменты','Barchasi':'Все инструменты','Kashf qilish':'Обзор','Tarix':'История','Profil':'Профиль',
+    'Suhbat, matn, tarjima va savollarga javob':'Чат, тексты, перевод и ответы','Matndan rasm yaratish':'Создание изображений по тексту',
+    'Matnni tabiiy ovozga aylantirish':'Преобразование текста в естественную речь','Matnli hujjatni tahlil qilish':'Анализ текстовых документов','Kod yozish va tushuntirish':'Написание и объяснение кода',
+    'Xabaringizni yozing...':'Введите сообщение...','Javob tayyorlanmoqda…':'Готовим ответ…','Savolingizni yozing. Javoblar shu yerda ko‘rinadi.':'Задайте вопрос. Ответ появится здесь.',
+    'Siz':'Вы','Rasm yaratish':'Создать изображение','Rasm yaratilmoqda…':'Создание изображения…','Rasmni saqlash':'Сохранить изображение',
+    'Ovoz yaratish':'Создать аудио','Ovoz yaratilmoqda…':'Создание аудио…','Audioni saqlash':'Сохранить аудио','Tayyor audio':'Аудио готово',
+    'Hujjatni tahlil qilish':'Анализировать документ','Kod bo‘yicha yordam olish':'Помощь с кодом','Tahlil qilinmoqda…':'Анализируем…',
+    'Hujjat matnini shu yerga joylang (6000 belgigacha)...':'Вставьте текст документа (до 6000 символов)...',
+    'Vosita qidirish...':'Поиск инструментов...','Hech narsa topilmadi.':'Ничего не найдено.','Hozircha saqlangan chat yo‘q. AI Chat orqali suhbat boshlang.':'История пока пуста. Начните чат в AI Chat.',
+    'Ulangan':'Подключено','Keyingi bosqich':'Скоро','Tarif':'Тариф','Kredit':'Кредиты','Yordam':'Помощь',
+    'Til':'Язык','Tilni tanlang':'Выберите язык','Standart til':'Язык по умолчанию',
+    'Xabarlar hozircha faqat shu sessiya davomida saqlanadi.':'Сообщения пока хранятся только в текущем сеансе.',
+    'Mini App’ni Telegram ichidan oching. Brauzerda AI amallari ishlamaydi.':'Откройте Mini App в Telegram. В браузере функции AI недоступны.',
+    'AI Chat':'AI Chat','AI Image':'AI Image','AI Voice':'AI Voice','AI Documents':'AI Documents','AI Coding':'AI Coding',
+    'Kredit balansi ulanmoqda':'Загрузка баланса кредитов','API tayyor':'API готов','Tez kunda':'Скоро',
+    '1 xabar = 1 kredit':'1 сообщение = 1 кредит','1 rasm = 5 kredit':'1 изображение = 5 кредитов','1 audio = 2 kredit':'1 аудио = 2 кредита','1 so‘rov = 1 kredit':'1 запрос = 1 кредит',
+    'Home':'Главная','Discover':'Обзор','History':'История','Profile':'Профиль'
+  }
+}
+function translate(language: Language, value: string): string {
+  return COPY[language][value] ?? value
+}
+
 type Message = { role: 'user' | 'assistant'; content: string }
 type Profile = { telegram_id: number; username: string | null; first_name: string; plan: string; credits: number }
 type TelegramWebApp = { initData?: string; initDataUnsafe?: { user?: { first_name?: string; username?: string } }; ready?: () => void; expand?: () => void }
@@ -61,6 +110,9 @@ export default function App() {
   const initData = tg?.initData ?? ''
   const unsafeUser = tg?.initDataUnsafe?.user
   const [tab, setTab] = useState<Tab>('home')
+  const [language, setLanguage] = useState<Language>(() => { const saved = window.localStorage.getItem('neura-language'); return saved === 'en' || saved === 'ru' || saved === 'uz' ? saved : 'uz' })
+  const t = (value: string) => translate(language, value)
+  useEffect(() => { window.localStorage.setItem('neura-language', language); document.documentElement.lang = language }, [language])
   const [screen, setScreen] = useState<string | null>(null)
   const [query, setQuery] = useState('')
   const [profile, setProfile] = useState<Profile | null>(null)
@@ -245,13 +297,13 @@ export default function App() {
     body = <Screen title={INFO[screen].title} onBack={() => setScreen(null)}><div className={card + ' p-5 text-sm text-white/70'}>{INFO[screen].text}<div className="mt-3"><Status>Keyingi bosqich</Status></div></div></Screen>
   } else if (tab === 'home') {
     body = <div className="p-4">
-      <p className="text-sm text-white/50">Salom,</p><h1 className="mb-4 text-2xl font-bold">{userName}</h1>
+      <p className="text-sm text-white/50">{t('Salom,')}</p><h1 className="mb-4 text-2xl font-bold">{userName}</h1>
       {authError && <div className="mb-4 rounded-xl border border-amber-400/20 bg-amber-400/10 p-3 text-xs text-amber-200">{authError}</div>}
       <div className={card + ' mb-5 flex items-center justify-between p-4'}>
         <div><p className="text-xs text-white/50">Tarif</p><p className="font-semibold">{profile?.plan ?? 'FREE'}</p><p className="mt-1 text-xs text-white/50">{profile ? profile.credits + ' kredit' : 'Kredit balansi ulanmoqda'}</p></div>
         <button onClick={() => setScreen('plans')} className="rounded-xl bg-gradient-to-r from-violet-500 to-cyan-400 px-3 py-2 text-sm font-medium text-black active:opacity-70">Tariflar</button>
       </div>
-      <div className="mb-2 flex items-center justify-between"><h3 className="text-sm text-white/50">AI vositalar</h3><button onClick={() => go('discover')} className="text-xs text-cyan-300">Barchasi</button></div>
+      <div className="mb-2 flex items-center justify-between"><h3 className="text-sm text-white/50">{t('AI vositalar')}</h3><button onClick={() => go('discover')} className="text-xs text-cyan-300">{t('Barchasi')}</button></div>
       <div className="grid grid-cols-2 gap-3">
         {TOOLS.map(item => <button key={item.id} onClick={() => setScreen(item.id)} className={card + ' p-4 text-left transition active:scale-95'}>
           <div className={'mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ' + item.gradient}><Icon name={item.id} size={20} /></div>
@@ -261,15 +313,15 @@ export default function App() {
     </div>
   } else if (tab === 'discover') {
     const filtered = TOOLS.filter(item => (item.name + item.desc).toLowerCase().includes(query.toLowerCase()))
-    body = <div className="p-4"><h2 className="mb-3 text-xl font-semibold">Kashf qilish</h2>
+    body = <div className="p-4"><h2 className="mb-3 text-xl font-semibold">{t('Kashf qilish')}</h2>
       <input value={query} onChange={event => setQuery(event.target.value)} placeholder="Vosita qidirish..." className="mb-4 w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm outline-none placeholder:text-white/30" />
       <div className="space-y-3">{filtered.map(item => <button key={item.id} onClick={() => setScreen(item.id)} className={card + ' flex w-full items-center gap-3 p-4 text-left active:opacity-70'}>
         <div className={'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ' + item.gradient}><Icon name={item.id} size={20} /></div>
         <div className="min-w-0 flex-1"><p className="text-sm font-medium">{item.name}</p><p className="text-xs text-white/50">{item.desc}</p></div><Icon name="next" size={16} />
-      </button>)}{filtered.length === 0 && <p className="text-sm text-white/40">Hech narsa topilmadi.</p>}</div>
+      </button>)}{filtered.length === 0 && <p className="text-sm text-white/40">{t('Hech narsa topilmadi.')}</p>}</div>
     </div>
   } else if (tab === 'history') {
-    body = <div className="p-4"><h2 className="mb-3 text-xl font-semibold">Tarix</h2>
+    body = <div className="p-4"><h2 className="mb-3 text-xl font-semibold">{t('Tarix')}</h2>
       {messages.length === 0 ? <div className={card + ' p-6 text-center text-sm text-white/50'}>Hozircha saqlangan chat yo‘q. AI Chat orqali suhbat boshlang.</div> :
         <div className="space-y-2">{messages.slice(-30).map((message, index) => <div key={index} className={card + ' p-3'}>
           <p className="mb-1 text-[10px] text-white/40">{message.role === 'user' ? 'Siz' : 'NEURA AI'}</p>
@@ -280,7 +332,7 @@ export default function App() {
     body = <div className="p-4">
       <div className="mb-5 flex items-center gap-3"><div className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-cyan-400 text-xl font-bold text-black">{userName[0]?.toUpperCase()}</div><div><p className="font-semibold">{userName}</p><p className="text-xs text-white/50">{profile?.username ? '@' + profile.username : unsafeUser?.username ? '@' + unsafeUser.username : 'Telegram foydalanuvchi'}</p></div></div>
       <div className="mb-4 grid grid-cols-2 gap-2"><div className={card + ' p-3'}><p className="text-xs text-white/45">Tarif</p><p className="font-semibold">{profile?.plan ?? 'FREE'}</p></div><div className={card + ' p-3'}><p className="text-xs text-white/45">Kredit</p><p className="font-semibold">{profile?.credits ?? '—'}</p></div></div>
-      <div className="space-y-2">{Object.entries(INFO).map(([key, value]) => <button key={key} onClick={() => setScreen(key)} className={card + ' flex w-full items-center justify-between px-4 py-3 text-sm active:opacity-70'}>{value.title}<Icon name="next" size={16} /></button>)}<button onClick={() => setScreen('help')} className={card + ' flex w-full items-center justify-between px-4 py-3 text-sm active:opacity-70'}>Yordam<Icon name="next" size={16} /></button></div>
+      <div className={card + ' mb-3 p-4'}><p className="mb-2 text-sm font-medium">{t('Til')}</p><div className="grid grid-cols-3 gap-2">{(['en','ru','uz'] as Language[]).map(code => <button key={code} onClick={() => setLanguage(code)} className={'rounded-xl border px-3 py-2 text-sm font-semibold ' + (language === code ? 'border-cyan-300 bg-cyan-300/15 text-cyan-200' : 'border-white/10 bg-white/5 text-white/60')}>{code.toUpperCase()}</button>)}</div></div><div className="space-y-2">{Object.entries(INFO).map(([key, value]) => <button key={key} onClick={() => setScreen(key)} className={card + ' flex w-full items-center justify-between px-4 py-3 text-sm active:opacity-70'}>{value.title}<Icon name="next" size={16} /></button>)}<button onClick={() => setScreen('help')} className={card + ' flex w-full items-center justify-between px-4 py-3 text-sm active:opacity-70'}>{t('Yordam')}<Icon name="next" size={16} /></button></div>
     </div>
   }
 
