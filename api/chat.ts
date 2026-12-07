@@ -1,5 +1,5 @@
 import { readJsonBody, requirePost, serverError, type ApiRequest, type ApiResponse } from '../server/types.js'
-import { refundCredits, reserveCredits, upsertTelegramUser } from '../server/database.js'
+import { database, refundCredits, reserveCredits, upsertTelegramUser } from '../server/database.js'
 import { generateChatReply } from '../server/openai.js'
 import { verifyTelegramInitData } from '../server/telegram.js'
 
@@ -30,6 +30,11 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     const credits = await reserveCredits(user.id, 1, 'chat')
     reserved = true
     const reply = await generateChatReply(body.prompt.trim(), history)
+    const { error: historyError } = await database().from('chat_messages').insert([
+      { telegram_id: user.id, role: 'user', content: body.prompt.trim() },
+      { telegram_id: user.id, role: 'assistant', content: reply },
+    ])
+    if (historyError) console.error('[NEURA API] Chat history save failed', historyError.message)
     return res.status(200).json({ reply, credits })
   } catch (error) {
     if (reserved && telegramId !== undefined) {
