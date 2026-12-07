@@ -7,62 +7,177 @@ type Language = 'uz' | 'en' | 'ru'
 const COPY: Record<Language, Record<string, string>> = {
   uz: {},
   en: {
-    'Orqaga':'Back','Tariflar':'Plans','Sozlamalar':'Settings','Yordam markazi':'Help center','Do‘stlarni taklif qilish':'Invite friends',
-    'Salom,':'Hello,','AI vositalar':'AI tools','Barchasi':'All tools','Kashf qilish':'Discover','Tarix':'History','Profil':'Profile',
-    'Suhbat, matn, tarjima va savollarga javob':'Chat, writing, translation and answers','Matndan rasm yaratish':'Create images from text',
-    'Matnni tabiiy ovozga aylantirish':'Convert text to natural speech','Matnli hujjatni tahlil qilish':'Analyze text documents','Kod yozish va tushuntirish':'Write and explain code',
-    'Xabaringizni yozing...':'Write your message...','Javob tayyorlanmoqda…':'Preparing a reply…','Savolingizni yozing. Javoblar shu yerda ko‘rinadi.':'Ask a question. Replies will appear here.',
-    'Siz':'You','Javob yuborilmadi':'Message failed','Rasm yaratish':'Generate image','Rasm yaratilmoqda…':'Generating image…','Rasmni saqlash':'Save image',
-    'Ovoz yaratish':'Generate audio','Ovoz yaratilmoqda…':'Generating audio…','Audioni saqlash':'Save audio','Tayyor audio':'Audio ready',
-    'Hujjatni tahlil qilish':'Analyze document','Kod bo‘yicha yordam olish':'Get coding help','Tahlil qilinmoqda…':'Analyzing…',
+    'Orqaga':'Back',
+    'Tariflar':'Plans',
+    'Sozlamalar':'Settings',
+    'Yordam markazi':'Help center',
+    'Do‘stlarni taklif qilish':'Invite friends',
+    'Salom,':'Hello,',
+    'AI vositalar':'AI tools',
+    'Barchasi':'All tools',
+    'Kashf qilish':'Discover',
+    'Tarix':'History',
+    'Profil':'Profile',
+    'Suhbat, matn, tarjima va savollarga javob':'Chat, writing, translation and answers',
+    'Matndan rasm yaratish':'Create images from text',
+    'Matnni tabiiy ovozga aylantirish':'Convert text to natural speech',
+    'Matnli hujjatni tahlil qilish':'Analyze text documents',
+    'Kod yozish va tushuntirish':'Write and explain code',
+    'Xabaringizni yozing...':'Write your message...',
+    'Javob tayyorlanmoqda…':'Preparing a reply…',
+    'Savolingizni yozing. Javoblar shu yerda ko‘rinadi.':'Ask a question. Replies will appear here.',
+    'Siz':'You',
+    'Javob yuborilmadi':'Message failed',
+    'Rasm yaratish':'Generate image',
+    'Rasm yaratilmoqda…':'Generating image…',
+    'Rasmni saqlash':'Save image',
+    'Ovoz yaratish':'Generate audio',
+    'Ovoz yaratilmoqda…':'Generating audio…',
+    'Audioni saqlash':'Save audio',
+    'Tayyor audio':'Audio ready',
+    'Hujjatni tahlil qilish':'Analyze document',
+    'Kod bo‘yicha yordam olish':'Get coding help',
+    'Tahlil qilinmoqda…':'Analyzing…',
     'Hujjat matnini shu yerga joylang (6000 belgigacha)...':'Paste document text here (up to 6000 characters)...',
-    'Vosita qidirish...':'Search tools...','Hech narsa topilmadi.':'Nothing found.','Hozircha saqlangan chat yo‘q. AI Chat orqali suhbat boshlang.':'No saved chats yet. Start a conversation in AI Chat.',
-    'Ulangan':'Connected','Keyingi bosqich':'Coming soon','Tarif':'Plan','Kredit':'Credits','Yordam':'Help',
-    'NEURA AI buyruqlari':'NEURA AI commands','Til':'Language','Tilni tanlang':'Choose language','Standart til':'Default language',
+    'Vosita qidirish...':'Search tools...',
+    'Hech narsa topilmadi.':'Nothing found.',
+    'Hozircha saqlangan chat yo‘q. AI Chat orqali suhbat boshlang.':'No saved chats yet. Start a conversation in AI Chat.',
+    'Ulangan':'Connected',
+    'Keyingi bosqich':'Coming soon',
+    'Tarif':'Plan',
+    'Kredit':'Credits',
+    'Yordam':'Help',
+    'NEURA AI buyruqlari':'NEURA AI commands',
+    'Til':'Language',
+    'Tilni tanlang':'Choose language',
+    'Standart til':'Default language',
     'Xabarlar hozircha faqat shu sessiya davomida saqlanadi.':'Messages are currently kept only for this session.',
     'Mini App’ni Telegram ichidan oching. Brauzerda AI amallari ishlamaydi.':'Open the Mini App inside Telegram. AI features do not work in a browser.',
-    'AI Chat':'AI Chat','AI Image':'AI Image','AI Voice':'AI Voice','AI Documents':'AI Documents','AI Coding':'AI Coding',
-    'Kredit balansi ulanmoqda':'Loading credit balance','API tayyor':'API ready','Tez kunda':'Coming soon',
-    '1 xabar = 1 kredit':'1 message = 1 credit','1 rasm = 5 kredit':'1 image = 5 credits','1 audio = 2 kredit':'1 audio = 2 credits','1 so‘rov = 1 kredit':'1 request = 1 credit',
-    'Home':'Home','Discover':'Discover','History':'History','Profile':'Profile',
-    'Tarif':'Plan','Kredit':'Credits','FREE':'FREE','Mehmon':'Guest','Telegram foydalanuvchi':'Telegram user','Kredit balansi ulanmoqda':'Loading credits',
-    'API tayyor':'API ready','Tez kunda':'Coming soon','Ushbu vosita backend API orqali ishlaydi.':'This tool works through the backend API.','Bu vosita provayderi va server integratsiyasi tugagach ishga tushadi.':'This tool will be available after provider and server integration.',
-    'Qanday rasm yaratilsin? Batafsil tasvir yozing...':'Describe the image you want to create...','Ovozga aylantiriladigan matnni kiriting...':'Enter text to convert to speech...','Vazifani yozing yoki kodingizni joylang. Masalan: xatoni top va tuzatilgan variantni tushuntir...':'Describe the task or paste code. For example: find the bug and explain the fix...',
-    'AI Chat uchun Mini App’ni Telegram ichidan oching.':'Open the Mini App inside Telegram to use AI Chat.','AI Image uchun Mini App’ni Telegram ichidan oching.':'Open the Mini App inside Telegram to use AI Image.','AI Voice uchun Mini App’ni Telegram ichidan oching.':'Open the Mini App inside Telegram to use AI Voice.','Ushbu vosita uchun Mini App’ni Telegram ichidan oching.':'Open the Mini App inside Telegram to use this tool.',
-    'Server bilan bog‘lanishda xatolik':'Server connection error','Autentifikatsiya xatosi':'Authentication error','Tarix yuklanmadi':'History could not be loaded','Xabar yuborilmadi':'Message could not be sent','Rasm yaratilmadi':'Image generation failed','Ovoz yaratilmadi':'Audio generation failed','So‘rov bajarilmadi':'Request failed',
-    'Tariflar':'Plans','Do‘stlarni taklif qilish':'Invite friends','Sozlamalar':'Settings','Yordam markazi':'Help center','FREE tarif hozircha boshlang‘ich kreditlar bilan ishlaydi. PRO va ULTRA tariflari hamda to‘lovlar keyingi bosqichda ulanadi.':'The FREE plan currently includes starter credits. PRO, ULTRA and payments are coming later.','Referal havola va mukofot kreditlari hali server tomonda ishlab chiqilmoqda.':'Referral links and reward credits are still being developed on the server.','Til va bildirishnoma sozlamalari keyingi bosqichda qo‘shiladi.':'Language and notification settings are coming soon.','Yordam markazi va murojaatlarni boshqarish keyingi bosqichda qo‘shiladi.':'The help center and support requests are coming soon.',
-    '1 xabar = 1 kredit':'1 message = 1 credit','1 rasm = 5 kredit':'1 image = 5 credits','1 audio = 2 kredit':'1 audio = 2 credits','1 so‘rov = 1 kredit':'1 request = 1 credit','kredit':'credits','Siz':'You','Hozircha saqlangan chat yo‘q. AI Chat orqali suhbat boshlang.':'No saved chats yet. Start a conversation in AI Chat.',
-    'Xabarlar hozircha faqat shu sessiya davomida saqlanadi.':'Messages are currently kept only for this session.','Orqaga':'Back','Qanday rasm yaratilsin? Batafsil tasvir yozing...':'Describe the image you want to create...'
-  },
-  ru: {
-    'Orqaga':'Назад','Tariflar':'Тарифы','Sozlamalar':'Настройки','Yordam markazi':'Центр помощи','Do‘stlarni taklif qilish':'Пригласить друзей',
-    'Salom,':'Здравствуйте,','AI vositalar':'AI-инструменты','Barchasi':'Все инструменты','Kashf qilish':'Обзор','Tarix':'История','Profil':'Профиль',
-    'Suhbat, matn, tarjima va savollarga javob':'Чат, тексты, перевод и ответы','Matndan rasm yaratish':'Создание изображений по тексту',
-    'Matnni tabiiy ovozga aylantirish':'Преобразование текста в естественную речь','Matnli hujjatni tahlil qilish':'Анализ текстовых документов','Kod yozish va tushuntirish':'Написание и объяснение кода',
-    'Xabaringizni yozing...':'Введите сообщение...','Javob tayyorlanmoqda…':'Готовим ответ…','Savolingizni yozing. Javoblar shu yerda ko‘rinadi.':'Задайте вопрос. Ответ появится здесь.',
-    'Siz':'Вы','Rasm yaratish':'Создать изображение','Rasm yaratilmoqda…':'Создание изображения…','Rasmni saqlash':'Сохранить изображение',
-    'Ovoz yaratish':'Создать аудио','Ovoz yaratilmoqda…':'Создание аудио…','Audioni saqlash':'Сохранить аудио','Tayyor audio':'Аудио готово',
-    'Hujjatni tahlil qilish':'Анализировать документ','Kod bo‘yicha yordam olish':'Помощь с кодом','Tahlil qilinmoqda…':'Анализируем…',
+    'AI Chat':'AI Chat',
+    'AI Image':'AI Image',
+    'AI Voice':'AI Voice',
+    'AI Documents':'AI Documents',
+    'AI Coding':'AI Coding',
+    'Kredit balansi ulanmoqda':'Loading credits',
+    'API tayyor':'API ready',
+    'Tez kunda':'Coming soon',
+    '1 xabar = 1 kredit':'1 message = 1 credit',
+    '1 rasm = 5 kredit':'1 image = 5 credits',
+    '1 audio = 2 kredit':'1 audio = 2 credits',
+    '1 so‘rov = 1 kredit':'1 request = 1 credit',
+    'Home':'Home',
+    'Discover':'Discover',
+    'History':'History',
+    'Profile':'Profile',
+    'FREE':'FREE',
+    'Mehmon':'Guest',
+    'Telegram foydalanuvchi':'Telegram user',
+    'Ushbu vosita backend API orqali ishlaydi.':'This tool works through the backend API.',
+    'Bu vosita provayderi va server integratsiyasi tugagach ishga tushadi.':'This tool will be available after provider and server integration.',
+    'Qanday rasm yaratilsin? Batafsil tasvir yozing...':'Describe the image you want to create...',
+    'Ovozga aylantiriladigan matnni kiriting...':'Enter text to convert to speech...',
+    'Vazifani yozing yoki kodingizni joylang. Masalan: xatoni top va tuzatilgan variantni tushuntir...':'Describe the task or paste code. For example: find the bug and explain the fix...',
+    'AI Chat uchun Mini App’ni Telegram ichidan oching.':'Open the Mini App inside Telegram to use AI Chat.',
+    'AI Image uchun Mini App’ni Telegram ichidan oching.':'Open the Mini App inside Telegram to use AI Image.',
+    'AI Voice uchun Mini App’ni Telegram ichidan oching.':'Open the Mini App inside Telegram to use AI Voice.',
+    'Ushbu vosita uchun Mini App’ni Telegram ichidan oching.':'Open the Mini App inside Telegram to use this tool.',
+    'Server bilan bog‘lanishda xatolik':'Server connection error',
+    'Autentifikatsiya xatosi':'Authentication error',
+    'Tarix yuklanmadi':'History could not be loaded',
+    'Xabar yuborilmadi':'Message could not be sent',
+    'Rasm yaratilmadi':'Image generation failed',
+    'Ovoz yaratilmadi':'Audio generation failed',
+    'So‘rov bajarilmadi':'Request failed',
+    'FREE tarif hozircha boshlang‘ich kreditlar bilan ishlaydi. PRO va ULTRA tariflari hamda to‘lovlar keyingi bosqichda ulanadi.':'The FREE plan currently includes starter credits. PRO, ULTRA and payments are coming later.',
+    'Referal havola va mukofot kreditlari hali server tomonda ishlab chiqilmoqda.':'Referral links and reward credits are still being developed on the server.',
+    'Til va bildirishnoma sozlamalari keyingi bosqichda qo‘shiladi.':'Language and notification settings are coming soon.',
+    'Yordam markazi va murojaatlarni boshqarish keyingi bosqichda qo‘shiladi.':'The help center and support requests are coming soon.',
+    'kredit':'credits'
+    ru: {
+    'Orqaga':'Назад',
+    'Tariflar':'Тарифы',
+    'Sozlamalar':'Настройки',
+    'Yordam markazi':'Центр помощи',
+    'Do‘stlarni taklif qilish':'Пригласить друзей',
+    'Salom,':'Здравствуйте,',
+    'AI vositalar':'AI-инструменты',
+    'Barchasi':'Все инструменты',
+    'Kashf qilish':'Обзор',
+    'Tarix':'История',
+    'Profil':'Профиль',
+    'Suhbat, matn, tarjima va savollarga javob':'Чат, тексты, перевод и ответы',
+    'Matndan rasm yaratish':'Создание изображений по тексту',
+    'Matnni tabiiy ovozga aylantirish':'Преобразование текста в естественную речь',
+    'Matnli hujjatni tahlil qilish':'Анализ текстовых документов',
+    'Kod yozish va tushuntirish':'Написание и объяснение кода',
+    'Xabaringizni yozing...':'Введите сообщение...',
+    'Javob tayyorlanmoqda…':'Готовим ответ…',
+    'Savolingizni yozing. Javoblar shu yerda ko‘rinadi.':'Задайте вопрос. Ответ появится здесь.',
+    'Siz':'Вы',
+    'Rasm yaratish':'Создать изображение',
+    'Rasm yaratilmoqda…':'Создание изображения…',
+    'Rasmni saqlash':'Сохранить изображение',
+    'Ovoz yaratish':'Создать аудио',
+    'Ovoz yaratilmoqda…':'Создание аудио…',
+    'Audioni saqlash':'Сохранить аудио',
+    'Tayyor audio':'Аудио готово',
+    'Hujjatni tahlil qilish':'Анализировать документ',
+    'Kod bo‘yicha yordam olish':'Помощь с кодом',
+    'Tahlil qilinmoqda…':'Анализируем…',
     'Hujjat matnini shu yerga joylang (6000 belgigacha)...':'Вставьте текст документа (до 6000 символов)...',
-    'Vosita qidirish...':'Поиск инструментов...','Hech narsa topilmadi.':'Ничего не найдено.','Hozircha saqlangan chat yo‘q. AI Chat orqali suhbat boshlang.':'История пока пуста. Начните чат в AI Chat.',
-    'Ulangan':'Подключено','Keyingi bosqich':'Скоро','Tarif':'Тариф','Kredit':'Кредиты','Yordam':'Помощь',
-    'Til':'Язык','Tilni tanlang':'Выберите язык','Standart til':'Язык по умолчанию',
+    'Vosita qidirish...':'Поиск инструментов...',
+    'Hech narsa topilmadi.':'Ничего не найдено.',
+    'Hozircha saqlangan chat yo‘q. AI Chat orqali suhbat boshlang.':'История пока пуста. Начните чат в AI Chat.',
+    'Ulangan':'Подключено',
+    'Keyingi bosqich':'Скоро',
+    'Tarif':'Тариф',
+    'Kredit':'Кредиты',
+    'Yordam':'Помощь',
+    'Til':'Язык',
+    'Tilni tanlang':'Выберите язык',
+    'Standart til':'Язык по умолчанию',
     'Xabarlar hozircha faqat shu sessiya davomida saqlanadi.':'Сообщения пока хранятся только в текущем сеансе.',
     'Mini App’ni Telegram ichidan oching. Brauzerda AI amallari ishlamaydi.':'Откройте Mini App в Telegram. В браузере функции AI недоступны.',
-    'AI Chat':'AI Chat','AI Image':'AI Image','AI Voice':'AI Voice','AI Documents':'AI Documents','AI Coding':'AI Coding',
-    'Kredit balansi ulanmoqda':'Загрузка баланса кредитов','API tayyor':'API готов','Tez kunda':'Скоро',
-    '1 xabar = 1 kredit':'1 сообщение = 1 кредит','1 rasm = 5 kredit':'1 изображение = 5 кредитов','1 audio = 2 kredit':'1 аудио = 2 кредита','1 so‘rov = 1 kredit':'1 запрос = 1 кредит',
-    'Home':'Главная','Discover':'Обзор','History':'История','Profile':'Профиль',
-    'Tarif':'Тариф','Kredit':'Кредиты','Mehmon':'Гость','Telegram foydalanuvchi':'Пользователь Telegram','Kredit balansi ulanmoqda':'Загрузка кредитов','API tayyor':'API готов','Tez kunda':'Скоро',
-    'Ushbu vosita backend API orqali ishlaydi.':'Этот инструмент работает через серверный API.','Bu vosita provayderi va server integratsiyasi tugagach ishga tushadi.':'Инструмент станет доступен после интеграции провайдера и сервера.',
-    'Qanday rasm yaratilsin? Batafsil tasvir yozing...':'Опишите изображение, которое нужно создать...','Ovozga aylantiriladigan matnni kiriting...':'Введите текст для озвучивания...','Vazifani yozing yoki kodingizni joylang. Masalan: xatoni top va tuzatilgan variantni tushuntir...':'Опишите задачу или вставьте код. Например: найдите ошибку и объясните исправление.',
-    'AI Chat uchun Mini App’ni Telegram ichidan oching.':'Откройте Mini App в Telegram, чтобы использовать AI Chat.','AI Image uchun Mini App’ni Telegram ichidan oching.':'Откройте Mini App в Telegram, чтобы использовать AI Image.','AI Voice uchun Mini App’ni Telegram ichidan oching.':'Откройте Mini App в Telegram, чтобы использовать AI Voice.','Ushbu vosita uchun Mini App’ni Telegram ichidan oching.':'Откройте Mini App в Telegram, чтобы использовать этот инструмент.',
-    'Server bilan bog‘lanishda xatolik':'Ошибка соединения с сервером','Autentifikatsiya xatosi':'Ошибка авторизации','Tarix yuklanmadi':'Не удалось загрузить историю','Xabar yuborilmadi':'Не удалось отправить сообщение','Rasm yaratilmadi':'Не удалось создать изображение','Ovoz yaratilmadi':'Не удалось создать аудио','So‘rov bajarilmadi':'Не удалось выполнить запрос',
-    'FREE tarif hozircha boshlang‘ich kreditlar bilan ishlaydi. PRO va ULTRA tariflari hamda to‘lovlar keyingi bosqichda ulanadi.':'Тариф FREE пока включает стартовые кредиты. PRO, ULTRA и оплата появятся позже.','Referal havola va mukofot kreditlari hali server tomonda ishlab chiqilmoqda.':'Реферальные ссылки и бонусные кредиты ещё разрабатываются на сервере.','Til va bildirishnoma sozlamalari keyingi bosqichda qo‘shiladi.':'Настройки языка и уведомлений появятся позже.','Yordam markazi va murojaatlarni boshqarish keyingi bosqichda qo‘shiladi.':'Центр помощи и обращения в поддержку появятся позже.',
-    '1 xabar = 1 kredit':'1 сообщение = 1 кредит','1 rasm = 5 kredit':'1 изображение = 5 кредитов','1 audio = 2 kredit':'1 аудио = 2 кредита','1 so‘rov = 1 kredit':'1 запрос = 1 кредит','kredit':'кредитов','Siz':'Вы','Hozircha saqlangan chat yo‘q. AI Chat orqali suhbat boshlang.':'История пока пуста. Начните чат в AI Chat.',
-    'Xabarlar hozircha faqat shu sessiya davomida saqlanadi.':'Сообщения пока хранятся только в текущем сеансе.','Orqaga':'Назад'
+    'AI Chat':'AI Chat',
+    'AI Image':'AI Image',
+    'AI Voice':'AI Voice',
+    'AI Documents':'AI Documents',
+    'AI Coding':'AI Coding',
+    'Kredit balansi ulanmoqda':'Загрузка кредитов',
+    'API tayyor':'API готов',
+    'Tez kunda':'Скоро',
+    '1 xabar = 1 kredit':'1 сообщение = 1 кредит',
+    '1 rasm = 5 kredit':'1 изображение = 5 кредитов',
+    '1 audio = 2 kredit':'1 аудио = 2 кредита',
+    '1 so‘rov = 1 kredit':'1 запрос = 1 кредит',
+    'Home':'Главная',
+    'Discover':'Обзор',
+    'History':'История',
+    'Profile':'Профиль',
+    'Mehmon':'Гость',
+    'Telegram foydalanuvchi':'Пользователь Telegram',
+    'Ushbu vosita backend API orqali ishlaydi.':'Этот инструмент работает через серверный API.',
+    'Bu vosita provayderi va server integratsiyasi tugagach ishga tushadi.':'Инструмент станет доступен после интеграции провайдера и сервера.',
+    'Qanday rasm yaratilsin? Batafsil tasvir yozing...':'Опишите изображение, которое нужно создать...',
+    'Ovozga aylantiriladigan matnni kiriting...':'Введите текст для озвучивания...',
+    'Vazifani yozing yoki kodingizni joylang. Masalan: xatoni top va tuzatilgan variantni tushuntir...':'Опишите задачу или вставьте код. Например: найдите ошибку и объясните исправление.',
+    'AI Chat uchun Mini App’ni Telegram ichidan oching.':'Откройте Mini App в Telegram, чтобы использовать AI Chat.',
+    'AI Image uchun Mini App’ni Telegram ichidan oching.':'Откройте Mini App в Telegram, чтобы использовать AI Image.',
+    'AI Voice uchun Mini App’ni Telegram ichidan oching.':'Откройте Mini App в Telegram, чтобы использовать AI Voice.',
+    'Ushbu vosita uchun Mini App’ni Telegram ichidan oching.':'Откройте Mini App в Telegram, чтобы использовать этот инструмент.',
+    'Server bilan bog‘lanishda xatolik':'Ошибка соединения с сервером',
+    'Autentifikatsiya xatosi':'Ошибка авторизации',
+    'Tarix yuklanmadi':'Не удалось загрузить историю',
+    'Xabar yuborilmadi':'Не удалось отправить сообщение',
+    'Rasm yaratilmadi':'Не удалось создать изображение',
+    'Ovoz yaratilmadi':'Не удалось создать аудио',
+    'So‘rov bajarilmadi':'Не удалось выполнить запрос',
+    'FREE tarif hozircha boshlang‘ich kreditlar bilan ishlaydi. PRO va ULTRA tariflari hamda to‘lovlar keyingi bosqichda ulanadi.':'Тариф FREE пока включает стартовые кредиты. PRO, ULTRA и оплата появятся позже.',
+    'Referal havola va mukofot kreditlari hali server tomonda ishlab chiqilmoqda.':'Реферальные ссылки и бонусные кредиты ещё разрабатываются на сервере.',
+    'Til va bildirishnoma sozlamalari keyingi bosqichda qo‘shiladi.':'Настройки языка и уведомлений появятся позже.',
+    'Yordam markazi va murojaatlarni boshqarish keyingi bosqichda qo‘shiladi.':'Центр помощи и обращения в поддержку появятся позже.',
+    'kredit':'кредитов'
   }
-}
 function translate(language: Language, value: string): string {
   return COPY[language][value] ?? value
 }
@@ -108,8 +223,8 @@ const INFO: Record<string, { title: string; text: string }> = {
   help: { title: 'Yordam markazi', text: 'Yordam markazi va murojaatlarni boshqarish keyingi bosqichda qo‘shiladi.' },
 }
 const card = 'rounded-2xl border border-white/10 bg-white/5 backdrop-blur'
-function Screen({ title, onBack, children }: { title: string; onBack: () => void; children: ReactNode }) {
-  return <div className="p-4"><button onClick={onBack} className="mb-4 flex items-center gap-1 text-sm text-white/70 active:opacity-60"><Icon name="back" size={18} /> {t('Orqaga')}</button><h2 className="mb-3 text-xl font-semibold">{title}</h2>{children}</div>
+function Screen({ title, onBack, children, backLabel = 'Orqaga' }: { title: string; onBack: () => void; children: ReactNode; backLabel?: string }) {
+  return <div className="p-4"><button onClick={onBack} className="mb-4 flex items-center gap-1 text-sm text-white/70 active:opacity-60"><Icon name="back" size={18} /> {backLabel}</button><h2 className="mb-3 text-xl font-semibold">{title}</h2>{children}</div>
 }
 function Status({ children }: { children: ReactNode }) {
   return <span className="inline-flex rounded-full border border-cyan-400/20 bg-cyan-400/10 px-2 py-1 text-[11px] text-cyan-300">{children}</span>
@@ -254,7 +369,7 @@ export default function App() {
 
   let body: ReactNode
   if (screen === 'chat') {
-    body = <Screen title="AI Chat" onBack={() => setScreen(null)}>
+    body = <Screen backLabel={t('Orqaga')} title="AI Chat" onBack={() => setScreen(null)}>
       <div className="mb-3 flex items-center justify-between"><Status>{t('1 xabar = 1 kredit')}</Status><span className="text-xs text-white/50">{profile ? profile.credits + ' kredit' : '— kredit'}</span></div>
       <div className="mb-3 min-h-64 space-y-3 rounded-2xl border border-white/10 bg-black/20 p-3">
         {messages.length === 0 && <div className="py-10 text-center"><div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-500/20 text-violet-300"><Icon name="sparkle" size={26} /></div><p className="font-medium">NEURA AI Chat</p><p className="mt-1 text-xs text-white/45">{t('Savolingizni yozing. Javoblar shu yerda ko‘rinadi.')}</p></div>}
@@ -269,7 +384,7 @@ export default function App() {
       <p className="mt-2 text-[10px] text-white/35">{t('Xabarlar hozircha faqat shu sessiya davomida saqlanadi.')}</p>
     </Screen>
   } else if (screen === 'image') {
-    body = <Screen title="AI Image" onBack={() => setScreen(null)}>
+    body = <Screen backLabel={t('Orqaga')} title="AI Image" onBack={() => setScreen(null)}>
       <div className="mb-3 flex items-center justify-between"><Status>{t('1 rasm = 5 kredit')}</Status><span className="text-xs text-white/50">{profile ? profile.credits + ' kredit' : '— kredit'}</span></div>
       <form onSubmit={createImage} className="space-y-3">
         <textarea value={imagePrompt} onChange={event => setImagePrompt(event.target.value)} maxLength={1500} rows={4} placeholder={t('Qanday rasm yaratilsin? Batafsil tasvir yozing...')} className="w-full resize-none rounded-xl border border-white/10 bg-white/5 p-3 text-sm outline-none placeholder:text-white/30 focus:border-violet-400/50" />
@@ -279,7 +394,7 @@ export default function App() {
       {imageResult && <div className="mt-4 space-y-2"><img src={imageResult} alt="NEURA AI yaratgan rasm" className="w-full rounded-2xl border border-white/10" /><a href={imageResult} download="neura-ai-image.png" className="block rounded-xl border border-white/10 p-3 text-center text-sm">{t('Rasmni saqlash')}</a></div>}
     </Screen>
   } else if (screen === 'voice') {
-    body = <Screen title="AI Voice" onBack={() => setScreen(null)}>
+    body = <Screen backLabel={t('Orqaga')} title="AI Voice" onBack={() => setScreen(null)}>
       <div className="mb-3 flex items-center justify-between"><Status>{t('1 audio = 2 kredit')}</Status><span className="text-xs text-white/50">{profile ? profile.credits + ' kredit' : '— kredit'}</span></div>
       <form onSubmit={createVoice} className="space-y-3">
         <textarea value={voiceText} onChange={event => setVoiceText(event.target.value)} maxLength={3000} rows={5} placeholder={t('Ovozga aylantiriladigan matnni kiriting...')} className="w-full resize-none rounded-xl border border-white/10 bg-white/5 p-3 text-sm outline-none placeholder:text-white/30 focus:border-cyan-400/50" />
@@ -290,7 +405,7 @@ export default function App() {
     </Screen>
   } else if (screen === 'docs' || screen === 'code') {
     const documentsMode = screen === 'docs'
-    body = <Screen title={documentsMode ? 'AI Documents' : 'AI Coding'} onBack={() => setScreen(null)}>
+    body = <Screen backLabel={t('Orqaga')} title={documentsMode ? 'AI Documents' : 'AI Coding'} onBack={() => setScreen(null)}>
       <div className="mb-3 flex items-center justify-between"><Status>{t('1 so‘rov = 1 kredit')}</Status><span className="text-xs text-white/50">{profile ? profile.credits + ' kredit' : '— kredit'}</span></div>
       <form onSubmit={runWorkspace} className="space-y-3">
         <textarea value={workspacePrompt} onChange={event => setWorkspacePrompt(event.target.value)} maxLength={6000} rows={8} placeholder={t(documentsMode ? 'Hujjat matnini shu yerga joylang (6000 belgigacha)...' : 'Vazifani yozing yoki kodingizni joylang. Masalan: xatoni top va tuzatilgan variantni tushuntir...')} className="w-full resize-y rounded-xl border border-white/10 bg-white/5 p-3 text-sm outline-none placeholder:text-white/30 focus:border-violet-400/50" />
@@ -301,7 +416,7 @@ export default function App() {
       <p className="mt-3 text-[10px] text-white/35">{documentsMode ? 'Hozircha matnni joylash orqali ishlaydi; PDF/DOCX fayl yuklash keyingi bosqichda.' : 'Kod tahlil qilinadi, lekin loyiha ichida avtomatik bajarilmaydi.'}</p>
     </Screen>
   } else if (tool) {
-    body = <Screen title={tool.name} onBack={() => setScreen(null)}>
+    body = <Screen backLabel={t('Orqaga')} title={tool.name} onBack={() => setScreen(null)}>
       <div className={card + ' p-5'}>
         <div className={'mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br ' + tool.gradient}><Icon name={tool.id} /></div>
         <p className="mb-3 text-sm text-white/70">{tool.desc}</p>
@@ -310,7 +425,7 @@ export default function App() {
       </div>
     </Screen>
   } else if (screen && INFO[screen]) {
-    body = <Screen title={INFO[screen].title} onBack={() => setScreen(null)}><div className={card + ' p-5 text-sm text-white/70'}>{t(INFO[screen].text)}<div className="mt-3"><Status>Keyingi bosqich</Status></div></div></Screen>
+    body = <Screen backLabel={t('Orqaga')} title={INFO[screen].title} onBack={() => setScreen(null)}><div className={card + ' p-5 text-sm text-white/70'}>{t(INFO[screen].text)}<div className="mt-3"><Status>Keyingi bosqich</Status></div></div></Screen>
   } else if (tab === 'home') {
     body = <div className="p-4">
       <p className="text-sm text-white/50">{t('Salom,')}</p><h1 className="mb-4 text-2xl font-bold">{userName}</h1>
