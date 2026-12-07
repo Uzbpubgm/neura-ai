@@ -31,13 +31,27 @@ await telegram('setWebhook', {
   allowed_updates: ['message'],
   drop_pending_updates: false,
 })
-await telegram('setMyCommands', {
-  commands: [
+const commandSets = [
+  { language_code: 'uz', commands: [
     { command: 'start', description: 'NEURA AI botni boshlash' },
-    { command: 'app', description: 'NEURA AI Mini App’ni ochish' },
-    { command: 'help', description: 'Yordam va buyruqlar' },
-  ],
-})
+    { command: 'app', description: 'Ilova imkoniyatlari va ochish' },
+    { command: 'help', description: 'Buyruqlar va ma’lumotlar' },
+    { command: 'support', description: 'Qo‘llab-quvvatlash' },
+  ] },
+  { language_code: 'en', commands: [
+    { command: 'start', description: 'Start NEURA AI bot' },
+    { command: 'app', description: 'Features and open the app' },
+    { command: 'help', description: 'Commands and information' },
+    { command: 'support', description: 'Customer support' },
+  ] },
+  { language_code: 'ru', commands: [
+    { command: 'start', description: 'Запустить бота NEURA AI' },
+    { command: 'app', description: 'Возможности и запуск приложения' },
+    { command: 'help', description: 'Команды и информация' },
+    { command: 'support', description: 'Поддержка' },
+  ] },
+]
+for (const commandSet of commandSets) await telegram('setMyCommands', commandSet)
 await telegram('setChatMenuButton', {
   menu_button: {
     type: 'web_app',
