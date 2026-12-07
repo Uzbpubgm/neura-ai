@@ -1,4 +1,5 @@
-import type { ApiRequest, ApiResponse } from '../server/types.js'
+import { timingSafeEqual } from 'node:crypto'
+import { readJsonBody, type ApiRequest, type ApiResponse } from '../server/types.js'
 
 const page = `<!doctype html>
 <html lang="uz">
@@ -7,22 +8,33 @@ const page = `<!doctype html>
 <style>
 body{font:16px system-ui;background:#0b0b14;color:#f5f5f7;display:grid;place-items:center;min-height:100vh;margin:0}
 main{max-width:440px;padding:28px;border:1px solid #303044;border-radius:18px;background:#151522}
+input{box-sizing:border-box;width:100%;padding:12px;margin:8px 0 14px;border:1px solid #44445a;border-radius:9px;background:#0b0b14;color:white}
 button{padding:13px 18px;border:0;border-radius:10px;background:#7c5cff;color:white;font-weight:700;font-size:16px}
 p{line-height:1.5;color:#c7c7d4}#result{white-space:pre-wrap;margin-top:16px}
 </style></head>
 <body><main><h2>Telegram bot sozlamasi</h2>
-<p>Bu amal Preview muhitidagi Telegram webhook, /start, /app, /help buyruqlari va Mini App menyusini sozlaydi. Production sozlamalariga tegmaydi.</p>
+<p>Vercel Preview’dagi TELEGRAM_WEBHOOK_SECRET2 qiymatini kiriting. U faqat shu so‘rov uchun ishlatiladi, saqlanmaydi va chatga yuborilmaydi. Bu amal webhook, /start, /app, /help buyruqlari va Mini App menyusini sozlaydi.</p>
+<label for="secret">Webhook secret</label>
+<input id="secret" type="password" autocomplete="off" placeholder="Vercel’dagi secret qiymati">
 <button id="run">Telegram’ni sozlash</button><div id="result" role="status"></div>
 <script>
 document.getElementById('run').addEventListener('click',async()=>{
- const b=document.getElementById('run'),o=document.getElementById('result');
+ const b=document.getElementById('run'),o=document.getElementById('result'),s=document.getElementById('secret');
+ if(!s.value){o.textContent='Webhook secret’ni kiriting.';return;}
  b.disabled=true;o.textContent='Sozlanmoqda…';
- try{const r=await fetch('/api/telegram-setup',{method:'POST',headers:{'Content-Type':'application/json'}});
+ try{const r=await fetch('/api/telegram-setup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({secret:s.value})});
  const j=await r.json();if(!r.ok)throw new Error(j.error||'Sozlash amalga oshmadi');
- o.textContent='Muvaffaqiyatli: webhook, buyruqlar va Mini App menyusi sozlandi.';b.textContent='Tayyor';
+ s.value='';o.textContent='Muvaffaqiyatli: webhook, buyruqlar va Mini App menyusi sozlandi.';b.textContent='Tayyor';
  }catch(e){o.textContent='Xatolik: '+e.message;b.disabled=false;}
 });
 </script></main></body></html>`
+
+function sameSecret(received: unknown, expected: string): boolean {
+  if (typeof received !== 'string') return false
+  const a = Buffer.from(received)
+  const b = Buffer.from(expected)
+  return a.length === b.length && timingSafeEqual(a, b)
+}
 
 async function telegram(token: string, method: string, payload: Record<string, unknown>) {
   const response = await fetch('https://api.telegram.org/bot' + token + '/' + method, {
@@ -41,8 +53,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   let appOrigin: string
   try { appOrigin = new URL(appUrl).origin } catch { return res.status(503).json({ error: 'Mini App URL is invalid' }) }
 
-  // This administrative page is intended only for the SSO-protected Preview deployment.
-  if (req.headers.host !== new URL(appUrl).host) return res.status(403).json({ error: 'Use the protected Preview deployment URL' })
+  if (req.headers.host !== new URL(appUrl).host) return res.status(403).json({ error: 'Use the Preview deployment URL' })
 
   res.setHeader('Cache-Control', 'no-store, max-age=0')
   if (req.method === 'GET') {
@@ -51,7 +62,6 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     return res.end(page)
   }
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
-
   if (req.headers.origin !== appOrigin) return res.status(403).json({ error: 'Cross-origin request rejected' })
 
   const token = process.env.TELEGRAM_BOT_TOKEN2 || process.env.TELEGRAM_BOT_TOKEN
@@ -59,6 +69,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   const webhookUrl = process.env.TELEGRAM_WEBHOOK_URL
   if (!token || !secret || !webhookUrl) return res.status(503).json({ error: 'Telegram environment variables are missing' })
   if (!/^[A-Za-z0-9_-]{1,256}$/.test(secret)) return res.status(503).json({ error: 'Webhook secret format is invalid' })
+  if (!sameSecret(readJsonBody(req).secret, secret)) return res.status(401).json({ error: 'Webhook secret noto‘g‘ri' })
 
   let webhook: URL
   try { webhook = new URL(webhookUrl) } catch { return res.status(503).json({ error: 'Webhook URL is invalid' }) }
