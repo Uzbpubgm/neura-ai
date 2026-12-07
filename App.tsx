@@ -1,7 +1,13 @@
 import { useEffect, useState } from 'react'
-import type { ReactNode } from 'react'
+import type { FormEvent, ReactNode } from 'react'
 
-const P: Record<string, string> = {
+type Tab = 'home' | 'discover' | 'history' | 'profile'
+type Message = { role: 'user' | 'assistant'; content: string }
+type Profile = { telegram_id: number; username: string | null; first_name: string; plan: string; credits: number }
+type TelegramWebApp = { initData?: string; initDataUnsafe?: { user?: { first_name?: string; username?: string } }; ready?: () => void; expand?: () => void }
+declare global { interface Window { Telegram?: { WebApp?: TelegramWebApp } } }
+
+const ICON_PATHS: Record<string, string> = {
   chat: 'M4 5h16v11H8l-4 4z',
   image: 'M4 5h16v14H4z M4 16l5-5 4 4 3-3 4 4',
   video: 'M4 6h11v12H4z M15 10l5-3v10l-5-3',
@@ -14,154 +20,190 @@ const P: Record<string, string> = {
   user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21a8 8 0 0 1 16 0',
   back: 'M15 5l-7 7 7 7',
   next: 'M9 5l7 7-7 7',
+  send: 'M22 2L11 13 M22 2l-7 20-4-9-9-4z',
+  sparkle: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z',
+}
+function Icon({ name, size = 22 }: { name: string; size?: number }) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICON_PATHS[name] ?? ICON_PATHS.sparkle} /></svg>
 }
 
-function Icon({ n, s = 22 }: { n: string; s?: number }) {
-  return (
-    <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <path d={P[n]} />
-    </svg>
-  )
-}
-
-type Tool = { id: string; name: string; desc: string; grad: string }
-const TOOLS: Tool[] = [
-  { id: 'chat', name: 'AI Chat', desc: 'Suhbat, matn, tarjima va savollarga javob', grad: 'from-violet-500 to-blue-500' },
-  { id: 'image', name: 'AI Image', desc: 'Matndan rasm yaratish va tahrirlash', grad: 'from-fuchsia-500 to-violet-500' },
-  { id: 'video', name: 'AI Video', desc: 'Matn yoki rasmdan video yaratish', grad: 'from-blue-500 to-cyan-400' },
-  { id: 'voice', name: 'AI Voice', desc: 'Matnni ovozga va ovozni matnga aylantirish', grad: 'from-cyan-400 to-teal-400' },
-  { id: 'docs', name: 'AI Documents', desc: 'PDF tushuntirish, qisqartirish, savol-javob', grad: 'from-indigo-500 to-violet-500' },
-  { id: 'code', name: 'AI Coding', desc: 'Kod yozish, tushuntirish va xatolarni topish', grad: 'from-sky-500 to-indigo-500' },
-]
+const TOOLS = [
+  { id: 'chat', name: 'AI Chat', desc: 'Suhbat, matn, tarjima va savollarga javob', gradient: 'from-violet-500 to-blue-500', active: true },
+  { id: 'image', name: 'AI Image', desc: 'Matndan rasm yaratish', gradient: 'from-fuchsia-500 to-violet-500', active: true },
+  { id: 'video', name: 'AI Video', desc: 'Matn yoki rasmdan video yaratish', gradient: 'from-blue-500 to-cyan-400', active: false },
+  { id: 'voice', name: 'AI Voice', desc: 'Matn va ovoz bilan ishlash', gradient: 'from-cyan-400 to-teal-400', active: false },
+  { id: 'docs', name: 'AI Documents', desc: 'PDF va hujjatlarni tahlil qilish', gradient: 'from-indigo-500 to-violet-500', active: false },
+  { id: 'code', name: 'AI Coding', desc: 'Kod yozish va xatolarni topish', gradient: 'from-sky-500 to-indigo-500', active: false },
+] as const
 
 const INFO: Record<string, { title: string; text: string }> = {
-  credits: { title: 'Kreditlar', text: 'Har bir AI amali kredit sarflaydi. Balans va sarf tarixi serverda hisoblanadi. Bu bo‘lim keyingi bosqichda ishga tushadi.' },
-  plans: { title: 'Tariflar', text: 'FREE, PRO va ULTRA tariflari rejalashtirilgan. Narxlar hali tasdiqlanmagan. To‘lov Telegram Stars orqali bo‘ladi.' },
-  referral: { title: 'Do‘stlarni taklif qilish', text: 'Har bir foydalanuvchiga shaxsiy havola beriladi. Taklif qilganlar uchun mukofot kreditlari ko‘zda tutilgan.' },
-  settings: { title: 'Sozlamalar', text: 'Til va bildirishnomalar sozlamalari keyingi bosqichda qo‘shiladi.' },
-  help: { title: 'Yordam markazi', text: 'Savollar va to‘lov bo‘yicha yordam keyingi bosqichda qo‘shiladi.' },
+  plans: { title: 'Tariflar', text: 'FREE tarif hozircha boshlang‘ich kreditlar bilan ishlaydi. PRO va ULTRA tariflari hamda to‘lovlar keyingi bosqichda ulanadi.' },
+  referral: { title: 'Do‘stlarni taklif qilish', text: 'Referal havola va mukofot kreditlari hali server tomonda ishlab chiqilmoqda.' },
+  settings: { title: 'Sozlamalar', text: 'Til va bildirishnoma sozlamalari keyingi bosqichda qo‘shiladi.' },
+  help: { title: 'Yordam markazi', text: 'Yordam markazi va murojaatlarni boshqarish keyingi bosqichda qo‘shiladi.' },
 }
-
-function Badge() {
-  return <span className="text-[11px] px-2 py-0.5 rounded-full bg-cyan-400/10 text-cyan-300 border border-cyan-400/20">Tez kunda</span>
-}
-
-function Screen({ title, onBack, children }: { title: string; onBack: () => void; children: ReactNode }) {
-  return (
-    <div className="p-4">
-      <button onClick={onBack} className="flex items-center gap-1 text-sm text-white/70 mb-4 active:opacity-60">
-        <Icon n="back" s={18} /> Orqaga
-      </button>
-      <h2 className="text-xl font-semibold mb-3">{title}</h2>
-      {children}
-    </div>
-  )
-}
-
 const card = 'rounded-2xl border border-white/10 bg-white/5 backdrop-blur'
+function Screen({ title, onBack, children }: { title: string; onBack: () => void; children: ReactNode }) {
+  return <div className="p-4"><button onClick={onBack} className="mb-4 flex items-center gap-1 text-sm text-white/70 active:opacity-60"><Icon name="back" size={18} /> Orqaga</button><h2 className="mb-3 text-xl font-semibold">{title}</h2>{children}</div>
+}
+function Status({ children }: { children: ReactNode }) {
+  return <span className="inline-flex rounded-full border border-cyan-400/20 bg-cyan-400/10 px-2 py-1 text-[11px] text-cyan-300">{children}</span>
+}
+async function postApi<T>(path: string, payload: Record<string, unknown>): Promise<T> {
+  const response = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+  const result = await response.json().catch(() => ({})) as { error?: string } & T
+  if (!response.ok) throw new Error(result.error || 'Server bilan bog‘lanishda xatolik')
+  return result
+}
 
 export default function App() {
-  const [tab, setTab] = useState<'home' | 'discover' | 'history' | 'profile'>('home')
+  const tg = window.Telegram?.WebApp
+  const initData = tg?.initData ?? ''
+  const unsafeUser = tg?.initDataUnsafe?.user
+  const [tab, setTab] = useState<Tab>('home')
   const [screen, setScreen] = useState<string | null>(null)
-  const [q, setQ] = useState('')
-  const tg = (window as any).Telegram?.WebApp
-  const user = tg?.initDataUnsafe?.user
-  const name: string = user?.first_name ?? 'Mehmon'
+  const [query, setQuery] = useState('')
+  const [profile, setProfile] = useState<Profile | null>(null)
+  const [authError, setAuthError] = useState('')
+  const [messages, setMessages] = useState<Message[]>([])
+  const [chatPrompt, setChatPrompt] = useState('')
+  const [chatLoading, setChatLoading] = useState(false)
+  const [chatError, setChatError] = useState('')
+  const [imagePrompt, setImagePrompt] = useState('')
+  const [imageResult, setImageResult] = useState('')
+  const [imageLoading, setImageLoading] = useState(false)
+  const [imageError, setImageError] = useState('')
 
-  useEffect(() => { tg?.ready?.(); tg?.expand?.() }, [tg])
-  const go = (t: typeof tab) => { setScreen(null); setTab(t) }
-  const tool = TOOLS.find(t => t.id === screen)
+  useEffect(() => {
+    tg?.ready?.()
+    tg?.expand?.()
+    if (!initData) { setAuthError('Mini App’ni Telegram ichidan oching. Brauzerda AI amallari ishlamaydi.'); return }
+    let cancelled = false
+    postApi<{ user: Profile }>('/api/auth', { initData })
+      .then(data => { if (!cancelled) { setProfile(data.user); setAuthError('') } })
+      .catch(error => { if (!cancelled) setAuthError(error instanceof Error ? error.message : 'Autentifikatsiya xatosi') })
+    return () => { cancelled = true }
+  }, [initData, tg])
 
-  let body
-  if (tool) {
-    body = (
-      <Screen title={tool.name} onBack={() => setScreen(null)}>
-        <div className={`${card} p-5`}>
-          <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${tool.grad} flex items-center justify-center mb-3`}><Icon n={tool.id} /></div>
-          <p className="text-white/70 text-sm mb-3">{tool.desc}</p>
-          <Badge />
-          <p className="text-xs text-white/40 mt-3">Bu vosita AI provayder ulanganidan keyin ishga tushadi.</p>
-        </div>
-      </Screen>
-    )
-  } else if (screen && INFO[screen]) {
-    body = (
-      <Screen title={INFO[screen].title} onBack={() => setScreen(null)}>
-        <div className={`${card} p-5 text-sm text-white/70`}>{INFO[screen].text}<div className="mt-3"><Badge /></div></div>
-      </Screen>
-    )
-  } else if (tab === 'home') {
-    body = (
-      <div className="p-4">
-        <p className="text-white/50 text-sm">Salom,</p>
-        <h1 className="text-2xl font-bold mb-4">{name}</h1>
-        <div className={`${card} p-4 mb-5 flex items-center justify-between`}>
-          <div><p className="text-xs text-white/50">Tarif</p><p className="font-semibold">FREE</p></div>
-          <button onClick={() => setScreen('plans')} className="text-sm px-3 py-1.5 rounded-xl bg-gradient-to-r from-violet-500 to-cyan-400 text-black font-medium active:opacity-70">Tariflar</button>
-        </div>
-        <h3 className="text-sm text-white/50 mb-2">AI vositalar</h3>
-        <div className="grid grid-cols-2 gap-3">
-          {TOOLS.map(t => (
-            <button key={t.id} onClick={() => setScreen(t.id)} className={`${card} p-4 text-left active:scale-95 transition`}>
-              <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${t.grad} flex items-center justify-center mb-2`}><Icon n={t.id} s={20} /></div>
-              <p className="font-medium text-sm">{t.name}</p>
-            </button>
-          ))}
-        </div>
-      </div>
-    )
-  } else if (tab === 'discover') {
-    const list = TOOLS.filter(t => (t.name + t.desc).toLowerCase().includes(q.toLowerCase()))
-    body = (
-      <div className="p-4">
-        <h2 className="text-xl font-semibold mb-3">Kashf qilish</h2>
-        <input value={q} onChange={e => setQ(e.target.value)} placeholder="Vosita qidirish..." className="w-full mb-4 px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 outline-none text-sm placeholder:text-white/30" />
-        <div className="space-y-3">
-          {list.map(t => (
-            <button key={t.id} onClick={() => setScreen(t.id)} className={`${card} w-full p-4 flex items-center gap-3 text-left active:opacity-70`}>
-              <div className={`w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br ${t.grad} flex items-center justify-center`}><Icon n={t.id} s={20} /></div>
-              <div className="flex-1"><p className="font-medium text-sm">{t.name}</p><p className="text-xs text-white/50">{t.desc}</p></div>
-              <Icon n="next" s={16} />
-            </button>
-          ))}
-          {list.length === 0 && <p className="text-sm text-white/40">Hech narsa topilmadi.</p>}
-        </div>
-      </div>
-    )
-  } else if (tab === 'history') {
-    body = (
-      <div className="p-4">
-        <h2 className="text-xl font-semibold mb-3">Tarix</h2>
-        <div className={`${card} p-6 text-center text-sm text-white/50`}>Hozircha tarix bo‘sh. AI vositalardan foydalanganingizda natijalar shu yerda saqlanadi.</div>
-      </div>
-    )
-  } else {
-    body = (
-      <div className="p-4">
-        <div className="flex items-center gap-3 mb-5">
-          <div className="w-14 h-14 rounded-full bg-gradient-to-br from-violet-500 to-cyan-400 flex items-center justify-center text-xl font-bold text-black">{name[0]}</div>
-          <div><p className="font-semibold">{name}</p><p className="text-xs text-white/50">{user?.username ? '@' + user.username : 'Telegram foydalanuvchi'}</p></div>
-        </div>
-        <div className="space-y-2">
-          {Object.entries(INFO).map(([k, v]) => (
-            <button key={k} onClick={() => setScreen(k)} className={`${card} w-full px-4 py-3 flex items-center justify-between text-sm active:opacity-70`}>{v.title}<Icon n="next" s={16} /></button>
-          ))}
-        </div>
-      </div>
-    )
+  const userName = profile?.first_name || unsafeUser?.first_name || 'Mehmon'
+  const tool = TOOLS.find(item => item.id === screen)
+  const go = (next: Tab) => { setScreen(null); setTab(next) }
+
+  async function sendMessage(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const prompt = chatPrompt.trim()
+    if (!prompt || chatLoading) return
+    if (!initData) { setChatError('AI Chat uchun Mini App’ni Telegram ichidan oching.'); return }
+    const previous = messages
+    setMessages(current => [...current, { role: 'user', content: prompt }])
+    setChatPrompt('')
+    setChatError('')
+    setChatLoading(true)
+    try {
+      const result = await postApi<{ reply: string; credits: number }>('/api/chat', { initData, prompt, history: previous })
+      setMessages(current => [...current, { role: 'assistant', content: result.reply }])
+      setProfile(current => current ? { ...current, credits: result.credits } : current)
+    } catch (error) {
+      setMessages(current => current.slice(0, -1))
+      setChatPrompt(prompt)
+      setChatError(error instanceof Error ? error.message : 'Xabar yuborilmadi')
+    } finally { setChatLoading(false) }
   }
 
-  const nav = [['home', 'Home'], ['discover', 'Discover'], ['history', 'History'], ['profile', 'Profile']] as const
-  return (
-    <div className="min-h-screen pb-24 bg-[radial-gradient(ellipse_at_top,#2a1b5c_0%,#0b0b14_55%)]">
-      {body}
-      <nav className="fixed bottom-0 inset-x-0 flex justify-around py-2 border-t border-white/10 bg-[#0b0b14]/90 backdrop-blur" style={{ paddingBottom: 'max(8px, env(safe-area-inset-bottom))' }}>
-        {nav.map(([id, label]) => (
-          <button key={id} onClick={() => go(id)} className={`flex flex-col items-center gap-0.5 text-[11px] px-3 py-1 ${tab === id ? 'text-cyan-300' : 'text-white/40'}`}>
-            <Icon n={id === 'profile' ? 'user' : id} s={22} />{label}
-          </button>
-        ))}
-      </nav>
+  async function createImage(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const prompt = imagePrompt.trim()
+    if (!prompt || imageLoading) return
+    if (!initData) { setImageError('AI Image uchun Mini App’ni Telegram ichidan oching.'); return }
+    setImageError('')
+    setImageResult('')
+    setImageLoading(true)
+    try {
+      const result = await postApi<{ image: string; credits: number }>('/api/image', { initData, prompt })
+      setImageResult(result.image)
+      setProfile(current => current ? { ...current, credits: result.credits } : current)
+    } catch (error) {
+      setImageError(error instanceof Error ? error.message : 'Rasm yaratilmadi')
+    } finally { setImageLoading(false) }
+  }
+
+  let body: ReactNode
+  if (screen === 'chat') {
+    body = <Screen title="AI Chat" onBack={() => setScreen(null)}>
+      <div className="mb-3 flex items-center justify-between"><Status>1 xabar = 1 kredit</Status><span className="text-xs text-white/50">{profile ? profile.credits + ' kredit' : '— kredit'}</span></div>
+      <div className="mb-3 min-h-64 space-y-3 rounded-2xl border border-white/10 bg-black/20 p-3">
+        {messages.length === 0 && <div className="py-10 text-center"><div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-500/20 text-violet-300"><Icon name="sparkle" size={26} /></div><p className="font-medium">NEURA AI Chat</p><p className="mt-1 text-xs text-white/45">Savolingizni yozing. Javoblar shu yerda ko‘rinadi.</p></div>}
+        {messages.map((message, index) => <div key={index} className={message.role === 'user' ? 'ml-8 rounded-2xl rounded-br-sm bg-violet-500/25 p-3 text-sm' : 'mr-5 rounded-2xl rounded-bl-sm bg-white/10 p-3 text-sm text-white/90'}><p className="mb-1 text-[10px] text-white/40">{message.role === 'user' ? 'Siz' : 'NEURA AI'}</p><p className="whitespace-pre-wrap break-words">{message.content}</p></div>)}
+        {chatLoading && <div className="mr-5 rounded-2xl bg-white/10 p-3 text-sm text-white/60">Javob tayyorlanmoqda…</div>}
+      </div>
+      {chatError && <p className="mb-3 rounded-xl bg-red-500/10 p-3 text-xs text-red-300">{chatError}</p>}
+      <form onSubmit={sendMessage} className="flex gap-2">
+        <input value={chatPrompt} onChange={event => setChatPrompt(event.target.value)} maxLength={6000} placeholder="Xabaringizni yozing..." className="min-w-0 flex-1 rounded-xl border border-white/10 bg-white/5 px-3 py-3 text-sm outline-none placeholder:text-white/30 focus:border-violet-400/50" />
+        <button disabled={chatLoading || !chatPrompt.trim()} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-cyan-400 text-black disabled:opacity-40"><Icon name="send" size={19} /></button>
+      </form>
+      <p className="mt-2 text-[10px] text-white/35">Xabarlar hozircha faqat shu sessiya davomida saqlanadi.</p>
+    </Screen>
+  } else if (screen === 'image') {
+    body = <Screen title="AI Image" onBack={() => setScreen(null)}>
+      <div className="mb-3 flex items-center justify-between"><Status>1 rasm = 5 kredit</Status><span className="text-xs text-white/50">{profile ? profile.credits + ' kredit' : '— kredit'}</span></div>
+      <form onSubmit={createImage} className="space-y-3">
+        <textarea value={imagePrompt} onChange={event => setImagePrompt(event.target.value)} maxLength={1500} rows={4} placeholder="Qanday rasm yaratilsin? Batafsil tasvir yozing..." className="w-full resize-none rounded-xl border border-white/10 bg-white/5 p-3 text-sm outline-none placeholder:text-white/30 focus:border-violet-400/50" />
+        <button disabled={imageLoading || !imagePrompt.trim()} className="w-full rounded-xl bg-gradient-to-r from-fuchsia-500 to-violet-500 px-4 py-3 text-sm font-semibold text-white disabled:opacity-40">{imageLoading ? 'Rasm yaratilmoqda…' : 'Rasm yaratish'}</button>
+      </form>
+      {imageError && <p className="mt-3 rounded-xl bg-red-500/10 p-3 text-xs text-red-300">{imageError}</p>}
+      {imageResult && <div className="mt-4 space-y-2"><img src={imageResult} alt="NEURA AI yaratgan rasm" className="w-full rounded-2xl border border-white/10" /><a href={imageResult} download="neura-ai-image.png" className="block rounded-xl border border-white/10 p-3 text-center text-sm">Rasmni saqlash</a></div>}
+    </Screen>
+  } else if (tool) {
+    body = <Screen title={tool.name} onBack={() => setScreen(null)}>
+      <div className={card + ' p-5'}>
+        <div className={'mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br ' + tool.gradient}><Icon name={tool.id} /></div>
+        <p className="mb-3 text-sm text-white/70">{tool.desc}</p>
+        {tool.active ? <Status>Ulangan</Status> : <Status>Keyingi bosqich</Status>}
+        <p className="mt-3 text-xs text-white/40">{tool.active ? 'Ushbu vosita backend API orqali ishlaydi.' : 'Bu vosita provayderi va server integratsiyasi tugagach ishga tushadi.'}</p>
+      </div>
+    </Screen>
+  } else if (screen && INFO[screen]) {
+    body = <Screen title={INFO[screen].title} onBack={() => setScreen(null)}><div className={card + ' p-5 text-sm text-white/70'}>{INFO[screen].text}<div className="mt-3"><Status>Keyingi bosqich</Status></div></div></Screen>
+  } else if (tab === 'home') {
+    body = <div className="p-4">
+      <p className="text-sm text-white/50">Salom,</p><h1 className="mb-4 text-2xl font-bold">{userName}</h1>
+      {authError && <div className="mb-4 rounded-xl border border-amber-400/20 bg-amber-400/10 p-3 text-xs text-amber-200">{authError}</div>}
+      <div className={card + ' mb-5 flex items-center justify-between p-4'}>
+        <div><p className="text-xs text-white/50">Tarif</p><p className="font-semibold">{profile?.plan ?? 'FREE'}</p><p className="mt-1 text-xs text-white/50">{profile ? profile.credits + ' kredit' : 'Kredit balansi ulanmoqda'}</p></div>
+        <button onClick={() => setScreen('plans')} className="rounded-xl bg-gradient-to-r from-violet-500 to-cyan-400 px-3 py-2 text-sm font-medium text-black active:opacity-70">Tariflar</button>
+      </div>
+      <div className="mb-2 flex items-center justify-between"><h3 className="text-sm text-white/50">AI vositalar</h3><button onClick={() => go('discover')} className="text-xs text-cyan-300">Barchasi</button></div>
+      <div className="grid grid-cols-2 gap-3">
+        {TOOLS.map(item => <button key={item.id} onClick={() => setScreen(item.id)} className={card + ' p-4 text-left transition active:scale-95'}>
+          <div className={'mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ' + item.gradient}><Icon name={item.id} size={20} /></div>
+          <p className="text-sm font-medium">{item.name}</p><p className="mt-1 text-[11px] text-white/45">{item.active ? 'Ishlaydi' : 'Tez kunda'}</p>
+        </button>)}
+      </div>
     </div>
-  )
+  } else if (tab === 'discover') {
+    const filtered = TOOLS.filter(item => (item.name + item.desc).toLowerCase().includes(query.toLowerCase()))
+    body = <div className="p-4"><h2 className="mb-3 text-xl font-semibold">Kashf qilish</h2>
+      <input value={query} onChange={event => setQuery(event.target.value)} placeholder="Vosita qidirish..." className="mb-4 w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm outline-none placeholder:text-white/30" />
+      <div className="space-y-3">{filtered.map(item => <button key={item.id} onClick={() => setScreen(item.id)} className={card + ' flex w-full items-center gap-3 p-4 text-left active:opacity-70'}>
+        <div className={'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ' + item.gradient}><Icon name={item.id} size={20} /></div>
+        <div className="min-w-0 flex-1"><p className="text-sm font-medium">{item.name}</p><p className="text-xs text-white/50">{item.desc}</p></div><Icon name="next" size={16} />
+      </button>)}{filtered.length === 0 && <p className="text-sm text-white/40">Hech narsa topilmadi.</p>}</div>
+    </div>
+  } else if (tab === 'history') {
+    body = <div className="p-4"><h2 className="mb-3 text-xl font-semibold">Tarix</h2><div className={card + ' p-6 text-center text-sm text-white/50'}>Doimiy tarix saqlash keyingi bosqichda ulanadi. Joriy Chat sessiyasi yopilmaguncha saqlanadi.</div></div>
+  } else {
+    body = <div className="p-4">
+      <div className="mb-5 flex items-center gap-3"><div className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-cyan-400 text-xl font-bold text-black">{userName[0]?.toUpperCase()}</div><div><p className="font-semibold">{userName}</p><p className="text-xs text-white/50">{profile?.username ? '@' + profile.username : unsafeUser?.username ? '@' + unsafeUser.username : 'Telegram foydalanuvchi'}</p></div></div>
+      <div className="mb-4 grid grid-cols-2 gap-2"><div className={card + ' p-3'}><p className="text-xs text-white/45">Tarif</p><p className="font-semibold">{profile?.plan ?? 'FREE'}</p></div><div className={card + ' p-3'}><p className="text-xs text-white/45">Kredit</p><p className="font-semibold">{profile?.credits ?? '—'}</p></div></div>
+      <div className="space-y-2">{Object.entries(INFO).map(([key, value]) => <button key={key} onClick={() => setScreen(key)} className={card + ' flex w-full items-center justify-between px-4 py-3 text-sm active:opacity-70'}>{value.title}<Icon name="next" size={16} /></button>)}<button onClick={() => setScreen('help')} className={card + ' flex w-full items-center justify-between px-4 py-3 text-sm active:opacity-70'}>Yordam<Icon name="next" size={16} /></button></div>
+    </div>
+  }
+
+  const navigation = [['home', 'Home'], ['discover', 'Discover'], ['history', 'History'], ['profile', 'Profile']] as const
+  return <div className="min-h-screen bg-[radial-gradient(ellipse_at_top,#2a1b5c_0%,#0b0b14_55%)] pb-24">
+    {body}
+    <nav className="fixed inset-x-0 bottom-0 flex justify-around border-t border-white/10 bg-[#0b0b14]/90 py-2 backdrop-blur" style={{ paddingBottom: 'max(8px, env(safe-area-inset-bottom))' }}>
+      {navigation.map(([id, label]) => <button key={id} onClick={() => go(id)} className={'flex flex-col items-center gap-0.5 px-3 py-1 text-[11px] ' + (tab === id ? 'text-cyan-300' : 'text-white/40')}><Icon name={id === 'profile' ? 'user' : id} size={22} />{label}</button>)}
+    </nav>
+  </div>
 }
