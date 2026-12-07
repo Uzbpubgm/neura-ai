@@ -101,6 +101,92 @@ const COPY: Record<Language, Record<string, string>> = {
     'Referal havola va mukofot kreditlari hali server tomonda ishlab chiqilmoqda.':'Referral links and reward credits are still being developed on the server.',
     'Til va bildirishnoma sozlamalari keyingi bosqichda qo‘shiladi.':'Language and notification settings are coming soon.',
     'Yordam markazi va murojaatlarni boshqarish keyingi bosqichda qo‘shiladi.':'The help center and support requests are coming soon.',
+    "AI Chat": "AI Chat",
+    "AI Image": "AI Image",
+    "AI Voice": "AI Voice",
+    "AI Documents": "AI Documents",
+    "AI Coding": "AI Coding",
+    "Web Research": "Web Research",
+    "O‘tkazib yuborish": "Skip",
+    "Sozlash": "Setup",
+    "Aqlli yordamchi · yagona ish maydoni": "Your AI workspace",
+    "xush kelibsiz": "welcome",
+    "O‘qish, ijod va kundalik vazifalaringiz uchun barcha AI imkoniyatlari bir joyda.": "AI tools for learning, creativity and everyday tasks — all in one place.",
+    "Shaxsiy AI yordamchi": "Personal AI assistant",
+    "Savollar, g‘oyalar va kundalik vazifalar": "Questions, ideas and everyday tasks",
+    "Foydali AI vositalari": "Useful AI tools",
+    "Matn, rasm, ovoz va kod bilan ishlash": "Work with text, images, voice and code",
+    "Sizga mos tajriba": "An experience that adapts to you",
+    "Qiziqishlaringizga mos tavsiyalar": "Suggestions based on your interests",
+    "Siz haqingizda": "About you",
+    "O‘zingiz haqingizda ayting": "Tell us about yourself",
+    "NEURA sizga mosroq yordam berishi uchun": "So NEURA can tailor its help to you",
+    "Masalan: Ingliz tili va dasturlashni o‘rganaman...": "For example: I am learning English and programming...",
+    "Qiziqishlar": "Interests",
+    "Nimalar sizni qiziqtiradi?": "What are you interested in?",
+    "Bir nechta yo‘nalishni tanlang": "Choose a few areas",
+    "Yo‘nalish": "Your focus",
+    "Sizning yo‘nalishingiz?": "What best describes you?",
+    "Tavsiyalarni moslashtirish uchun tanlang": "Choose one to personalize suggestions",
+    "Sizni nima deb chaqiray?": "What should we call you?",
+    "Ismingizni kiriting": "Enter your name",
+    "Ismingiz": "Your name",
+    "Bu ism faqat ilova ichidagi profilingizda ko‘rinadi.": "This name is only shown inside the app.",
+    "NEURA AI’ni boshlash": "Start NEURA AI",
+    "Boshlash": "Get started",
+    "Davom etish": "Continue",
+    "Umumiy chat": "General chat",
+    "Loyihalar": "Projects",
+    "Yangilangan:": "Updated:",
+    "Yangi loyiha nomi...": "New project name...",
+    "Loyihani va uning chat tarixini o‘chirishni tasdiqlaysizmi?": "Delete this project and its chat history?",
+    "Loyiha yaratish uchun Mini App’ni Telegram ichidan oching.": "Open the Mini App inside Telegram to create a project.",
+    "Loyiha yaratilmadi": "Could not create project",
+    "Loyiha nomi yangilanmadi": "Could not rename project",
+    "Loyiha o‘chirilmadi": "Could not delete project",
+    "Loyihalar yuklanmadi": "Could not load projects",
+    "Loyihalar yuklanmoqda…": "Loading projects…",
+    "Hozircha loyiha yo‘q. Yuqoridan birinchi loyihangizni yarating.": "No projects yet. Create your first project above.",
+    "Saqlash": "Save",
+    "Loyiha nomini o‘zgartirish": "Rename project",
+    "Loyihani o‘chirish": "Delete project",
+    "Loyihaga biriktirilmagan suhbatlar": "Chats not assigned to a project",
+    "Mavzuni sodda tushuntir": "Explain a topic simply",
+    "Menga reja tuzib ber": "Make me a plan",
+    "Matnni yaxshilab ber": "Improve my text",
+    "Nusxa olish": "Copy",
+    "Siz uchun": "For you",
+    "shaxsiy ish maydoni": "personal workspace",
+    "Qiziqishlaringiz:": "Your interests:",
+    "NEURA AI siz tanlagan yo‘nalishlar asosida tajribangizni moslashtiradi.": "NEURA AI adapts your experience to the areas you choose.",
+    "Matnni joylash orqali ishlaydi; PDF/DOCX fayl yuklash keyingi bosqichda.": "Works by pasting text; PDF/DOCX uploads are not available yet.",
+    "Kod tahlil qilinadi, lekin loyiha ichida avtomatik bajarilmaydi.": "Code is analyzed, but not executed inside your project.",
+    "Ulangan": "Connected",
+    "Keyingi bosqich": "Coming soon",
+    "Ushbu vosita backend API orqali ishlaydi.": "This tool uses the backend API.",
+    "Bu vosita provayderi va server integratsiyasi tugagach ishga tushadi.": "This tool will be available after its provider and server integration are complete.",
+    "Telegram foydalanuvchi": "Telegram user",
+    "Tez boshlash": "Quick start",
+    "G‘oya topib ber": "Find an idea",
+    "Post matni yoz": "Write a post",
+    "Matnni tarjima qil": "Translate text",
+    "Yangi loyiha": "New project",
+    "Loyiha yaratish": "Create project",
+    "Rasm nisbati": "Image aspect ratio",
+    "Kvadrat": "Square",
+    "Portret": "Portrait",
+    "Landshaft": "Landscape",
+    "Internetdan izla": "Research the web",
+    "Dolzarb ma’lumot va manbalar": "Current information and sources",
+    "Yangi g‘oyalar": "Fresh ideas",
+    "Kontent yozish": "Write content",
+    "Tarjima": "Translate",
+    "Mavzuni o‘rganish": "Research a topic",
+    "Qisqa tavsif yozing": "Add a short description",
+    "Tanlangan til": "Selected language",
+    "Tilni o‘zgartirish": "Change language",
+    "Xatolik yuz berdi. Qayta urinib ko‘ring.": "Something went wrong. Please try again.",
+    "Tilni Profil bo‘limida o‘zgartiring. Ilova Telegram mavzusiga moslashadi.": "Change the language in Profile. The interface follows Telegram's theme.",
     'kredit':'credits'
   },
   ru: {
@@ -195,6 +281,92 @@ const COPY: Record<Language, Record<string, string>> = {
     'Referal havola va mukofot kreditlari hali server tomonda ishlab chiqilmoqda.':'Реферальные ссылки и бонусные кредиты ещё разрабатываются на сервере.',
     'Til va bildirishnoma sozlamalari keyingi bosqichda qo‘shiladi.':'Настройки языка и уведомлений появятся позже.',
     'Yordam markazi va murojaatlarni boshqarish keyingi bosqichda qo‘shiladi.':'Центр помощи и обращения в поддержку появятся позже.',
+    "AI Chat": "AI-чат",
+    "AI Image": "AI-изображения",
+    "AI Voice": "AI-голос",
+    "AI Documents": "AI-документы",
+    "AI Coding": "AI-кодинг",
+    "Web Research": "Поиск в интернете",
+    "O‘tkazib yuborish": "Пропустить",
+    "Sozlash": "Настройка",
+    "Aqlli yordamchi · yagona ish maydoni": "Ваше пространство с ИИ",
+    "xush kelibsiz": "добро пожаловать",
+    "O‘qish, ijod va kundalik vazifalaringiz uchun barcha AI imkoniyatlari bir joyda.": "Инструменты ИИ для учёбы, творчества и повседневных задач — в одном месте.",
+    "Shaxsiy AI yordamchi": "Персональный ИИ-помощник",
+    "Savollar, g‘oyalar va kundalik vazifalar": "Вопросы, идеи и повседневные задачи",
+    "Foydali AI vositalari": "Полезные ИИ-инструменты",
+    "Matn, rasm, ovoz va kod bilan ishlash": "Работа с текстом, изображениями, голосом и кодом",
+    "Sizga mos tajriba": "Персональный опыт",
+    "Qiziqishlaringizga mos tavsiyalar": "Рекомендации по вашим интересам",
+    "Siz haqingizda": "О вас",
+    "O‘zingiz haqingizda ayting": "Расскажите о себе",
+    "NEURA sizga mosroq yordam berishi uchun": "Чтобы NEURA могла лучше подстроиться под вас",
+    "Masalan: Ingliz tili va dasturlashni o‘rganaman...": "Например: изучаю английский и программирование...",
+    "Qiziqishlar": "Интересы",
+    "Nimalar sizni qiziqtiradi?": "Что вас интересует?",
+    "Bir nechta yo‘nalishni tanlang": "Выберите несколько направлений",
+    "Yo‘nalish": "Ваш профиль",
+    "Sizning yo‘nalishingiz?": "Чем вы занимаетесь?",
+    "Tavsiyalarni moslashtirish uchun tanlang": "Выберите, чтобы настроить рекомендации",
+    "Sizni nima deb chaqiray?": "Как к вам обращаться?",
+    "Ismingizni kiriting": "Введите имя",
+    "Ismingiz": "Ваше имя",
+    "Bu ism faqat ilova ichidagi profilingizda ko‘rinadi.": "Это имя будет отображаться только внутри приложения.",
+    "NEURA AI’ni boshlash": "Начать работу с NEURA AI",
+    "Boshlash": "Начать",
+    "Davom etish": "Продолжить",
+    "Umumiy chat": "Общий чат",
+    "Loyihalar": "Проекты",
+    "Yangilangan:": "Обновлено:",
+    "Yangi loyiha nomi...": "Название нового проекта...",
+    "Loyihani va uning chat tarixini o‘chirishni tasdiqlaysizmi?": "Удалить проект и историю его чатов?",
+    "Loyiha yaratish uchun Mini App’ni Telegram ichidan oching.": "Откройте Mini App в Telegram, чтобы создать проект.",
+    "Loyiha yaratilmadi": "Не удалось создать проект",
+    "Loyiha nomi yangilanmadi": "Не удалось переименовать проект",
+    "Loyiha o‘chirilmadi": "Не удалось удалить проект",
+    "Loyihalar yuklanmadi": "Не удалось загрузить проекты",
+    "Loyihalar yuklanmoqda…": "Загружаем проекты…",
+    "Hozircha loyiha yo‘q. Yuqoridan birinchi loyihangizni yarating.": "Пока нет проектов. Создайте первый проект выше.",
+    "Saqlash": "Сохранить",
+    "Loyiha nomini o‘zgartirish": "Переименовать проект",
+    "Loyihani o‘chirish": "Удалить проект",
+    "Loyihaga biriktirilmagan suhbatlar": "Чаты без проекта",
+    "Mavzuni sodda tushuntir": "Объясни тему просто",
+    "Menga reja tuzib ber": "Составь план",
+    "Matnni yaxshilab ber": "Улучши мой текст",
+    "Nusxa olish": "Копировать",
+    "Siz uchun": "Для вас",
+    "shaxsiy ish maydoni": "персональное пространство",
+    "Qiziqishlaringiz:": "Ваши интересы:",
+    "NEURA AI siz tanlagan yo‘nalishlar asosida tajribangizni moslashtiradi.": "NEURA AI адаптирует работу под выбранные вами направления.",
+    "Matnni joylash orqali ishlaydi; PDF/DOCX fayl yuklash keyingi bosqichda.": "Работает через вставку текста; загрузка PDF/DOCX пока недоступна.",
+    "Kod tahlil qilinadi, lekin loyiha ichida avtomatik bajarilmaydi.": "Код анализируется, но не запускается внутри проекта.",
+    "Ulangan": "Подключено",
+    "Keyingi bosqich": "Скоро",
+    "Ushbu vosita backend API orqali ishlaydi.": "Этот инструмент работает через серверный API.",
+    "Bu vosita provayderi va server integratsiyasi tugagach ishga tushadi.": "Инструмент станет доступен после интеграции провайдера и сервера.",
+    "Telegram foydalanuvchi": "Пользователь Telegram",
+    "Tez boshlash": "Быстрый старт",
+    "G‘oya topib ber": "Предложи идею",
+    "Post matni yoz": "Напиши пост",
+    "Matnni tarjima qil": "Переведи текст",
+    "Yangi loyiha": "Новый проект",
+    "Loyiha yaratish": "Создать проект",
+    "Rasm nisbati": "Формат изображения",
+    "Kvadrat": "Квадрат",
+    "Portret": "Портрет",
+    "Landshaft": "Альбомный",
+    "Internetdan izla": "Найти в интернете",
+    "Dolzarb ma’lumot va manbalar": "Актуальная информация и источники",
+    "Yangi g‘oyalar": "Новые идеи",
+    "Kontent yozish": "Создать текст",
+    "Tarjima": "Перевод",
+    "Mavzuni o‘rganish": "Изучить тему",
+    "Qisqa tavsif yozing": "Добавьте краткое описание",
+    "Tanlangan til": "Выбранный язык",
+    "Tilni o‘zgartirish": "Изменить язык",
+    "Xatolik yuz berdi. Qayta urinib ko‘ring.": "Произошла ошибка. Попробуйте ещё раз.",
+    "Tilni Profil bo‘limida o‘zgartiring. Ilova Telegram mavzusiga moslashadi.": "Измените язык в разделе «Профиль». Интерфейс подстраивается под тему Telegram.",
     'kredit':'кредитов'
   }
 }
@@ -206,7 +378,7 @@ type Citation = { title: string; url: string }
 type Message = { role: 'user' | 'assistant'; content: string; citations?: Citation[] }
 type Project = { id: string; name: string; created_at: string; updated_at: string }
 type Profile = { telegram_id: number; username: string | null; first_name: string; plan: string; credits: number }
-type TelegramWebApp = { initData?: string; initDataUnsafe?: { user?: { first_name?: string; username?: string } }; ready?: () => void; expand?: () => void }
+type TelegramWebApp = { initData?: string; initDataUnsafe?: { user?: { first_name?: string; username?: string; language_code?: string } }; colorScheme?: string; themeParams?: Record<string, string>; ready?: () => void; expand?: () => void; onEvent?: (event: string, callback: (...args: unknown[]) => void) => void; offEvent?: (event: string, callback: (...args: unknown[]) => void) => void; BackButton?: { show?: () => void; hide?: () => void; onClick?: (callback: () => void) => void; offClick?: (callback: () => void) => void }; HapticFeedback?: { impactOccurred?: (style: string) => void; notificationOccurred?: (type: string) => void; selectionChanged?: () => void }; setHeaderColor?: (color: string) => void; setBackgroundColor?: (color: string) => void }
 declare global { interface Window { Telegram?: { WebApp?: TelegramWebApp } } }
 
 const ICON_PATHS: Record<string, string> = {
@@ -275,9 +447,11 @@ export default function App() {
   const initData = tg?.initData ?? ''
   const unsafeUser = tg?.initDataUnsafe?.user
   const [tab, setTab] = useState<Tab>('home')
-  const [language, setLanguage] = useState<Language>(() => { const saved = window.localStorage.getItem('neura-language'); return saved === 'en' || saved === 'ru' || saved === 'uz' ? saved : 'uz' })
+  const [language, setLanguage] = useState<Language>(() => { const saved = window.localStorage.getItem('neura-language'); if (saved === 'en' || saved === 'ru' || saved === 'uz') return saved; const code = window.Telegram?.WebApp?.initDataUnsafe?.user?.language_code?.toLowerCase() ?? ''; return code.startsWith('ru') ? 'ru' : code.startsWith('en') ? 'en' : 'uz' })
   const t = (value: string) => translate(language, value)
-  useEffect(() => { window.localStorage.setItem('neura-language', language); document.documentElement.lang = language }, [language])
+  useEffect(() => { window.localStorage.setItem('neura-language', language); document.documentElement.lang = language; document.documentElement.dataset.language = language }, [language])
+  const changeLanguage = (next: Language) => { tg?.HapticFeedback?.selectionChanged?.(); setLanguage(next) }
+  const haptic = () => tg?.HapticFeedback?.impactOccurred?.('light')
   const [screen, setScreen] = useState<string | null>(null)
   const [query, setQuery] = useState('')
   const [profile, setProfile] = useState<Profile | null>(null)
@@ -299,6 +473,7 @@ export default function App() {
   const [chatError, setChatError] = useState('')
   useEffect(() => { const container = document.getElementById('neura-chat-messages'); if (container) container.scrollTop = container.scrollHeight }, [messages, chatLoading])
   const [imagePrompt, setImagePrompt] = useState('')
+  const [imageSize, setImageSize] = useState<'1024x1024' | '1024x1536' | '1536x1024'>('1024x1024')
   const [imageResult, setImageResult] = useState('')
   const [imageLoading, setImageLoading] = useState(false)
   const [imageError, setImageError] = useState('')
@@ -329,17 +504,27 @@ export default function App() {
     window.localStorage.setItem('neura-display-name',displayName.trim() || userName)
     setOnboardingStep(5)
   }
-  const toggleInterest = (item:string) => setInterests(current => current.includes(item) ? current.filter(value => value !== item) : [...current,item])
+  const toggleInterest = (item:string) => { haptic(); setInterests(current => current.includes(item) ? current.filter(value => value !== item) : [...current,item]) }
 
   useEffect(() => {
     tg?.ready?.()
     tg?.expand?.()
+    const applyTheme = () => {
+      const params = tg?.themeParams ?? {}
+      const root = document.documentElement
+      root.dataset.telegramTheme = tg?.colorScheme === 'light' ? 'light' : 'dark'
+      for (const [key, value] of Object.entries(params)) if (typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value)) root.style.setProperty('--tg-' + key.replaceAll('_','-'), value)
+      if (params.bg_color) tg?.setBackgroundColor?.(params.bg_color)
+      if (params.header_bg_color || params.bg_color) tg?.setHeaderColor?.(params.header_bg_color || params.bg_color || '#0b0b14')
+    }
+    applyTheme()
+    tg?.onEvent?.('themeChanged', applyTheme)
     if (!initData) { setAuthError('Mini App’ni Telegram ichidan oching. Brauzerda AI amallari ishlamaydi.'); return }
     let cancelled = false
     postApi<{ user: Profile }>('/api/auth', { initData })
       .then(data => { if (!cancelled) { setProfile(data.user); setAuthError('') } })
       .catch(error => { if (!cancelled) setAuthError(error instanceof Error ? error.message : 'Autentifikatsiya xatosi') })
-    return () => { cancelled = true }
+    return () => { cancelled = true; tg?.offEvent?.('themeChanged', applyTheme) }
   }, [initData, tg])
 
   useEffect(() => {
@@ -362,10 +547,11 @@ export default function App() {
     return () => { cancelled = true }
   }, [screen, initData, historyLoaded, activeProjectId])
 
-  const userName = displayName.trim() || profile?.first_name || unsafeUser?.first_name || 'Mehmon'
+  const userName = displayName.trim() || profile?.first_name || unsafeUser?.first_name || t('Mehmon')
   const tool = TOOLS.find(item => item.id === screen)
-  const go = (next: Tab) => { setScreen(null); setTab(next) }
+  const go = (next: Tab) => { haptic(); setScreen(null); setTab(next) }
   const openChat = (projectId: string | null, name: string) => {
+    haptic()
     setActiveProjectId(projectId)
     setActiveProjectName(name)
     setChatMode('chat')
@@ -379,7 +565,7 @@ export default function App() {
     event.preventDefault()
     const name = projectName.trim()
     if (!name || projectBusy) return
-    if (!initData) { setProjectError('Loyiha yaratish uchun Mini App’ni Telegram ichidan oching.'); return }
+    if (!initData) { setProjectError(t('Loyiha yaratish uchun Mini App’ni Telegram ichidan oching.')); return }
     setProjectBusy(true)
     setProjectError('')
     try {
@@ -411,7 +597,7 @@ export default function App() {
 
   async function deleteProject(projectId: string) {
     if (!initData || projectBusy) return
-    if (!window.confirm('Loyihani va uning chat tarixini o‘chirishni tasdiqlaysizmi?')) return
+    if (!window.confirm(t('Loyihani va uning chat tarixini o‘chirishni tasdiqlaysizmi?'))) return
     setProjectBusy(true)
     setProjectError('')
     try {
@@ -440,7 +626,7 @@ export default function App() {
     setChatError('')
     setChatLoading(true)
     try {
-      const result = await postApi<{ reply: string; credits: number; citations?: Citation[] }>('/api/chat', { initData, prompt, history: previous, projectId: activeProjectId, mode: chatMode })
+      const result = await postApi<{ reply: string; credits: number; citations?: Citation[] }>('/api/chat', { initData, prompt, history: previous, projectId: activeProjectId, mode: chatMode, language })
       setMessages(current => [...current, { role: 'assistant', content: result.reply, citations: result.citations ?? [] }])
       if (activeProjectId) setProjects(current => current.map(project => project.id === activeProjectId ? { ...project, updated_at: new Date().toISOString() } : project).sort((a, b) => b.updated_at.localeCompare(a.updated_at)))
       setProfile(current => current ? { ...current, credits: result.credits } : current)
@@ -460,7 +646,7 @@ export default function App() {
     setImageResult('')
     setImageLoading(true)
     try {
-      const result = await postApi<{ image: string; credits: number }>('/api/image', { initData, prompt })
+      const result = await postApi<{ image: string; credits: number }>('/api/image', { initData, prompt, size: imageSize })
       setImageResult(result.image)
       setProfile(current => current ? { ...current, credits: result.credits } : current)
     } catch (error) {
@@ -498,7 +684,7 @@ export default function App() {
     setWorkspaceReply('')
     setWorkspaceLoading(true)
     try {
-      const result = await postApi<{ reply: string; credits: number }>('/api/chat', { initData, prompt: task, mode, history: [] })
+      const result = await postApi<{ reply: string; credits: number }>('/api/chat', { initData, prompt: task, mode, history: [], language })
       setWorkspaceReply(result.reply)
       setProfile(current => current ? { ...current, credits: result.credits } : current)
     } catch (error) {
