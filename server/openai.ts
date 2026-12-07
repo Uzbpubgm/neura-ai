@@ -45,6 +45,70 @@ export async function generateChatReply(prompt: string, history: OpenAIMessage[]
   return content
 }
 
+
+export async function streamChatReply(
+  prompt: string,
+  history: OpenAIMessage[],
+  mode: 'chat' | 'coding' | 'documents' = 'chat',
+  language: 'uz' | 'en' | 'ru' = 'uz',
+  signal?: AbortSignal,
+  onToken?: (token: string) => void,
+): Promise<string> {
+  const languageName = language === 'en' ? 'English' : language === 'ru' ? 'Russian' : 'Uzbek (Latin script)'
+  const personality = `Always reply in ${languageName}, regardless of the language of the prompt, unless the user explicitly asks for a different target language. Use clear, natural, correctly written language. Be emotionally aware and supportive: acknowledge the user's tone and concerns, respond with tact, and avoid cold or dismissive phrasing. Never claim to have real feelings, consciousness, or human experiences. Keep replies concise unless detail is needed. For users under 18, keep content age-appropriate and do not provide graphic self-harm or sexual content, or instructions for dangerous activities, weapons, intoxicants, gambling, or evading safety rules.`
+  const systemPrompt = mode === 'coding'
+    ? 'You are NEURA AI Coding, a careful software engineering assistant. Explain assumptions, provide correct code, and flag anything that must be tested. Never claim code was executed unless it was. ' + personality
+    : mode === 'documents'
+      ? 'You are NEURA AI Documents, a precise document analysis assistant. Summarize only the supplied content, distinguish facts from assumptions, and state when the provided text does not contain an answer. ' + personality
+      : 'You are NEURA AI, a concise and accurate multilingual AI assistant. ' + personality
+  const response = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + apiKey(), 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: process.env.OPENAI_CHAT_MODEL || 'gpt-4o-mini',
+      messages: [{ role: 'system', content: systemPrompt }, ...history.slice(-12), { role: 'user', content: prompt }],
+      max_tokens: 1200,
+      stream: true,
+    }),
+    signal,
+  })
+  if (!response.ok) {
+    const result = await response.json().catch(() => ({})) as { error?: { message?: string } }
+    throw new Error((result.error?.message || 'OpenAI request failed').slice(0, 300))
+  }
+  if (!response.body) throw new Error('OpenAI streaming response is unavailable')
+  const reader = response.body.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+  let answer = ''
+  let finished = false
+  const consumeLine = (line: string) => {
+    const trimmed = line.trim()
+    if (!trimmed.startsWith('data:')) return
+    const payload = trimmed.slice(5).trim()
+    if (payload === '[DONE]') { finished = true; return }
+    try {
+      const event = JSON.parse(payload) as { choices?: Array<{ delta?: { content?: unknown } }> }
+      const token = event.choices?.[0]?.delta?.content
+      if (typeof token === 'string' && token) { answer += token; onToken?.(token) }
+    } catch { /* Ignore malformed provider frames. */ }
+  }
+  try {
+    while (!finished) {
+      const { value, done } = await reader.read()
+      if (done) break
+      buffer += decoder.decode(value, { stream: true })
+      const lines = buffer.split(/\r?\n/)
+      buffer = lines.pop() ?? ''
+      for (const line of lines) consumeLine(line)
+    }
+    buffer += decoder.decode()
+    if (buffer.trim()) consumeLine(buffer)
+  } finally { reader.releaseLock() }
+  if (!answer.trim()) throw new Error('AI returned an empty response')
+  return answer
+}
+
 export async function generateImage(prompt: string, size: '1024x1024' | '1024x1536' | '1536x1024' = '1024x1024'): Promise<string> {
   const result = await openAIRequest('images/generations', {
     model: process.env.OPENAI_IMAGE_MODEL || 'gpt-image-2',
