@@ -207,6 +207,8 @@ const COPY: Record<Language, Record<string, string>> = {
     "Rasm yaratish uchun OpenAI hisobida tasvir yaratish ruxsati talab qilinishi mumkin.": "Image generation may require image-generation access on the OpenAI account.",
     'Xabar yuborish':'Send message',
     'NEURA AI’ga xush kelibsiz':'Welcome to NEURA AI',
+    'AI vosital':'AI tools',
+    'NEURA AI Research':'NEURA AI Research',
     'kredit':'credits'
   },
   ru: {
@@ -407,6 +409,8 @@ const COPY: Record<Language, Record<string, string>> = {
     "Rasm yaratish uchun OpenAI hisobida tasvir yaratish ruxsati talab qilinishi mumkin.": "Для генерации изображений может потребоваться доступ к этой функции в аккаунте OpenAI.",
     'Xabar yuborish':'Отправить сообщение',
     'NEURA AI’ga xush kelibsiz':'Добро пожаловать в NEURA AI',
+    'AI vosital':'AI-инструменты',
+    'NEURA AI Research':'NEURA AI Research',
     'kredit':'кредитов'
   }
 }
@@ -845,7 +849,7 @@ export default function App() {
       <div id="neura-chat-messages" className="mb-3 max-h-[58svh] min-h-64 space-y-3 overflow-y-auto rounded-2xl border border-white/10 bg-black/20 p-3">
         {messages.length === 0 && <div className="py-7 text-center">
           <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-violet-300/15 bg-gradient-to-br from-violet-500/20 to-cyan-400/10 text-violet-200"><Icon name="sparkle" size={26} /></div>
-          <p className="font-semibold">{chatMode === 'research' ? 'NEURA AI Research' : 'NEURA AI Chat'}</p>
+          <p className="font-semibold">{chatMode === 'research' ? 'NEURA AI · ' + t('NEURA AI Research') : 'NEURA AI'}</p>
           <p className="mx-auto mt-1 max-w-[230px] text-xs leading-5 text-white/45">{t('Savolingizni yozing. Javoblar shu yerda ko‘rinadi.')}</p>
           <div className="mt-5 grid grid-cols-1 gap-2 text-left">
             {[
