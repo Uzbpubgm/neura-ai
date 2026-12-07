@@ -19,6 +19,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   let streamPrompt = ''
   let streamProjectId: string | null = null
   let streamStarted = false
+  let truncateCreatedAt: string | null = null
   try {
     const body = readJsonBody(req)
     if (typeof body.initData !== 'string') return res.status(400).json({ error: 'Telegram session data is required' })
@@ -39,7 +40,6 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     telegramId = user.id
     await upsertTelegramUser(user)
     const db = database()
-    let truncateCreatedAt: string | null = null
     if (truncateFromMessageId) {
       let targetQuery = db.from('chat_messages').select('id, created_at')
         .eq('id', truncateFromMessageId).eq('telegram_id', user.id)
@@ -94,8 +94,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         if (!res.destroyed) sendEvent(res, { type: 'delta', text: token })
       })
       await truncateHistory()
-      await truncateHistory()
-    const { error: historyError } = await db.from('chat_messages').insert([
+      const { error: historyError } = await db.from('chat_messages').insert([
         { telegram_id: user.id, project_id: projectId, role: 'user', content: streamPrompt, citations: [] },
         { telegram_id: user.id, project_id: projectId, role: 'assistant', content: streamReply, citations: [] },
       ])
@@ -114,6 +113,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     const research = isResearch ? await generateWebResearch(body.prompt.trim(), history, language) : null
     const reply = research?.reply ?? await generateChatReply(body.prompt.trim(), history, mode, language)
     const citations = research?.citations ?? []
+    await truncateHistory()
     const { error: historyError } = await db.from('chat_messages').insert([
       { telegram_id: user.id, project_id: projectId, role: 'user', content: body.prompt.trim(), citations: [] },
       { telegram_id: user.id, project_id: projectId, role: 'assistant', content: reply, citations },
@@ -130,6 +130,13 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     if (streamStarted && streamController?.signal.aborted && streamReply.trim() && telegramId !== undefined) {
       try {
         const db = database()
+        if (truncateCreatedAt) {
+          let deleteQuery = db.from('chat_messages').delete().eq('telegram_id', telegramId).gte('created_at', truncateCreatedAt)
+          deleteQuery = streamProjectId ? deleteQuery.eq('project_id', streamProjectId) : deleteQuery.is('project_id', null)
+          const { error: deleteError } = await deleteQuery
+          if (deleteError) throw new Error('Could not update stopped chat history: ' + deleteError.message)
+          truncateCreatedAt = null
+        }
         await db.from('chat_messages').insert([
           { telegram_id: telegramId, project_id: streamProjectId, role: 'user', content: streamPrompt, citations: [] },
           { telegram_id: telegramId, project_id: streamProjectId, role: 'assistant', content: streamReply, citations: [] },
