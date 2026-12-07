@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
-import type { TelegramUser } from './telegram'
+import type { TelegramUser } from './telegram.js'
 
 function requiredEnv(name: string): string {
   const value = process.env[name]
