@@ -162,7 +162,8 @@ export async function generateImage(prompt: string, size: '1024x1024' | '1024x15
 export async function generateSpeech(text: string): Promise<string> {
   const key = process.env.ELEVENLABS_API_KEY
   if (!key) throw new Error('ELEVENLABS_NOT_CONFIGURED')
-  const voiceId = process.env.ELEVENLABS_VOICE_ID || 'JBFqnCBsd6RMkjVDRZzb'
+  const voiceId = process.env.ELEVENLABS_VOICE_ID
+  if (!voiceId) throw new Error('ELEVENLABS_VOICE_ID_NOT_CONFIGURED')
   const response = await fetch('https://api.elevenlabs.io/v1/text-to-speech/' + encodeURIComponent(voiceId) + '?output_format=mp3_44100_128', {
     method: 'POST',
     headers: { 'xi-api-key': key, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
