@@ -102,3 +102,8 @@ html[data-telegram-theme="light"] .neura-bottom-nav {
   background: color-mix(in srgb, var(--tg-bg-color, #fff) 94%, transparent);
   border-color: color-mix(in srgb, var(--tg-text-color, #182033) 13%, transparent);
 }
+
+html[data-telegram-theme="dark"] { color-scheme: dark; }
+html[data-telegram-theme="dark"] body,
+html[data-telegram-theme="dark"] .neura-shell { background-color: #0b0d12; color: #edf0f6; }
+html[data-telegram-theme="dark"] .neura-shell { background: radial-gradient(ellipse at 50% 0%, rgba(76, 54, 132, .13), transparent 48%), #0b0d12; }
