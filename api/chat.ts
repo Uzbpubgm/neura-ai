@@ -71,12 +71,15 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     const mode = body.mode === 'coding' || body.mode === 'documents' ? body.mode : 'chat'
     const language = body.language === 'en' || body.language === 'ru' ? body.language : 'uz'
     const customInstructions = typeof body.customInstructions === 'string' ? body.customInstructions.trim().slice(0, 1000) : ''
-    const history = Array.isArray(body.history)
+    // Rebuild provider history from an allowlist. UI-only fields such as citations must never reach OpenAI-compatible APIs.
+    const history: HistoryItem[] = Array.isArray(body.history)
       ? body.history.filter((item): item is HistoryItem =>
           !!item && typeof item === 'object' &&
           ((item as HistoryItem).role === 'user' || (item as HistoryItem).role === 'assistant') &&
           typeof (item as HistoryItem).content === 'string' &&
-          (item as HistoryItem).content.length <= 6000).slice(-12)
+          (item as HistoryItem).content.length <= 6000)
+        .slice(-12)
+        .map(item => ({ role: item.role, content: item.content }))
       : []
     const creditCost = isResearch ? 2 : 1
     const credits = await reserveCredits(user.id, creditCost, isResearch ? 'research' : 'chat')
