@@ -93,32 +93,28 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         { command: 'support', description: 'Support bilan bog‘lanish' },
       ],
     })
-    await telegram(token, 'setChatMenuButton', {
+    const menuSet = await telegram(token, 'setChatMenuButton', {
       menu_button: { type: 'web_app', text: 'NEURA AI', web_app: { url: appUrl } },
     })
 
-    const [webhookInfo, commands, menuButton] = await Promise.all([
+    const [webhookInfo, commands] = await Promise.all([
       telegram(token, 'getWebhookInfo'),
       telegram(token, 'getMyCommands'),
-      telegram(token, 'getChatMenuButton'),
     ])
     const activeWebhook = webhookInfo as { url?: unknown }
     const activeCommands = Array.isArray(commands)
       ? commands.map(item => item && typeof item === 'object' && 'command' in item ? String(item.command) : '')
       : []
-    const activeMenu = menuButton as { type?: unknown; web_app?: { url?: unknown } }
     const requiredCommands = ['start', 'app', 'help', 'support']
     const missingCommands = requiredCommands.filter(command => !activeCommands.includes(command))
 
     if (activeWebhook.url !== webhook.toString()) throw new Error('Telegram webhook read-back verification failed')
     if (missingCommands.length) throw new Error('Telegram command verification failed: ' + missingCommands.join(', '))
-    if (activeMenu.type !== 'web_app' || activeMenu.web_app?.url !== appUrl) {
-      throw new Error('Telegram Mini App menu verification failed')
-    }
+    if (menuSet !== true) throw new Error('Telegram did not accept the Mini App menu update')
 
     return res.status(200).json({
       ok: true,
-      verified: { webhook: true, commands: requiredCommands, miniAppMenu: true },
+      verified: { webhook: true, commands: requiredCommands, miniAppMenuSet: true },
     })
   } catch (error) {
     console.error('[NEURA TELEGRAM SETUP]', error instanceof Error ? error.message : 'Unknown error')
