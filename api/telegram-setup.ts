@@ -13,7 +13,7 @@ button{padding:13px 18px;border:0;border-radius:10px;background:#7c5cff;color:wh
 p{line-height:1.5;color:#c7c7d4}#result{white-space:pre-wrap;margin-top:16px}
 </style></head>
 <body><main><h2>Telegram bot sozlamasi</h2>
-<p>Vercel Preview’dagi TELEGRAM_WEBHOOK_SECRET2 qiymatini kiriting. U faqat shu so‘rov uchun ishlatiladi, saqlanmaydi va chatga yuborilmaydi. Bu amal webhook, /start, /app, /help buyruqlari va Mini App menyusini sozlaydi.</p>
+<p>Vercel → Settings → Environment Variables → Production bo‘limidagi TELEGRAM_WEBHOOK_SECRET2 qiymatini kiriting. Qiymat faqat shu so‘rov uchun ishlatiladi, sahifada saqlanmaydi va chatga yuborilmaydi. Bu amal bot webhook’i, /start, /app, /help buyruqlari va Mini App menyusini Production manziliga sozlaydi.</p>
 <label for="secret">Webhook secret</label>
 <input id="secret" type="password" autocomplete="off" placeholder="Vercel’dagi secret qiymati">
 <button id="run">Telegram’ni sozlash</button><div id="result" role="status"></div>
@@ -53,7 +53,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   let appOrigin: string
   try { appOrigin = new URL(appUrl).origin } catch { return res.status(503).json({ error: 'Mini App URL is invalid' }) }
 
-  if (req.headers.host !== new URL(appUrl).host) return res.status(403).json({ error: 'Use the Preview deployment URL' })
+  if (req.headers.host !== new URL(appUrl).host) return res.status(403).json({ error: 'Use the configured Mini App deployment URL' })
 
   res.setHeader('Cache-Control', 'no-store, max-age=0')
   if (req.method === 'GET') {
@@ -74,7 +74,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   let webhook: URL
   try { webhook = new URL(webhookUrl) } catch { return res.status(503).json({ error: 'Webhook URL is invalid' }) }
   if (webhook.protocol !== 'https:' || webhook.origin !== appOrigin || webhook.pathname !== '/api/telegram-webhook') {
-    return res.status(503).json({ error: 'Webhook URL must point to this Preview deployment' })
+    return res.status(503).json({ error: 'Webhook URL must point to the configured Mini App deployment' })
   }
 
   try {
