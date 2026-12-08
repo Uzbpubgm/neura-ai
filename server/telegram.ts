@@ -20,7 +20,6 @@ export function verifyTelegramInitData(initData: string, botToken: string): Tele
   if (authDate > now + 60 || now - authDate > 86400) throw new Error('Telegram session expired')
 
   params.delete('hash')
-  params.delete('signature')
   const dataCheckString = [...params.entries()]
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
     .map(([key, value]) => key + '=' + value)
