@@ -1,27 +1,39 @@
-name: NEURA Preview Build
+name: NEURA CI
 
 on:
   push:
     branches:
       - restore-ui
+      - feature/chat-streaming
   pull_request:
     branches:
       - restore-ui
+      - feature/chat-streaming
 
 permissions:
   contents: read
 
+concurrency:
+  group: neura-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  build:
+  quality:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
+
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+
+      - name: Lint
+        run: npm run lint
+
       - name: TypeScript and Vite build
         run: npm run build
