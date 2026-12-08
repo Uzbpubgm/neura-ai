@@ -1,6 +1,7 @@
 import { readJsonBody, requirePost, serverError, type ApiRequest, type ApiResponse } from '../server/types.js'
 import { refundCredits, reserveCredits, upsertTelegramUser } from '../server/database.js'
 import { generateImage } from '../server/openai.js'
+import { storeMedia } from '../server/storage.js'
 import { verifyTelegramInitData } from '../server/telegram.js'
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
@@ -25,7 +26,8 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     const credits = await reserveCredits(user.id, 5, 'image')
     reserved = true
     const image = await generateImage(finalPrompt, size)
-    return res.status(200).json({ image: 'data:image/png;base64,' + image, credits })
+    const url = await storeMedia(user.id, Buffer.from(image, 'base64'), 'image/png', 'png')
+    return res.status(200).json({ image: url, credits })
   } catch (error) {
     if (reserved && telegramId !== undefined) {
       try { await refundCredits(telegramId, 5, 'image_failed') } catch (refundError) {
@@ -35,8 +37,8 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     if (error instanceof Error && error.message === 'INSUFFICIENT_CREDITS') {
       return res.status(402).json({ error: 'Kredit yetarli emas. Rasm yaratish uchun 5 kredit kerak.' })
     }
-    if (error instanceof Error && error.message.includes('OPENAI_NOT_CONFIGURED')) {
-      return res.status(503).json({ error: 'AI image provider is not configured yet' })
+    if (error instanceof Error && error.message.includes('FAL_NOT_CONFIGURED')) {
+      return res.status(503).json({ error: 'fal.ai image provider is not configured yet' })
     }
     if (error instanceof Error && (error.message.includes('Telegram') || error.message.includes('Invalid'))) {
       return res.status(401).json({ error: 'Telegram session is invalid or expired. Reopen the Mini App.' })
