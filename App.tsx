@@ -14,7 +14,7 @@ const COPY: Record<Language, Record<string, string>> = {
     'This Telegram version or device does not support home screen shortcuts.':'Bu Telegram versiyasi yoki qurilma bosh ekran yorliqlarini qo‘llab-quvvatlamaydi.',
     'Telegram cannot confirm whether the shortcut is already added.':'Telegram yorliq avval qo‘shilganini tasdiqlay olmaydi.',
     'Checking shortcut status…':'Yorliq holati tekshirilmoqda…',
-    'Add NEURA for faster access from your device.':'NEURA’ni qurilmangizdan tezroq ochish uchun bosh ekranga qo‘shing.'
+    'Add NEURA for faster access from your device.':'NEURA’ni qurilmangizdan tezroq ochish uchun bosh ekranga qo‘shing.',
     'Response style':'Javob uslubi',
     'Concise':'Qisqa',
     'Balanced':'Muvozanatli',
@@ -60,7 +60,7 @@ const COPY: Record<Language, Record<string, string>> = {
     'This Telegram version or device does not support home screen shortcuts.':'This Telegram version or device does not support home screen shortcuts.',
     'Telegram cannot confirm whether the shortcut is already added.':'Telegram cannot confirm whether the shortcut is already added.',
     'Checking shortcut status…':'Checking shortcut status…',
-    'Add NEURA for faster access from your device.':'Add NEURA for faster access from your device.'
+    'Add NEURA for faster access from your device.':'Add NEURA for faster access from your device.',
     'Response style':'Response style',
     'Concise':'Concise',
     'Balanced':'Balanced',
@@ -319,7 +319,7 @@ const COPY: Record<Language, Record<string, string>> = {
     'This Telegram version or device does not support home screen shortcuts.':'Эта версия Telegram или устройство не поддерживает ярлыки на главном экране.',
     'Telegram cannot confirm whether the shortcut is already added.':'Telegram не может подтвердить, добавлен ли ярлык.',
     'Checking shortcut status…':'Проверка состояния ярлыка…',
-    'Add NEURA for faster access from your device.':'Добавьте NEURA на главный экран для быстрого доступа.'
+    'Add NEURA for faster access from your device.':'Добавьте NEURA на главный экран для быстрого доступа.',
     'Response style':'Стиль ответа',
     'Concise':'Кратко',
     'Balanced':'Сбалансированно',
