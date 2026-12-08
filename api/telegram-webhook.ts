@@ -46,7 +46,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   }
   try {
     const body = readJsonBody(req)
-    const message = body.message as { text?: unknown; chat?: { id?: unknown }; from?: { language_code?: unknown } } | undefined
+    const message = body.message as { text?: unknown; chat?: { id?: unknown; type?: unknown }; from?: { language_code?: unknown } } | undefined
     const chatId = Number(message?.chat?.id)
     const text = typeof message?.text === 'string' ? message.text.trim() : ''
     const startButtonPressed = ['▶️ start', '▶ start', 'start', 'boshlash', 'qayta boshlash', '↻ qayta boshlash']
@@ -90,15 +90,15 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       }
     }[language]
     if (command === '/start') {
-      await sendTelegramMessage(chatId, messages.start, appUrl, messages.open)
+      await sendTelegramMessage(chatId, messages.start, appUrl, messages.open, isPrivateChat)
     } else if (command === '/app') {
-      await sendTelegramMessage(chatId, messages.app, appUrl, messages.open)
+      await sendTelegramMessage(chatId, messages.app, appUrl, messages.open, isPrivateChat)
     } else if (command === '/help') {
-      await sendTelegramMessage(chatId, messages.help, appUrl, messages.open)
+      await sendTelegramMessage(chatId, messages.help, appUrl, messages.open, isPrivateChat)
     } else if (command === '/support') {
-      await sendTelegramMessage(chatId, messages.support, appUrl, messages.open)
+      await sendTelegramMessage(chatId, messages.support, appUrl, messages.open, isPrivateChat)
     } else {
-      await sendTelegramMessage(chatId, messages.unknown, appUrl, messages.open)
+      await sendTelegramMessage(chatId, messages.unknown, appUrl, messages.open, isPrivateChat)
     }
     return res.status(200).json({ ok: true })
   } catch (error) {
