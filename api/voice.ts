@@ -37,7 +37,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       return res.status(503).json({ error: 'ElevenLabs API key is not configured yet' })
     }
     if (error instanceof Error && error.message === 'ELEVENLABS_VOICE_ID_NOT_CONFIGURED') {
-      return res.status(503).json({ error: 'Davronbek voice is not configured yet. Set ELEVENLABS_VOICE_ID in Vercel.' })
+      return res.status(503).json({ error: 'Selected voice is not configured yet. Set ELEVENLABS_VOICE_ID in Vercel.' })
     }
     if (error instanceof Error && (error.message.includes('Telegram') || error.message.includes('Invalid'))) {
       return res.status(401).json({ error: 'Telegram session is invalid or expired. Reopen the Mini App.' })
