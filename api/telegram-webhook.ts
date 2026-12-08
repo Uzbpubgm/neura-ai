@@ -8,19 +8,31 @@ function validSecret(received: string | string[] | undefined, expected: string):
   return a.length === b.length && timingSafeEqual(a, b)
 }
 
-async function sendTelegramMessage(chatId: number, text: string, url: string, buttonText = '🚀 NEURA AI') {
+async function sendTelegramMessage(chatId: number, text: string, url: string, buttonText = '🚀 NEURA AI', isPrivateChat = true) {
   const token = process.env.TELEGRAM_BOT_TOKEN2 || process.env.TELEGRAM_BOT_TOKEN
   if (!token) throw new Error('TELEGRAM_BOT_TOKEN is not configured')
+
+  // Telegram allows one reply-markup type per message. Private chats get a persistent
+  // Start action and a direct Mini App button in the bottom keyboard.
+  const replyMarkup = isPrivateChat
+    ? {
+        keyboard: [[
+          { text: '▶️ Start' },
+          { text: buttonText, web_app: { url } },
+        ]],
+        is_persistent: true,
+        resize_keyboard: true,
+        one_time_keyboard: false,
+        input_field_placeholder: 'Xabar yozing yoki Start’ni bosing…',
+      }
+    : {
+        inline_keyboard: [[{ text: buttonText, web_app: { url } }]],
+      }
+
   const response = await fetch('https://api.telegram.org/bot' + token + '/sendMessage', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      chat_id: chatId,
-      text,
-      reply_markup: {
-        inline_keyboard: [[{ text: buttonText, web_app: { url } }]],
-      },
-    }),
+    body: JSON.stringify({ chat_id: chatId, text, reply_markup: replyMarkup }),
   })
   const result = await response.json().catch(() => ({})) as { ok?: boolean; description?: string }
   if (!response.ok || !result.ok) throw new Error(result.description || 'Telegram sendMessage failed')
@@ -37,13 +49,18 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     const message = body.message as { text?: unknown; chat?: { id?: unknown }; from?: { language_code?: unknown } } | undefined
     const chatId = Number(message?.chat?.id)
     const text = typeof message?.text === 'string' ? message.text.trim() : ''
-    if (!Number.isSafeInteger(chatId) || !text.startsWith('/')) return res.status(200).json({ ok: true })
+    const startButtonPressed = ['▶️ start', '▶ start', 'start', 'boshlash', 'qayta boshlash', '↻ qayta boshlash']
+      .includes(text.toLocaleLowerCase())
+    if (!Number.isSafeInteger(chatId) || (!text.startsWith('/') && !startButtonPressed)) {
+      return res.status(200).json({ ok: true })
+    }
     const appUrl = process.env.TELEGRAM_MINI_APP_URL
     if (!appUrl || !appUrl.startsWith('https://')) {
       console.error('[NEURA BOT] TELEGRAM_MINI_APP_URL must be a public HTTPS URL')
       return res.status(503).json({ error: 'Mini App URL is not configured' })
     }
-    const command = text.split(/\s+/)[0].split('@')[0].toLowerCase()
+    const command = startButtonPressed ? '/start' : text.split(/\s+/)[0].split('@')[0].toLowerCase()
+    const isPrivateChat = message?.chat?.type === 'private'
     const languageCode = typeof message?.from?.language_code === 'string' ? message.from.language_code.toLowerCase().split('-')[0] : 'uz'
     const language = languageCode === 'en' || languageCode === 'ru' ? languageCode : 'uz'
     const messages = {
