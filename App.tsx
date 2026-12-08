@@ -8,6 +8,11 @@ type ImageStyle = 'auto' | 'photo' | '3d' | 'anime' | 'illustration'
 const COPY: Record<Language, Record<string, string>> = {
   uz: {
     'Appearance':'Ko‘rinish',
+    'Response style':'Javob uslubi',
+    'Concise':'Qisqa',
+    'Balanced':'Muvozanatli',
+    'Detailed':'Batafsil',
+    'Controls how much detail NEURA uses in its replies.':'NEURA javoblaridagi tafsilotlar miqdorini boshqaradi.',
     'Context memory':'Suhbat konteksti',
     'When off, AI replies do not use earlier messages in this chat.':'O‘chirilsa, AI shu suhbatdagi oldingi xabarlarni hisobga olmaydi.',
     'Custom instructions':'Shaxsiy ko‘rsatmalar',
@@ -42,6 +47,11 @@ const COPY: Record<Language, Record<string, string>> = {
   },
   en: {
     'Appearance':'Appearance',
+    'Response style':'Response style',
+    'Concise':'Concise',
+    'Balanced':'Balanced',
+    'Detailed':'Detailed',
+    'Controls how much detail NEURA uses in its replies.':'Controls how much detail NEURA uses in its replies.',
     'Context memory':'Context memory',
     'When off, AI replies do not use earlier messages in this chat.':'When off, AI replies do not use earlier messages in this chat.',
     'Custom instructions':'Custom instructions',
@@ -289,6 +299,11 @@ const COPY: Record<Language, Record<string, string>> = {
   },
   ru: {
     'Appearance':'Внешний вид',
+    'Response style':'Стиль ответа',
+    'Concise':'Кратко',
+    'Balanced':'Сбалансированно',
+    'Detailed':'Подробно',
+    'Controls how much detail NEURA uses in its replies.':'Управляет уровнем подробности ответов NEURA.',
     'Context memory':'Контекст диалога',
     'When off, AI replies do not use earlier messages in this chat.':'Если выключено, ИИ не учитывает предыдущие сообщения в этом чате.',
     'Custom instructions':'Персональные инструкции',
@@ -654,6 +669,8 @@ export default function App() {
   const [themePreference, setThemePreference] = useState<'auto' | 'light' | 'dark'>(() => { const saved = window.localStorage.getItem('neura-theme'); return saved === 'light' || saved === 'dark' ? saved : 'auto' })
   const [contextEnabled, setContextEnabled] = useState(() => window.localStorage.getItem('neura-context') !== 'off')
   const [customInstructions, setCustomInstructions] = useState(() => window.localStorage.getItem('neura-custom-instructions') || '')
+  const [responseStyle, setResponseStyle] = useState<'concise' | 'balanced' | 'detailed'>(() => { const saved = window.localStorage.getItem('neura-response-style'); return saved === 'concise' || saved === 'detailed' ? saved : 'balanced' })
+  useEffect(() => { window.localStorage.setItem('neura-response-style', responseStyle) }, [responseStyle])
   useEffect(() => { window.localStorage.setItem('neura-context', contextEnabled ? 'on' : 'off') }, [contextEnabled])
   useEffect(() => { window.localStorage.setItem('neura-custom-instructions', customInstructions.slice(0, 1000)) }, [customInstructions])
   useEffect(() => { window.localStorage.setItem('neura-theme', themePreference) }, [themePreference])
@@ -914,7 +931,7 @@ export default function App() {
     try {
       const response = await fetch('/api/chat', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ initData, prompt, history: contextEnabled ? previous : [], projectId: activeProjectId, mode: chatMode, language, stream: true, truncateFromMessageId, customInstructions }),
+        body: JSON.stringify({ initData, prompt, history: contextEnabled ? previous : [], projectId: activeProjectId, mode: chatMode, language, stream: true, truncateFromMessageId, customInstructions: [responseStyle === 'concise' ? 'Prefer concise answers.' : responseStyle === 'detailed' ? 'Give detailed, structured explanations when useful.' : 'Use a balanced level of detail.', customInstructions].filter(Boolean).join('\n\n').slice(0, 1000) }),
         signal: controller.signal,
       })
       if (!response.ok) {
@@ -1311,6 +1328,7 @@ export default function App() {
       <div className="mb-5 flex items-center gap-3"><div className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-cyan-400 text-xl font-bold text-black">{userName[0]?.toUpperCase()}</div><div><p className="font-semibold">{userName}</p><p className="text-xs text-white/50">{profile?.username ? '@' + profile.username : unsafeUser?.username ? '@' + unsafeUser.username : t('Telegram foydalanuvchi')}</p></div></div>
       <div className="mb-4 grid grid-cols-2 gap-2"><div className={card + ' p-3'}><p className="text-xs text-white/45">{t('Tarif')}</p><p className="font-semibold">{profile?.plan ?? 'FREE'}</p></div><div className={card + ' p-3'}><p className="text-xs text-white/45">{t('Kredit')}</p><p className="font-semibold">{profile?.credits ?? '—'}</p></div></div>
       <div className={card + ' mb-3 p-4'}><p className="mb-2 text-sm font-medium">{t('Appearance')}</p><div className="grid grid-cols-3 gap-2">{(['auto','light','dark'] as const).map(mode => <button key={mode} type="button" onClick={() => { haptic(); setThemePreference(mode) }} aria-pressed={themePreference === mode} className={'rounded-xl border px-2 py-2.5 text-xs font-semibold ' + (themePreference === mode ? 'border-cyan-300 bg-cyan-300/15 text-cyan-200' : 'border-white/10 bg-white/5 text-white/60')}>{t(mode === 'auto' ? 'Automatic' : mode === 'light' ? 'Light' : 'Dark')}</button>)}</div><p className="mt-2 text-[11px] leading-5 text-white/40">{t('Automatic follows Telegram theme. Light and Dark override it.')}</p></div>
+      <div className={card + ' mb-3 p-4'}><p className="mb-2 text-sm font-medium">{t('Response style')}</p><div className="grid grid-cols-3 gap-2">{(['concise','balanced','detailed'] as const).map(style => <button key={style} type="button" onClick={() => { haptic(); setResponseStyle(style) }} aria-pressed={responseStyle === style} className={'rounded-xl border px-2 py-2.5 text-xs font-semibold ' + (responseStyle === style ? 'border-cyan-300 bg-cyan-300/15 text-cyan-200' : 'border-white/10 bg-white/5 text-white/60')}>{t(style === 'concise' ? 'Concise' : style === 'balanced' ? 'Balanced' : 'Detailed')}</button>)}</div><p className="mt-2 text-[11px] leading-5 text-white/40">{t('Controls how much detail NEURA uses in its replies.')}</p></div>
       <div className={card + ' mb-3 p-4'}><div className="flex items-center justify-between gap-3"><div><p className="text-sm font-medium">{t('Context memory')}</p><p className="mt-1 text-[11px] text-white/40">{t('When off, AI replies do not use earlier messages in this chat.')}</p></div><button type="button" role="switch" aria-checked={contextEnabled} onClick={() => setContextEnabled(value => !value)} className={'relative h-7 w-12 shrink-0 rounded-full transition ' + (contextEnabled ? 'bg-cyan-400/70' : 'bg-white/15')}><span className={'absolute top-1 h-5 w-5 rounded-full bg-white transition ' + (contextEnabled ? 'left-6' : 'left-1')} /></button></div></div>
       <div className={card + ' mb-3 p-4'}><p className="mb-2 text-sm font-medium">{t('Custom instructions')}</p><textarea value={customInstructions} onChange={event => setCustomInstructions(event.target.value.slice(0,1000))} rows={3} maxLength={1000} placeholder={t('Example: Keep answers concise and explain technical terms simply.')} className="w-full resize-y rounded-xl border border-white/10 bg-black/10 p-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-cyan-300/50" /><p className="mt-1 text-right text-[10px] text-white/35">{customInstructions.length}/1000</p><p className="mt-1 text-[10px] leading-4 text-white/35">{t('Saved on this device and applied to new AI replies.')}</p></div>
       <div className={card + ' mb-3 p-4'}><p className="mb-2 text-sm font-medium">{t('Til')}</p><div className="grid grid-cols-3 gap-2">{(['en','ru','uz'] as Language[]).map(code => <button key={code} onClick={() => changeLanguage(code)} className={'rounded-xl border px-3 py-2 text-sm font-semibold ' + (language === code ? 'border-cyan-300 bg-cyan-300/15 text-cyan-200' : 'border-white/10 bg-white/5 text-white/60')}>{code.toUpperCase()}</button>)}</div></div><div className="space-y-2">{Object.entries(INFO).map(([key, value]) => <button key={key} onClick={() => setScreen(key)} className={card + ' flex w-full items-center justify-between px-4 py-3 text-sm active:opacity-70'}>{t(value.title)}<Icon name="next" size={16} /></button>)}</div>
