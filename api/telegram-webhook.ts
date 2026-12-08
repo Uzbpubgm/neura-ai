@@ -8,7 +8,7 @@ function validSecret(received: string | string[] | undefined, expected: string):
   return a.length === b.length && timingSafeEqual(a, b)
 }
 
-async function sendTelegramMessage(chatId: number, text: string, url: string, buttonText = '🚀 NEURA AI', isPrivateChat = true) {
+async function sendTelegramMessage(chatId: number, text: string, url: string, buttonText = '🚀 NEURA AI', isPrivateChat = true, showInlineAppButton = false) {
   const token = process.env.TELEGRAM_BOT_TOKEN2 || process.env.TELEGRAM_BOT_TOKEN
   if (!token) throw new Error('TELEGRAM_BOT_TOKEN is not configured')
 
@@ -36,6 +36,22 @@ async function sendTelegramMessage(chatId: number, text: string, url: string, bu
   })
   const result = await response.json().catch(() => ({})) as { ok?: boolean; description?: string }
   if (!response.ok || !result.ok) throw new Error(result.description || 'Telegram sendMessage failed')
+
+  // Make the app-opening action explicit in the message itself for /start and /app.
+  // Keep the persistent bottom keyboard as a separate, always-available shortcut.
+  if (showInlineAppButton && isPrivateChat) {
+    const appButtonResponse = await fetch('https://api.telegram.org/bot' + token + '/sendMessage', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        chat_id: chatId,
+        text: '👇 NEURA AI ilovasini ochish:',
+        reply_markup: { inline_keyboard: [[{ text: buttonText, web_app: { url } }]] },
+      }),
+    })
+    const appButtonResult = await appButtonResponse.json().catch(() => ({})) as { ok?: boolean; description?: string }
+    if (!appButtonResponse.ok || !appButtonResult.ok) throw new Error(appButtonResult.description || 'Telegram Mini App button send failed')
+  }
 }
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
@@ -90,9 +106,9 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       }
     }[language]
     if (command === '/start') {
-      await sendTelegramMessage(chatId, messages.start, appUrl, messages.open, isPrivateChat)
+      await sendTelegramMessage(chatId, messages.start, appUrl, messages.open, isPrivateChat, true)
     } else if (command === '/app') {
-      await sendTelegramMessage(chatId, messages.app, appUrl, messages.open, isPrivateChat)
+      await sendTelegramMessage(chatId, messages.app, appUrl, messages.open, isPrivateChat, true)
     } else if (command === '/help') {
       await sendTelegramMessage(chatId, messages.help, appUrl, messages.open, isPrivateChat)
     } else if (command === '/support') {
