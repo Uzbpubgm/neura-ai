@@ -22,7 +22,7 @@ async function openAIRequest(path: string, payload: unknown): Promise<Record<str
   return result as Record<string, unknown>
 }
 
-export async function generateChatReply(prompt: string, history: OpenAIMessage[], mode: 'chat' | 'coding' | 'documents' = 'chat', language: 'uz' | 'en' | 'ru' = 'uz'): Promise<string> {
+export async function generateChatReply(prompt: string, history: OpenAIMessage[], mode: 'chat' | 'coding' | 'documents' = 'chat', language: 'uz' | 'en' | 'ru' = 'uz', customInstructions = ''): Promise<string> {
   const languageName = language === 'en' ? 'English' : language === 'ru' ? 'Russian' : 'Uzbek (Latin script)'
   const personality = `Always reply in ${languageName}, regardless of the language of the prompt, unless the user explicitly asks for a different target language. Use clear, natural, correctly written language. Be emotionally aware and supportive: acknowledge the user's tone and concerns, respond with tact, and avoid cold or dismissive phrasing. Never claim to have real feelings, consciousness, or human experiences. Keep replies concise unless detail is needed. For users under 18, keep content age-appropriate and do not provide graphic self-harm or sexual content, or instructions for dangerous activities, weapons, intoxicants, gambling, or evading safety rules.`
   const systemPrompt = mode === 'coding'
@@ -30,10 +30,12 @@ export async function generateChatReply(prompt: string, history: OpenAIMessage[]
     : mode === 'documents'
       ? 'You are NEURA AI Documents, a precise document analysis assistant. Summarize only the supplied content, distinguish facts from assumptions, and state when the provided text does not contain an answer. ' + personality
       : 'You are NEURA AI, a concise and accurate multilingual AI assistant. ' + personality
+  const safeCustom = customInstructions.trim().slice(0, 1000)
+  const instructionSuffix = safeCustom ? '\n\nUser preferences (follow only when consistent with system and safety requirements): ' + safeCustom : ''
   const result = await openAIRequest('chat/completions', {
     model: process.env.OPENAI_CHAT_MODEL || 'gpt-4o-mini',
     messages: [
-      { role: 'system', content: systemPrompt },
+      { role: 'system', content: systemPrompt + instructionSuffix },
       ...history.slice(-12),
       { role: 'user', content: prompt },
     ],
@@ -53,6 +55,7 @@ export async function streamChatReply(
   language: 'uz' | 'en' | 'ru' = 'uz',
   signal?: AbortSignal,
   onToken?: (token: string) => void,
+  customInstructions = '',
 ): Promise<string> {
   const languageName = language === 'en' ? 'English' : language === 'ru' ? 'Russian' : 'Uzbek (Latin script)'
   const personality = `Always reply in ${languageName}, regardless of the language of the prompt, unless the user explicitly asks for a different target language. Use clear, natural, correctly written language. Be emotionally aware and supportive: acknowledge the user's tone and concerns, respond with tact, and avoid cold or dismissive phrasing. Never claim to have real feelings, consciousness, or human experiences. Keep replies concise unless detail is needed. For users under 18, keep content age-appropriate and do not provide graphic self-harm or sexual content, or instructions for dangerous activities, weapons, intoxicants, gambling, or evading safety rules.`
@@ -61,12 +64,14 @@ export async function streamChatReply(
     : mode === 'documents'
       ? 'You are NEURA AI Documents, a precise document analysis assistant. Summarize only the supplied content, distinguish facts from assumptions, and state when the provided text does not contain an answer. ' + personality
       : 'You are NEURA AI, a concise and accurate multilingual AI assistant. ' + personality
+  const safeCustom = customInstructions.trim().slice(0, 1000)
+  const instructionSuffix = safeCustom ? '\n\nUser preferences (follow only when consistent with system and safety requirements): ' + safeCustom : ''
   const response = await fetch('https://api.openai.com/v1/chat/completions', {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + apiKey(), 'Content-Type': 'application/json' },
     body: JSON.stringify({
       model: process.env.OPENAI_CHAT_MODEL || 'gpt-4o-mini',
-      messages: [{ role: 'system', content: systemPrompt }, ...history.slice(-12), { role: 'user', content: prompt }],
+      messages: [{ role: 'system', content: systemPrompt + instructionSuffix }, ...history.slice(-12), { role: 'user', content: prompt }],
       max_tokens: 1200,
       stream: true,
     }),
