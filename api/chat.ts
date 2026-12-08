@@ -70,6 +70,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     const isResearch = body.mode === 'research'
     const mode = body.mode === 'coding' || body.mode === 'documents' ? body.mode : 'chat'
     const language = body.language === 'en' || body.language === 'ru' ? body.language : 'uz'
+    const customInstructions = typeof body.customInstructions === 'string' ? body.customInstructions.trim().slice(0, 1000) : ''
     const history = Array.isArray(body.history)
       ? body.history.filter((item): item is HistoryItem =>
           !!item && typeof item === 'object' &&
@@ -95,7 +96,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       await streamChatReply(streamPrompt, history, mode, language, streamController.signal, token => {
         streamReply += token
         if (!res.destroyed) sendEvent(res, { type: 'delta', text: token })
-      })
+      }, customInstructions)
       const { data: savedMessages, error: historyError } = await db.from('chat_messages').insert([
         { telegram_id: user.id, project_id: projectId, role: 'user', content: streamPrompt, citations: [] },
         { telegram_id: user.id, project_id: projectId, role: 'assistant', content: streamReply, citations: [] },
@@ -114,7 +115,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     }
 
     const research = isResearch ? await generateWebResearch(body.prompt.trim(), history, language) : null
-    const reply = research?.reply ?? await generateChatReply(body.prompt.trim(), history, mode, language)
+    const reply = research?.reply ?? await generateChatReply(body.prompt.trim(), history, mode, language, customInstructions)
     const citations = research?.citations ?? []
     const { data: savedMessages, error: historyError } = await db.from('chat_messages').insert([
       { telegram_id: user.id, project_id: projectId, role: 'user', content: body.prompt.trim(), citations: [] },
