@@ -8,6 +8,11 @@ type ImageStyle = 'auto' | 'photo' | '3d' | 'anime' | 'illustration'
 const COPY: Record<Language, Record<string, string>> = {
   uz: {
     'Appearance':'Ko‘rinish',
+    'Context memory':'Suhbat konteksti',
+    'When off, new chats do not include previous messages.':'O‘chirilsa, yangi so‘rovlarga oldingi xabarlar qo‘shilmaydi.',
+    'Custom instructions':'Shaxsiy ko‘rsatmalar',
+    'Example: Keep answers concise and explain technical terms simply.':'Masalan: Qisqa javob ber va murakkab atamalarni sodda tushuntir.',
+    'Saved on this device and applied to new AI replies.':'Bu qurilmada saqlanadi va yangi AI javoblariga qo‘llanadi.',
     'Automatic':'Avtomatik',
     'Light':'Yorug‘',
     'Dark':'Qorong‘i',
@@ -37,6 +42,11 @@ const COPY: Record<Language, Record<string, string>> = {
   },
   en: {
     'Appearance':'Appearance',
+    'Context memory':'Context memory',
+    'When off, new chats do not include previous messages.':'When off, new chats do not include previous messages.',
+    'Custom instructions':'Custom instructions',
+    'Example: Keep answers concise and explain technical terms simply.':'Example: Keep answers concise and explain technical terms simply.',
+    'Saved on this device and applied to new AI replies.':'Saved on this device and applied to new AI replies.',
     'Automatic':'Automatic',
     'Light':'Light',
     'Dark':'Dark',
@@ -279,6 +289,11 @@ const COPY: Record<Language, Record<string, string>> = {
   },
   ru: {
     'Appearance':'Внешний вид',
+    'Context memory':'Контекст диалога',
+    'When off, new chats do not include previous messages.':'Если выключено, предыдущие сообщения не передаются в новые запросы.',
+    'Custom instructions':'Персональные инструкции',
+    'Example: Keep answers concise and explain technical terms simply.':'Например: отвечай кратко и объясняй сложные термины просто.',
+    'Saved on this device and applied to new AI replies.':'Сохраняется на этом устройстве и применяется к новым ответам ИИ.',
     'Automatic':'Автоматически',
     'Light':'Светлая',
     'Dark':'Тёмная',
@@ -637,6 +652,10 @@ export default function App() {
   const [tab, setTab] = useState<Tab>('home')
   const [language, setLanguage] = useState<Language>(() => { const saved = window.localStorage.getItem('neura-language'); if (saved === 'en' || saved === 'ru' || saved === 'uz') return saved; const code = window.Telegram?.WebApp?.initDataUnsafe?.user?.language_code?.toLowerCase() ?? ''; return code.startsWith('ru') ? 'ru' : code.startsWith('en') ? 'en' : 'uz' })
   const [themePreference, setThemePreference] = useState<'auto' | 'light' | 'dark'>(() => { const saved = window.localStorage.getItem('neura-theme'); return saved === 'light' || saved === 'dark' ? saved : 'auto' })
+  const [contextEnabled, setContextEnabled] = useState(() => window.localStorage.getItem('neura-context') !== 'off')
+  const [customInstructions, setCustomInstructions] = useState(() => window.localStorage.getItem('neura-custom-instructions') || '')
+  useEffect(() => { window.localStorage.setItem('neura-context', contextEnabled ? 'on' : 'off') }, [contextEnabled])
+  useEffect(() => { window.localStorage.setItem('neura-custom-instructions', customInstructions.slice(0, 1000)) }, [customInstructions])
   useEffect(() => { window.localStorage.setItem('neura-theme', themePreference) }, [themePreference])
   const t = (value: string) => translate(language, value)
   useEffect(() => { window.localStorage.setItem('neura-language', language); document.documentElement.lang = language; document.documentElement.dataset.language = language }, [language])
@@ -895,7 +914,7 @@ export default function App() {
     try {
       const response = await fetch('/api/chat', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ initData, prompt, history: previous, projectId: activeProjectId, mode: chatMode, language, stream: true, truncateFromMessageId }),
+        body: JSON.stringify({ initData, prompt, history: contextEnabled ? previous : [], projectId: activeProjectId, mode: chatMode, language, stream: true, truncateFromMessageId, customInstructions }),
         signal: controller.signal,
       })
       if (!response.ok) {
@@ -1292,6 +1311,8 @@ export default function App() {
       <div className="mb-5 flex items-center gap-3"><div className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-cyan-400 text-xl font-bold text-black">{userName[0]?.toUpperCase()}</div><div><p className="font-semibold">{userName}</p><p className="text-xs text-white/50">{profile?.username ? '@' + profile.username : unsafeUser?.username ? '@' + unsafeUser.username : t('Telegram foydalanuvchi')}</p></div></div>
       <div className="mb-4 grid grid-cols-2 gap-2"><div className={card + ' p-3'}><p className="text-xs text-white/45">{t('Tarif')}</p><p className="font-semibold">{profile?.plan ?? 'FREE'}</p></div><div className={card + ' p-3'}><p className="text-xs text-white/45">{t('Kredit')}</p><p className="font-semibold">{profile?.credits ?? '—'}</p></div></div>
       <div className={card + ' mb-3 p-4'}><p className="mb-2 text-sm font-medium">{t('Appearance')}</p><div className="grid grid-cols-3 gap-2">{(['auto','light','dark'] as const).map(mode => <button key={mode} type="button" onClick={() => { haptic(); setThemePreference(mode) }} aria-pressed={themePreference === mode} className={'rounded-xl border px-2 py-2.5 text-xs font-semibold ' + (themePreference === mode ? 'border-cyan-300 bg-cyan-300/15 text-cyan-200' : 'border-white/10 bg-white/5 text-white/60')}>{t(mode === 'auto' ? 'Automatic' : mode === 'light' ? 'Light' : 'Dark')}</button>)}</div><p className="mt-2 text-[11px] leading-5 text-white/40">{t('Automatic follows Telegram theme. Light and Dark override it.')}</p></div>
+      <div className={card + ' mb-3 p-4'}><div className="flex items-center justify-between gap-3"><div><p className="text-sm font-medium">{t('Context memory')}</p><p className="mt-1 text-[11px] text-white/40">{t('When off, new chats do not include previous messages.')}</p></div><button type="button" role="switch" aria-checked={contextEnabled} onClick={() => setContextEnabled(value => !value)} className={'relative h-7 w-12 shrink-0 rounded-full transition ' + (contextEnabled ? 'bg-cyan-400/70' : 'bg-white/15')}><span className={'absolute top-1 h-5 w-5 rounded-full bg-white transition ' + (contextEnabled ? 'left-6' : 'left-1')} /></button></div></div>
+      <div className={card + ' mb-3 p-4'}><p className="mb-2 text-sm font-medium">{t('Custom instructions')}</p><textarea value={customInstructions} onChange={event => setCustomInstructions(event.target.value.slice(0,1000))} rows={3} maxLength={1000} placeholder={t('Example: Keep answers concise and explain technical terms simply.')} className="w-full resize-y rounded-xl border border-white/10 bg-black/10 p-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-cyan-300/50" /><p className="mt-1 text-right text-[10px] text-white/35">{customInstructions.length}/1000</p><p className="mt-1 text-[10px] leading-4 text-white/35">{t('Saved on this device and applied to new AI replies.')}</p></div>
       <div className={card + ' mb-3 p-4'}><p className="mb-2 text-sm font-medium">{t('Til')}</p><div className="grid grid-cols-3 gap-2">{(['en','ru','uz'] as Language[]).map(code => <button key={code} onClick={() => changeLanguage(code)} className={'rounded-xl border px-3 py-2 text-sm font-semibold ' + (language === code ? 'border-cyan-300 bg-cyan-300/15 text-cyan-200' : 'border-white/10 bg-white/5 text-white/60')}>{code.toUpperCase()}</button>)}</div></div><div className="space-y-2">{Object.entries(INFO).map(([key, value]) => <button key={key} onClick={() => setScreen(key)} className={card + ' flex w-full items-center justify-between px-4 py-3 text-sm active:opacity-70'}>{t(value.title)}<Icon name="next" size={16} /></button>)}</div>
     </div>
   }
