@@ -40,6 +40,9 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     if (error instanceof Error && error.message.includes('FAL_NOT_CONFIGURED')) {
       return res.status(503).json({ error: 'fal.ai image provider is not configured yet' })
     }
+    if (error instanceof Error && /exhausted balance|user is locked/i.test(error.message)) {
+      return res.status(503).json({ error: 'IMAGE_PROVIDER_BALANCE_EMPTY' })
+    }
     if (error instanceof Error && (error.message.includes('Telegram') || error.message.includes('Invalid'))) {
       return res.status(401).json({ error: 'Telegram session is invalid or expired. Reopen the Mini App.' })
     }
