@@ -306,6 +306,7 @@ const COPY: Record<Language, Record<string, string>> = {
     "Tilni Profil bo‘limida o‘zgartiring. Ilova Telegram mavzusiga moslashadi.": "Change the language in Profile. The interface follows Telegram's theme.",
     "Xatolik yuz berdi. Qayta urinib ko‘ring.": "Something went wrong. Please try again.",
     "Autentifikatsiya xatosi": "Authentication error",
+    "Rasm yaratish provayderida balans tugagan. Xizmat vaqtincha ishlamayapti.": "The image provider balance is exhausted. Image generation is temporarily unavailable.",
     "AI xizmati hozircha sozlanmagan.": "The AI service is not configured yet.",
     "Kredit yetarli emas. Tarifni yangilang yoki kredit oling.": "Not enough credits. Upgrade your plan or add credits.",
     "Mini App’ni Telegram ichidan oching. Brauzerda AI amallari ishlamaydi.": "Open the Mini App inside Telegram. AI features are unavailable in a browser.",
@@ -577,6 +578,7 @@ const COPY: Record<Language, Record<string, string>> = {
     "Tilni Profil bo‘limida o‘zgartiring. Ilova Telegram mavzusiga moslashadi.": "Измените язык в разделе «Профиль». Интерфейс подстраивается под тему Telegram.",
     "Xatolik yuz berdi. Qayta urinib ko‘ring.": "Произошла ошибка. Попробуйте ещё раз.",
     "Autentifikatsiya xatosi": "Ошибка авторизации",
+    "Rasm yaratish provayderida balans tugagan. Xizmat vaqtincha ishlamayapti.": "Баланс провайдера изображений исчерпан. Генерация временно недоступна.",
     "AI xizmati hozircha sozlanmagan.": "Сервис ИИ пока не настроен.",
     "Kredit yetarli emas. Tarifni yangilang yoki kredit oling.": "Недостаточно кредитов. Обновите тариф или пополните баланс.",
     "Mini App’ni Telegram ichidan oching. Brauzerda AI amallari ishlamaydi.": "Откройте Mini App в Telegram. В браузере функции ИИ недоступны.",
@@ -627,6 +629,7 @@ function localizedError(language: Language, error: unknown): string {
   const message = error instanceof Error ? error.message : ''
   if (/insufficient_credits|not enough credits|kredit yetarli|credit/i.test(message)) return translate(language, 'Kredit yetarli emas. Tarifni yangilang yoki kredit oling.')
   if (/telegram|authentication|auth/i.test(message)) return translate(language, 'Autentifikatsiya xatosi')
+  if (/image_provider_balance_empty|exhausted balance|user is locked/i.test(message)) return translate(language, 'Rasm yaratish provayderida balans tugagan. Xizmat vaqtincha ishlamayapti.')
   if (/not configured|openai_not_configured/i.test(message)) return translate(language, 'AI xizmati hozircha sozlanmagan.')
   return translate(language, 'Xatolik yuz berdi. Qayta urinib ko‘ring.')
 }
