@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { FormEvent, ReactNode } from 'react'
+import type { ChangeEvent, FormEvent, ReactNode } from 'react'
 
 type Tab = 'home' | 'discover' | 'history' | 'profile'
 
@@ -8,6 +8,15 @@ type ImageStyle = 'auto' | 'photo' | '3d' | 'anime' | 'illustration'
 const COPY: Record<Language, Record<string, string>> = {
   uz: {
     'Appearance':'Ko‘rinish',
+    'Upload a text file':'Matnli fayl yuklash',
+    'Supported: TXT, MD, CSV · up to 1 MB':'TXT, MD, CSV · 1 MB gacha',
+    'File loaded':'Fayl yuklandi',
+    'File is too large. Maximum size is 1 MB.':'Fayl hajmi katta. Maksimal hajm 1 MB.',
+    'Unsupported file type. Choose TXT, MD or CSV.':'Fayl turi qo‘llanmaydi. TXT, MD yoki CSV tanlang.',
+    'Could not read this file.':'Faylni o‘qib bo‘lmadi.',
+    'The file is empty.':'Fayl bo‘sh.',
+    'File text exceeds the 6000 character limit.':'Fayl matni 6000 belgidan oshadi.',
+    'Remove file':'Faylni olib tashlash',
     'Home screen shortcut':'Bosh ekran yorlig‘i',
     'Add NEURA to home screen':'NEURA’ni bosh ekranga qo‘shish',
     'NEURA is already on your home screen.':'NEURA bosh ekraningizga qo‘shilgan.',
@@ -54,6 +63,15 @@ const COPY: Record<Language, Record<string, string>> = {
   },
   en: {
     'Appearance':'Appearance',
+    'Upload a text file':'Upload a text file',
+    'Supported: TXT, MD, CSV · up to 1 MB':'TXT, MD, CSV · up to 1 MB',
+    'File loaded':'File loaded',
+    'File is too large. Maximum size is 1 MB.':'File is too large. Maximum size is 1 MB.',
+    'Unsupported file type. Choose TXT, MD or CSV.':'Unsupported file type. Choose TXT, MD or CSV.',
+    'Could not read this file.':'Could not read this file.',
+    'The file is empty.':'The file is empty.',
+    'File text exceeds the 6000 character limit.':'File text exceeds the 6000 character limit.',
+    'Remove file':'Remove file',
     'Home screen shortcut':'Home screen shortcut',
     'Add NEURA to home screen':'Add NEURA to home screen',
     'NEURA is already on your home screen.':'NEURA is already on your home screen.',
@@ -313,6 +331,15 @@ const COPY: Record<Language, Record<string, string>> = {
   },
   ru: {
     'Appearance':'Внешний вид',
+    'Upload a text file':'Загрузить текстовый файл',
+    'Supported: TXT, MD, CSV · up to 1 MB':'TXT, MD, CSV · до 1 МБ',
+    'File loaded':'Файл загружен',
+    'File is too large. Maximum size is 1 MB.':'Файл слишком большой. Максимум 1 МБ.',
+    'Unsupported file type. Choose TXT, MD or CSV.':'Неподдерживаемый тип. Выберите TXT, MD или CSV.',
+    'Could not read this file.':'Не удалось прочитать файл.',
+    'The file is empty.':'Файл пуст.',
+    'File text exceeds the 6000 character limit.':'Текст файла превышает лимит в 6000 символов.',
+    'Remove file':'Удалить файл',
     'Home screen shortcut':'Ярлык на главном экране',
     'Add NEURA to home screen':'Добавить NEURA на главный экран',
     'NEURA is already on your home screen.':'NEURA уже добавлена на главный экран.',
@@ -759,6 +786,7 @@ export default function App() {
   const [voiceLoading, setVoiceLoading] = useState(false)
   const [voiceError, setVoiceError] = useState('')
   const [workspacePrompt, setWorkspacePrompt] = useState('')
+  const [workspaceFileName, setWorkspaceFileName] = useState('')
   const [workspaceReply, setWorkspaceReply] = useState('')
   const [workspaceLoading, setWorkspaceLoading] = useState(false)
   const [workspaceError, setWorkspaceError] = useState('')
@@ -1114,6 +1142,25 @@ export default function App() {
     } finally { setVoiceLoading(false) }
   }
 
+  async function handleDocumentFile(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0]
+    event.currentTarget.value = ''
+    if (!file) return
+    const extension = file.name.split('.').pop()?.toLowerCase()
+    if (!['txt', 'md', 'csv'].includes(extension || '')) { setWorkspaceError(t('Unsupported file type. Choose TXT, MD or CSV.')); return }
+    if (file.size > 1024 * 1024) { setWorkspaceError(t('File is too large. Maximum size is 1 MB.')); return }
+    try {
+      const content = await file.text()
+      if (!content.trim()) { setWorkspaceError(t('The file is empty.')); return }
+      if (content.length > 6000) { setWorkspaceError(t('File text exceeds the 6000 character limit.')); return }
+      setWorkspacePrompt(content)
+      setWorkspaceFileName(file.name)
+      setWorkspaceError('')
+    } catch {
+      setWorkspaceError(t('Could not read this file.'))
+    }
+  }
+
   async function runWorkspace(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const prompt = workspacePrompt.trim()
@@ -1280,12 +1327,13 @@ export default function App() {
     body = <Screen backLabel={t('Orqaga')} title={t(documentsMode ? 'AI Documents' : 'AI Coding')} onBack={() => setScreen(null)}>
       <div className="mb-3 flex items-center justify-between"><Status>{t('1 so‘rov = 1 kredit')}</Status><span className="text-xs text-white/50">{profile ? formatCredits(profile.credits, language) : '—'}</span></div>
       <form onSubmit={runWorkspace} className="space-y-3">
+        {documentsMode && <div className="rounded-xl border border-white/10 bg-white/[.035] p-3"><label className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-white/15 px-3 py-3 text-sm font-medium text-white/80 transition hover:bg-white/[.04]"><span>↑</span><span>{t('Upload a text file')}</span><input type="file" accept=".txt,.md,.csv,text/plain,text/markdown,text/csv" onChange={handleDocumentFile} className="sr-only" /></label><p className="mt-2 text-center text-[10px] text-white/35">{t('Supported: TXT, MD, CSV · up to 1 MB')}</p>{workspaceFileName && <div className="mt-2 flex items-center justify-between gap-2 text-xs text-cyan-200"><span className="truncate">{t('File loaded')}: {workspaceFileName}</span><button type="button" onClick={() => { setWorkspaceFileName(''); setWorkspacePrompt('') }} className="shrink-0 text-white/50 underline">{t('Remove file')}</button></div>}</div>}
         <textarea value={workspacePrompt} onChange={event => setWorkspacePrompt(event.target.value)} maxLength={6000} rows={8} placeholder={t(documentsMode ? 'Hujjat matnini shu yerga joylang (6000 belgigacha)...' : 'Vazifani yozing yoki kodingizni joylang. Masalan: xatoni top va tuzatilgan variantni tushuntir...')} className="w-full resize-y rounded-xl border border-white/10 bg-white/5 p-3 text-sm outline-none placeholder:text-white/30 focus:border-violet-400/50" />
         <button disabled={workspaceLoading || !workspacePrompt.trim()} className="w-full rounded-xl bg-gradient-to-r from-indigo-500 to-violet-500 px-4 py-3 text-sm font-semibold disabled:opacity-40">{workspaceLoading ? t('Tahlil qilinmoqda…') : documentsMode ? t('Hujjatni tahlil qilish') : t('Kod bo‘yicha yordam olish')}</button>
       </form>
       {workspaceError && <p className="mt-3 rounded-xl bg-red-500/10 p-3 text-xs text-red-300">{workspaceError}</p>}
       {workspaceReply && <div className={card + ' mt-4 p-4'}><p className="mb-2 text-xs font-semibold text-cyan-300">NEURA AI</p><p className="whitespace-pre-wrap break-words text-sm leading-6 text-white/85">{workspaceReply}</p></div>}
-      <p className="mt-3 text-[10px] text-white/35">{documentsMode ? t('Matn tahlili hozircha nusxa ko‘chirilgan matn bilan ishlaydi. Fayl yuklash keyinroq qo‘shiladi.') : t('Kod tahlil qilinadi, lekin avtomatik bajarilmaydi.')}</p>
+      <p className="mt-3 text-[10px] text-white/35">{documentsMode ? t('TXT, MD va CSV fayllari hozircha 6000 belgigacha tahlil qilinadi. PDF va DOCX qo‘llovi keyingi bosqichda.') : t('Kod tahlil qilinadi, lekin avtomatik bajarilmaydi.')}</p>
     </Screen>
   } else if (tool) {
     body = <Screen backLabel={t('Orqaga')} title={t(tool.name)} onBack={() => setScreen(null)}>
