@@ -36,14 +36,15 @@ function sameSecret(received: unknown, expected: string): boolean {
   return a.length === b.length && timingSafeEqual(a, b)
 }
 
-async function telegram(token: string, method: string, payload: Record<string, unknown>) {
+async function telegram(token: string, method: string, payload: Record<string, unknown> = {}): Promise<unknown> {
   const response = await fetch('https://api.telegram.org/bot' + token + '/' + method, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
   })
-  const result = await response.json().catch(() => ({})) as { ok?: boolean; description?: string }
+  const result = await response.json().catch(() => ({})) as { ok?: boolean; result?: unknown; description?: string }
   if (!response.ok || !result.ok) throw new Error(method + ': ' + (result.description || response.statusText))
+  return result.result
 }
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
@@ -95,7 +96,30 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     await telegram(token, 'setChatMenuButton', {
       menu_button: { type: 'web_app', text: 'NEURA AI', web_app: { url: appUrl } },
     })
-    return res.status(200).json({ ok: true })
+
+    const [webhookInfo, commands, menuButton] = await Promise.all([
+      telegram(token, 'getWebhookInfo'),
+      telegram(token, 'getMyCommands'),
+      telegram(token, 'getChatMenuButton'),
+    ])
+    const activeWebhook = webhookInfo as { url?: unknown }
+    const activeCommands = Array.isArray(commands)
+      ? commands.map(item => item && typeof item === 'object' && 'command' in item ? String(item.command) : '')
+      : []
+    const activeMenu = menuButton as { type?: unknown; web_app?: { url?: unknown } }
+    const requiredCommands = ['start', 'app', 'help', 'support']
+    const missingCommands = requiredCommands.filter(command => !activeCommands.includes(command))
+
+    if (activeWebhook.url !== webhook.toString()) throw new Error('Telegram webhook read-back verification failed')
+    if (missingCommands.length) throw new Error('Telegram command verification failed: ' + missingCommands.join(', '))
+    if (activeMenu.type !== 'web_app' || activeMenu.web_app?.url !== appUrl) {
+      throw new Error('Telegram Mini App menu verification failed')
+    }
+
+    return res.status(200).json({
+      ok: true,
+      verified: { webhook: true, commands: requiredCommands, miniAppMenu: true },
+    })
   } catch (error) {
     console.error('[NEURA TELEGRAM SETUP]', error instanceof Error ? error.message : 'Unknown error')
     return res.status(502).json({ error: 'Telegram sozlamasi bajarilmadi. Environment variables va bot holatini tekshiring.' })
