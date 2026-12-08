@@ -797,6 +797,24 @@ export default function App() {
   const [voiceAudio, setVoiceAudio] = useState('')
   const [voiceLoading, setVoiceLoading] = useState(false)
   const [voiceError, setVoiceError] = useState('')
+  useEffect(() => {
+    if (screen !== 'image') {
+      setImagePrompt('')
+      setImageResult('')
+      setImageError('')
+    }
+    if (screen !== 'voice') {
+      setVoiceText('')
+      setVoiceAudio('')
+      setVoiceError('')
+      if (recorderRef.current?.state === 'recording') recorderRef.current.stop()
+      mediaStreamRef.current?.getTracks().forEach(track => track.stop())
+      mediaStreamRef.current = null
+      recorderRef.current = null
+      setRecording(false)
+      setTranscribeLoading(false)
+    }
+  }, [screen])
   const [recording, setRecording] = useState(false)
   const [transcribeLoading, setTranscribeLoading] = useState(false)
   const recorderRef = useRef<MediaRecorder | null>(null)
