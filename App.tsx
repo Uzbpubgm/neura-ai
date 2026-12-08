@@ -8,6 +8,13 @@ type ImageStyle = 'auto' | 'photo' | '3d' | 'anime' | 'illustration'
 const COPY: Record<Language, Record<string, string>> = {
   uz: {
     'Appearance':'Ko‘rinish',
+    'Home screen shortcut':'Bosh ekran yorlig‘i',
+    'Add NEURA to home screen':'NEURA’ni bosh ekranga qo‘shish',
+    'NEURA is already on your home screen.':'NEURA bosh ekraningizga qo‘shilgan.',
+    'This Telegram version or device does not support home screen shortcuts.':'Bu Telegram versiyasi yoki qurilma bosh ekran yorliqlarini qo‘llab-quvvatlamaydi.',
+    'Telegram cannot confirm whether the shortcut is already added.':'Telegram yorliq avval qo‘shilganini tasdiqlay olmaydi.',
+    'Checking shortcut status…':'Yorliq holati tekshirilmoqda…',
+    'Add NEURA for faster access from your device.':'NEURA’ni qurilmangizdan tezroq ochish uchun bosh ekranga qo‘shing.'
     'Response style':'Javob uslubi',
     'Concise':'Qisqa',
     'Balanced':'Muvozanatli',
@@ -47,6 +54,13 @@ const COPY: Record<Language, Record<string, string>> = {
   },
   en: {
     'Appearance':'Appearance',
+    'Home screen shortcut':'Home screen shortcut',
+    'Add NEURA to home screen':'Add NEURA to home screen',
+    'NEURA is already on your home screen.':'NEURA is already on your home screen.',
+    'This Telegram version or device does not support home screen shortcuts.':'This Telegram version or device does not support home screen shortcuts.',
+    'Telegram cannot confirm whether the shortcut is already added.':'Telegram cannot confirm whether the shortcut is already added.',
+    'Checking shortcut status…':'Checking shortcut status…',
+    'Add NEURA for faster access from your device.':'Add NEURA for faster access from your device.'
     'Response style':'Response style',
     'Concise':'Concise',
     'Balanced':'Balanced',
@@ -299,6 +313,13 @@ const COPY: Record<Language, Record<string, string>> = {
   },
   ru: {
     'Appearance':'Внешний вид',
+    'Home screen shortcut':'Ярлык на главном экране',
+    'Add NEURA to home screen':'Добавить NEURA на главный экран',
+    'NEURA is already on your home screen.':'NEURA уже добавлена на главный экран.',
+    'This Telegram version or device does not support home screen shortcuts.':'Эта версия Telegram или устройство не поддерживает ярлыки на главном экране.',
+    'Telegram cannot confirm whether the shortcut is already added.':'Telegram не может подтвердить, добавлен ли ярлык.',
+    'Checking shortcut status…':'Проверка состояния ярлыка…',
+    'Add NEURA for faster access from your device.':'Добавьте NEURA на главный экран для быстрого доступа.'
     'Response style':'Стиль ответа',
     'Concise':'Кратко',
     'Balanced':'Сбалансированно',
@@ -593,7 +614,7 @@ function renderMessageContent(content: string): ReactNode {
 type Message = { id?: string | number; role: 'user' | 'assistant'; content: string; citations?: Citation[] }
 type Project = { id: string; name: string; created_at: string; updated_at: string; is_pinned?: boolean; is_archived?: boolean }
 type Profile = { telegram_id: number; username: string | null; first_name: string; plan: string; credits: number }
-type TelegramWebApp = { initData?: string; initDataUnsafe?: { user?: { first_name?: string; username?: string; language_code?: string } }; colorScheme?: string; themeParams?: Record<string, string>; ready?: () => void; expand?: () => void; onEvent?: (event: string, callback: (...args: unknown[]) => void) => void; offEvent?: (event: string, callback: (...args: unknown[]) => void) => void; BackButton?: { show?: () => void; hide?: () => void; onClick?: (callback: () => void) => void; offClick?: (callback: () => void) => void }; HapticFeedback?: { impactOccurred?: (style: string) => void; notificationOccurred?: (type: string) => void; selectionChanged?: () => void }; setHeaderColor?: (color: string) => void; setBackgroundColor?: (color: string) => void }
+type TelegramWebApp = { initData?: string; initDataUnsafe?: { user?: { first_name?: string; username?: string; language_code?: string } }; colorScheme?: string; themeParams?: Record<string, string>; ready?: () => void; expand?: () => void; onEvent?: (event: string, callback: (...args: unknown[]) => void) => void; offEvent?: (event: string, callback: (...args: unknown[]) => void) => void; BackButton?: { show?: () => void; hide?: () => void; onClick?: (callback: () => void) => void; offClick?: (callback: () => void) => void }; HapticFeedback?: { impactOccurred?: (style: string) => void; notificationOccurred?: (type: string) => void; selectionChanged?: () => void }; setHeaderColor?: (color: string) => void; setBackgroundColor?: (color: string) => void; addToHomeScreen?: () => void; checkHomeScreenStatus?: (callback?: (status: 'unsupported' | 'unknown' | 'added' | 'missed') => void) => void }
 declare global { interface Window { Telegram?: { WebApp?: TelegramWebApp } } }
 
 const ICON_PATHS: Record<string, string> = {
@@ -670,10 +691,32 @@ export default function App() {
   const [contextEnabled, setContextEnabled] = useState(() => window.localStorage.getItem('neura-context') !== 'off')
   const [customInstructions, setCustomInstructions] = useState(() => window.localStorage.getItem('neura-custom-instructions') || '')
   const [responseStyle, setResponseStyle] = useState<'concise' | 'balanced' | 'detailed'>(() => { const saved = window.localStorage.getItem('neura-response-style'); return saved === 'concise' || saved === 'detailed' ? saved : 'balanced' })
+  const [homeScreenStatus, setHomeScreenStatus] = useState<'checking' | 'unsupported' | 'unknown' | 'added' | 'missed'>('checking')
   useEffect(() => { window.localStorage.setItem('neura-response-style', responseStyle) }, [responseStyle])
   useEffect(() => { window.localStorage.setItem('neura-context', contextEnabled ? 'on' : 'off') }, [contextEnabled])
   useEffect(() => { window.localStorage.setItem('neura-custom-instructions', customInstructions.slice(0, 1000)) }, [customInstructions])
   useEffect(() => { window.localStorage.setItem('neura-theme', themePreference) }, [themePreference])
+  useEffect(() => {
+    if (!tg?.checkHomeScreenStatus) {
+      setHomeScreenStatus(tg?.addToHomeScreen ? 'unknown' : 'unsupported')
+      return
+    }
+    const handleAdded = () => setHomeScreenStatus('added')
+    const handleChecked = (...args: unknown[]) => {
+      const payload = args[0]
+      if (payload && typeof payload === 'object' && 'status' in payload) {
+        const status = (payload as { status?: unknown }).status
+        if (status === 'unsupported' || status === 'unknown' || status === 'added' || status === 'missed') setHomeScreenStatus(status)
+      }
+    }
+    tg.onEvent?.('homeScreenAdded', handleAdded)
+    tg.onEvent?.('homeScreenChecked', handleChecked)
+    tg.checkHomeScreenStatus(status => setHomeScreenStatus(status))
+    return () => {
+      tg.offEvent?.('homeScreenAdded', handleAdded)
+      tg.offEvent?.('homeScreenChecked', handleChecked)
+    }
+  }, [tg])
   const t = (value: string) => translate(language, value)
   useEffect(() => { window.localStorage.setItem('neura-language', language); document.documentElement.lang = language; document.documentElement.dataset.language = language }, [language])
   const changeLanguage = (next: Language) => { tg?.HapticFeedback?.selectionChanged?.(); setLanguage(next) }
@@ -1327,6 +1370,7 @@ export default function App() {
     body = <div className="p-4">
       <div className="mb-5 flex items-center gap-3"><div className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-cyan-400 text-xl font-bold text-black">{userName[0]?.toUpperCase()}</div><div><p className="font-semibold">{userName}</p><p className="text-xs text-white/50">{profile?.username ? '@' + profile.username : unsafeUser?.username ? '@' + unsafeUser.username : t('Telegram foydalanuvchi')}</p></div></div>
       <div className="mb-4 grid grid-cols-2 gap-2"><div className={card + ' p-3'}><p className="text-xs text-white/45">{t('Tarif')}</p><p className="font-semibold">{profile?.plan ?? 'FREE'}</p></div><div className={card + ' p-3'}><p className="text-xs text-white/45">{t('Kredit')}</p><p className="font-semibold">{profile?.credits ?? '—'}</p></div></div>
+      <div className={card + ' mb-3 p-4'}><div className="flex items-center justify-between gap-3"><div className="min-w-0 flex-1"><p className="text-sm font-medium">{t('Home screen shortcut')}</p><p className="mt-1 text-[11px] leading-5 text-white/40">{t(homeScreenStatus === 'added' ? 'NEURA is already on your home screen.' : homeScreenStatus === 'unsupported' ? 'This Telegram version or device does not support home screen shortcuts.' : homeScreenStatus === 'unknown' ? 'Telegram cannot confirm whether the shortcut is already added.' : homeScreenStatus === 'checking' ? 'Checking shortcut status…' : 'Add NEURA for faster access from your device.')}</p></div>{homeScreenStatus !== 'added' && homeScreenStatus !== 'unsupported' && tg?.addToHomeScreen && <button type="button" onClick={() => { haptic(); tg.addToHomeScreen?.() }} className="shrink-0 rounded-xl bg-cyan-300/15 px-3 py-2.5 text-xs font-semibold text-cyan-200 active:scale-[0.98]">{t('Add NEURA to home screen')}</button>}</div></div>
       <div className={card + ' mb-3 p-4'}><p className="mb-2 text-sm font-medium">{t('Appearance')}</p><div className="grid grid-cols-3 gap-2">{(['auto','light','dark'] as const).map(mode => <button key={mode} type="button" onClick={() => { haptic(); setThemePreference(mode) }} aria-pressed={themePreference === mode} className={'rounded-xl border px-2 py-2.5 text-xs font-semibold ' + (themePreference === mode ? 'border-cyan-300 bg-cyan-300/15 text-cyan-200' : 'border-white/10 bg-white/5 text-white/60')}>{t(mode === 'auto' ? 'Automatic' : mode === 'light' ? 'Light' : 'Dark')}</button>)}</div><p className="mt-2 text-[11px] leading-5 text-white/40">{t('Automatic follows Telegram theme. Light and Dark override it.')}</p></div>
       <div className={card + ' mb-3 p-4'}><p className="mb-2 text-sm font-medium">{t('Response style')}</p><div className="grid grid-cols-3 gap-2">{(['concise','balanced','detailed'] as const).map(style => <button key={style} type="button" onClick={() => { haptic(); setResponseStyle(style) }} aria-pressed={responseStyle === style} className={'rounded-xl border px-2 py-2.5 text-xs font-semibold ' + (responseStyle === style ? 'border-cyan-300 bg-cyan-300/15 text-cyan-200' : 'border-white/10 bg-white/5 text-white/60')}>{t(style === 'concise' ? 'Concise' : style === 'balanced' ? 'Balanced' : 'Detailed')}</button>)}</div><p className="mt-2 text-[11px] leading-5 text-white/40">{t('Controls how much detail NEURA uses in its replies.')}</p></div>
       <div className={card + ' mb-3 p-4'}><div className="flex items-center justify-between gap-3"><div><p className="text-sm font-medium">{t('Context memory')}</p><p className="mt-1 text-[11px] text-white/40">{t('When off, AI replies do not use earlier messages in this chat.')}</p></div><button type="button" role="switch" aria-checked={contextEnabled} onClick={() => setContextEnabled(value => !value)} className={'relative h-7 w-12 shrink-0 rounded-full transition ' + (contextEnabled ? 'bg-cyan-400/70' : 'bg-white/15')}><span className={'absolute top-1 h-5 w-5 rounded-full bg-white transition ' + (contextEnabled ? 'left-6' : 'left-1')} /></button></div></div>
