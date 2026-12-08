@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ChangeEvent, FormEvent, ReactNode } from 'react'
 
 type Tab = 'home' | 'discover' | 'history' | 'profile'
@@ -785,6 +785,19 @@ export default function App() {
   const [voiceAudio, setVoiceAudio] = useState('')
   const [voiceLoading, setVoiceLoading] = useState(false)
   const [voiceError, setVoiceError] = useState('')
+  const [recording, setRecording] = useState(false)
+  const [transcribeLoading, setTranscribeLoading] = useState(false)
+  const recorderRef = useRef<MediaRecorder | null>(null)
+  const mediaStreamRef = useRef<MediaStream | null>(null)
+  const audioChunksRef = useRef<Blob[]>([])
+  useEffect(() => () => {
+    const recorder = recorderRef.current
+    if (recorder) {
+      recorder.onstop = null
+      if (recorder.state !== 'inactive') recorder.stop()
+    }
+    mediaStreamRef.current?.getTracks().forEach(track => track.stop())
+  }, [])
   const [workspacePrompt, setWorkspacePrompt] = useState('')
   const [workspaceFileName, setWorkspaceFileName] = useState('')
   const [workspaceReply, setWorkspaceReply] = useState('')
@@ -1142,6 +1155,64 @@ export default function App() {
     } finally { setVoiceLoading(false) }
   }
 
+  async function startTranscriptionRecording() {
+    if (recording || transcribeLoading) return
+    if (!initData) { setVoiceError(t('AI Voice uchun Mini App’ni Telegram ichidan oching.')); return }
+    setVoiceError('')
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      const supportedType = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm', 'audio/ogg;codecs=opus']
+        .find(type => MediaRecorder.isTypeSupported(type))
+      const recorder = supportedType ? new MediaRecorder(stream, { mimeType: supportedType }) : new MediaRecorder(stream)
+      audioChunksRef.current = []
+      recorder.ondataavailable = event => { if (event.data.size > 0) audioChunksRef.current.push(event.data) }
+      recorder.onstop = () => {
+        void (async () => {
+          try {
+            const blob = new Blob(audioChunksRef.current, { type: recorder.mimeType || 'audio/webm' })
+            if (blob.size < 100) throw new Error(t('Yozuv juda qisqa yoki bo‘sh.'))
+            if (blob.size > 3 * 1024 * 1024) throw new Error(t('Yozuv 3 MB dan oshmasligi kerak.'))
+            const bytes = new Uint8Array(await blob.arrayBuffer())
+            let binary = ''
+            for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+              binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000))
+            }
+            const result = await postApi<{ transcript: string; credits: number }>('/api/transcribe', {
+              initData, audio: btoa(binary), contentType: (blob.type || 'audio/webm').split(';')[0],
+            })
+            setVoiceText(current => current.trim() ? current.trim() + '\n' + result.transcript : result.transcript)
+            setProfile(current => current ? { ...current, credits: result.credits } : current)
+            tg?.HapticFeedback?.notificationOccurred?.('success')
+          } catch (error) {
+            setVoiceError(localizedError(language, error))
+            tg?.HapticFeedback?.notificationOccurred?.('error')
+          } finally {
+            mediaStreamRef.current?.getTracks().forEach(track => track.stop())
+            mediaStreamRef.current = null
+            recorderRef.current = null
+            setRecording(false)
+            setTranscribeLoading(false)
+          }
+        })()
+      }
+      mediaStreamRef.current = stream
+      recorderRef.current = recorder
+      recorder.start()
+      setRecording(true)
+    } catch (error) {
+      setVoiceError(localizedError(language, error))
+      setRecording(false)
+    }
+  }
+
+  function stopTranscriptionRecording() {
+    const recorder = recorderRef.current
+    if (recorder?.state === 'recording') {
+      setTranscribeLoading(true)
+      recorder.stop()
+    }
+  }
+
   async function handleDocumentFile(event: ChangeEvent<HTMLInputElement>) {
     const file = event.currentTarget.files?.[0]
     event.currentTarget.value = ''
@@ -1316,6 +1387,8 @@ export default function App() {
       <div className="mb-3 flex items-center justify-between"><Status>{t('1 audio = 2 kredit')}</Status><span className="text-xs text-white/50">{profile ? formatCredits(profile.credits, language) : '—'}</span></div>
       <form onSubmit={createVoice} className="space-y-3">
         <p className="text-[10px] leading-4 text-white/40">{t('Ovoz NEURA AI tomonidan yaratiladi.')}</p>
+        <button type="button" onClick={recording ? stopTranscriptionRecording : startTranscriptionRecording} disabled={transcribeLoading} className="w-full rounded-xl border border-cyan-300/30 bg-cyan-300/10 px-4 py-3 text-sm font-medium text-cyan-100 disabled:opacity-40">{transcribeLoading ? t('Ovoz matnga aylantirilmoqda…') : recording ? t('Yozishni to‘xtatish') : t('Ovozdan matn olish')}</button>
+        <p className="text-[10px] leading-4 text-white/40">{t('Mikrofon orqali gapiring — matn shu maydonga qo‘shiladi. Transkripsiya 1 kredit.')}</p>
         <textarea value={voiceText} onChange={event => setVoiceText(event.target.value)} maxLength={3000} rows={5} placeholder={t('Ovozga aylantiriladigan matnni kiriting...')} className="w-full resize-none rounded-xl border border-white/10 bg-white/5 p-3 text-sm outline-none placeholder:text-white/30 focus:border-cyan-400/50" />
         <button disabled={voiceLoading || !voiceText.trim()} className="w-full rounded-xl bg-gradient-to-r from-cyan-400 to-teal-400 px-4 py-3 text-sm font-semibold text-black disabled:opacity-40">{voiceLoading ? t('Ovoz yaratilmoqda…') : t('Ovoz yaratish')}</button>
       </form>
