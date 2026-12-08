@@ -7,6 +7,11 @@ type Language = 'uz' | 'en' | 'ru'
 type ImageStyle = 'auto' | 'photo' | '3d' | 'anime' | 'illustration'
 const COPY: Record<Language, Record<string, string>> = {
   uz: {
+    'Appearance':'Ko‘rinish',
+    'Automatic':'Avtomatik',
+    'Light':'Yorug‘',
+    'Dark':'Qorong‘i',
+    'Automatic follows Telegram theme. Light and Dark override it.':'Avtomatik Telegram mavzusiga moslashadi. Yorug‘ va qorong‘i rejim uni almashtiradi.',
     'AI vosital':'AI vositalari',
     'AI Chat':'AI suhbat',
     'AI Image':'AI rasm',
@@ -31,6 +36,11 @@ const COPY: Record<Language, Record<string, string>> = {
     'Internetdan ishonchli ma’lumot topish':'Internetdan ishonchli ma’lumot topish',
   },
   en: {
+    'Appearance':'Appearance',
+    'Automatic':'Automatic',
+    'Light':'Light',
+    'Dark':'Dark',
+    'Automatic follows Telegram theme. Light and Dark override it.':'Automatic follows Telegram theme. Light and Dark override it.',
     'Orqaga':'Back',
     'Tariflar':'Plans',
     'Sozlamalar':'Settings',
@@ -268,6 +278,11 @@ const COPY: Record<Language, Record<string, string>> = {
     'kredit':'credits'
   },
   ru: {
+    'Appearance':'Внешний вид',
+    'Automatic':'Автоматически',
+    'Light':'Светлая',
+    'Dark':'Тёмная',
+    'Automatic follows Telegram theme. Light and Dark override it.':'Автоматически следует теме Telegram. Светлая и тёмная темы заменяют её.',
     'Orqaga':'Назад',
     'Tariflar':'Тарифы',
     'Sozlamalar':'Настройки',
@@ -621,6 +636,8 @@ export default function App() {
   const unsafeUser = tg?.initDataUnsafe?.user
   const [tab, setTab] = useState<Tab>('home')
   const [language, setLanguage] = useState<Language>(() => { const saved = window.localStorage.getItem('neura-language'); if (saved === 'en' || saved === 'ru' || saved === 'uz') return saved; const code = window.Telegram?.WebApp?.initDataUnsafe?.user?.language_code?.toLowerCase() ?? ''; return code.startsWith('ru') ? 'ru' : code.startsWith('en') ? 'en' : 'uz' })
+  const [themePreference, setThemePreference] = useState<'auto' | 'light' | 'dark'>(() => { const saved = window.localStorage.getItem('neura-theme'); return saved === 'light' || saved === 'dark' ? saved : 'auto' })
+  useEffect(() => { window.localStorage.setItem('neura-theme', themePreference) }, [themePreference])
   const t = (value: string) => translate(language, value)
   useEffect(() => { window.localStorage.setItem('neura-language', language); document.documentElement.lang = language; document.documentElement.dataset.language = language }, [language])
   const changeLanguage = (next: Language) => { tg?.HapticFeedback?.selectionChanged?.(); setLanguage(next) }
@@ -693,10 +710,20 @@ export default function App() {
     const applyTheme = () => {
       const params = tg?.themeParams ?? {}
       const root = document.documentElement
-      root.dataset.telegramTheme = tg?.colorScheme === 'light' ? 'light' : 'dark'
-      for (const [key, value] of Object.entries(params)) if (typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value)) root.style.setProperty('--tg-' + key.replaceAll('_','-'), value)
-      if (params.bg_color) tg?.setBackgroundColor?.(params.bg_color)
-      if (params.header_bg_color || params.bg_color) tg?.setHeaderColor?.(params.header_bg_color || params.bg_color || '#0b0b14')
+      const resolvedTheme = themePreference === 'auto' ? (tg?.colorScheme === 'light' ? 'light' : 'dark') : themePreference
+      root.dataset.telegramTheme = resolvedTheme
+      if (themePreference === 'auto') {
+        for (const [key, value] of Object.entries(params)) if (typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value)) root.style.setProperty('--tg-' + key.replaceAll('_','-'), value)
+        if (params.bg_color) tg?.setBackgroundColor?.(params.bg_color)
+        if (params.header_bg_color || params.bg_color) tg?.setHeaderColor?.(params.header_bg_color || params.bg_color || '#0b0b14')
+      } else {
+        const background = resolvedTheme === 'dark' ? '#0b0d12' : '#f5f6fa'
+        const foreground = resolvedTheme === 'dark' ? '#edf0f6' : '#182033'
+        root.style.setProperty('--tg-bg-color', background)
+        root.style.setProperty('--tg-text-color', foreground)
+        tg?.setBackgroundColor?.(background)
+        tg?.setHeaderColor?.(background)
+      }
     }
     applyTheme()
     tg?.onEvent?.('themeChanged', applyTheme)
@@ -706,7 +733,7 @@ export default function App() {
       .then(data => { if (!cancelled) { setProfile(data.user); setAuthError('') } })
       .catch(error => { if (!cancelled) setAuthError(localizedError(language, error)) })
     return () => { cancelled = true; tg?.offEvent?.('themeChanged', applyTheme) }
-  }, [initData, tg])
+  }, [initData, tg, themePreference])
 
   useEffect(() => {
     if (!initData) return
@@ -1264,6 +1291,7 @@ export default function App() {
     body = <div className="p-4">
       <div className="mb-5 flex items-center gap-3"><div className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-cyan-400 text-xl font-bold text-black">{userName[0]?.toUpperCase()}</div><div><p className="font-semibold">{userName}</p><p className="text-xs text-white/50">{profile?.username ? '@' + profile.username : unsafeUser?.username ? '@' + unsafeUser.username : t('Telegram foydalanuvchi')}</p></div></div>
       <div className="mb-4 grid grid-cols-2 gap-2"><div className={card + ' p-3'}><p className="text-xs text-white/45">{t('Tarif')}</p><p className="font-semibold">{profile?.plan ?? 'FREE'}</p></div><div className={card + ' p-3'}><p className="text-xs text-white/45">{t('Kredit')}</p><p className="font-semibold">{profile?.credits ?? '—'}</p></div></div>
+      <div className={card + ' mb-3 p-4'}><p className="mb-2 text-sm font-medium">{t('Appearance')}</p><div className="grid grid-cols-3 gap-2">{(['auto','light','dark'] as const).map(mode => <button key={mode} type="button" onClick={() => { haptic(); setThemePreference(mode) }} aria-pressed={themePreference === mode} className={'rounded-xl border px-2 py-2.5 text-xs font-semibold ' + (themePreference === mode ? 'border-cyan-300 bg-cyan-300/15 text-cyan-200' : 'border-white/10 bg-white/5 text-white/60')}>{t(mode === 'auto' ? 'Automatic' : mode === 'light' ? 'Light' : 'Dark')}</button>)}</div><p className="mt-2 text-[11px] leading-5 text-white/40">{t('Automatic follows Telegram theme. Light and Dark override it.')}</p></div>
       <div className={card + ' mb-3 p-4'}><p className="mb-2 text-sm font-medium">{t('Til')}</p><div className="grid grid-cols-3 gap-2">{(['en','ru','uz'] as Language[]).map(code => <button key={code} onClick={() => changeLanguage(code)} className={'rounded-xl border px-3 py-2 text-sm font-semibold ' + (language === code ? 'border-cyan-300 bg-cyan-300/15 text-cyan-200' : 'border-white/10 bg-white/5 text-white/60')}>{code.toUpperCase()}</button>)}</div></div><div className="space-y-2">{Object.entries(INFO).map(([key, value]) => <button key={key} onClick={() => setScreen(key)} className={card + ' flex w-full items-center justify-between px-4 py-3 text-sm active:opacity-70'}>{t(value.title)}<Icon name="next" size={16} /></button>)}</div>
     </div>
   }
