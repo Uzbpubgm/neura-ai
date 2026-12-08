@@ -126,3 +126,14 @@ body { overflow-x: hidden; }
   .neura-onboarding header { align-items: flex-start; }
   .neura-onboarding header > div:last-child { max-width: 100%; }
 }
+
+/* Consistent touch targets and narrow-screen content sizing */
+.neura-shell { width: 100%; max-width: 100vw; overflow-x: clip; }
+.neura-shell > * { min-width: 0; }
+.neura-shell textarea,
+.neura-shell input { box-sizing: border-box; max-width: 100%; }
+.neura-bottom-nav button { min-height: 44px; }
+@media (max-width: 380px) {
+  .neura-shell { font-size: 14px; }
+  .neura-bottom-nav button { padding-left: 2px; padding-right: 2px; }
+}
