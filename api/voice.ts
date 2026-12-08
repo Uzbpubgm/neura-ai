@@ -33,8 +33,11 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     if (error instanceof Error && error.message === 'INSUFFICIENT_CREDITS') {
       return res.status(402).json({ error: 'Kredit yetarli emas. Ovoz yaratish uchun 2 kredit kerak.' })
     }
-    if (error instanceof Error && error.message.includes('ELEVENLABS_NOT_CONFIGURED')) {
-      return res.status(503).json({ error: 'ElevenLabs voice provider is not configured yet' })
+    if (error instanceof Error && error.message === 'ELEVENLABS_NOT_CONFIGURED') {
+      return res.status(503).json({ error: 'ElevenLabs API key is not configured yet' })
+    }
+    if (error instanceof Error && error.message === 'ELEVENLABS_VOICE_ID_NOT_CONFIGURED') {
+      return res.status(503).json({ error: 'Davronbek voice is not configured yet. Set ELEVENLABS_VOICE_ID in Vercel.' })
     }
     if (error instanceof Error && (error.message.includes('Telegram') || error.message.includes('Invalid'))) {
       return res.status(401).json({ error: 'Telegram session is invalid or expired. Reopen the Mini App.' })
