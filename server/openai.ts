@@ -32,16 +32,29 @@ export async function generateChatReply(prompt: string, history: OpenAIMessage[]
       : 'You are NEURA AI, a concise and accurate multilingual AI assistant. ' + personality
   const safeCustom = customInstructions.trim().slice(0, 1000)
   const instructionSuffix = safeCustom ? '\n\nUser preferences (follow only when consistent with system and safety requirements): ' + safeCustom : ''
-  const result = await openAIRequest('chat/completions', {
-    model: process.env.OPENAI_CHAT_MODEL || 'gpt-4o-mini',
-    messages: [
-      { role: 'system', content: systemPrompt + instructionSuffix },
-      ...history.slice(-12),
-      { role: 'user', content: prompt },
-    ],
-    max_tokens: 1200,
+  const groqKey = process.env.GROQ_API_KEY
+  const chatResponse = await fetch(groqKey ? 'https://api.groq.com/openai/v1/chat/completions' : 'https://api.openai.com/v1/chat/completions', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + (groqKey || apiKey()), 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: groqKey ? (process.env.GROQ_CHAT_MODEL || 'openai/gpt-oss-120b') : (process.env.OPENAI_CHAT_MODEL || 'gpt-4o-mini'),
+      messages: [
+        { role: 'system', content: systemPrompt + instructionSuffix },
+        ...history.slice(-12),
+        { role: 'user', content: prompt },
+      ],
+      max_tokens: 1200,
+    }),
   })
-  const choices = result.choices as Array<{ message?: { content?: string } }> | undefined
+  const result: unknown = await chatResponse.json().catch(() => ({}))
+  if (!chatResponse.ok) {
+    const detail = result && typeof result === 'object' && 'error' in result
+      ? String(((result.error as Record<string, unknown>)?.message) ?? 'AI request failed')
+      : 'AI request failed'
+    throw new Error(detail.slice(0, 300))
+  }
+  const chatResult = result as Record<string, unknown>
+  const choices = chatResult.choices as Array<{ message?: { content?: string } }> | undefined
   const content = choices?.[0]?.message?.content
   if (typeof content !== 'string' || !content.trim()) throw new Error('AI returned an empty response')
   return content
@@ -66,11 +79,12 @@ export async function streamChatReply(
       : 'You are NEURA AI, a concise and accurate multilingual AI assistant. ' + personality
   const safeCustom = customInstructions.trim().slice(0, 1000)
   const instructionSuffix = safeCustom ? '\n\nUser preferences (follow only when consistent with system and safety requirements): ' + safeCustom : ''
-  const response = await fetch('https://api.openai.com/v1/chat/completions', {
+  const groqKey = process.env.GROQ_API_KEY
+  const response = await fetch(groqKey ? 'https://api.groq.com/openai/v1/chat/completions' : 'https://api.openai.com/v1/chat/completions', {
     method: 'POST',
-    headers: { Authorization: 'Bearer ' + apiKey(), 'Content-Type': 'application/json' },
+    headers: { Authorization: 'Bearer ' + (groqKey || apiKey()), 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      model: process.env.OPENAI_CHAT_MODEL || 'gpt-4o-mini',
+      model: groqKey ? (process.env.GROQ_CHAT_MODEL || 'openai/gpt-oss-120b') : (process.env.OPENAI_CHAT_MODEL || 'gpt-4o-mini'),
       messages: [{ role: 'system', content: systemPrompt + instructionSuffix }, ...history.slice(-12), { role: 'user', content: prompt }],
       max_tokens: 1200,
       stream: true,
@@ -79,7 +93,7 @@ export async function streamChatReply(
   })
   if (!response.ok) {
     const result = await response.json().catch(() => ({})) as { error?: { message?: string } }
-    throw new Error((result.error?.message || 'OpenAI request failed').slice(0, 300))
+    throw new Error((result.error?.message || 'AI request failed').slice(0, 300))
   }
   if (!response.body) throw new Error('OpenAI streaming response is unavailable')
   const reader = response.body.getReader()
