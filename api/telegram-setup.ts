@@ -13,7 +13,7 @@ button{padding:13px 18px;border:0;border-radius:10px;background:#7c5cff;color:wh
 p{line-height:1.5;color:#c7c7d4}#result{white-space:pre-wrap;margin-top:16px}
 </style></head>
 <body><main><h2>Telegram bot sozlamasi</h2>
-<p>Vercel → Settings → Environment Variables → Production bo‘limidagi TELEGRAM_WEBHOOK_SECRET2 qiymatini kiriting. Qiymat faqat shu so‘rov uchun ishlatiladi, sahifada saqlanmaydi va chatga yuborilmaydi. Bu amal bot webhook’i, /start, /app, /help buyruqlari va Mini App menyusini Production manziliga sozlaydi.</p>
+<p>Vercel → Settings → Environment Variables → Production bo‘limidagi TELEGRAM_WEBHOOK_SECRET2 qiymatini kiriting. Qiymat faqat shu so‘rov uchun ishlatiladi, sahifada saqlanmaydi va chatga yuborilmaydi. Bu amal bot webhook’i, /start, /app, /help, /support buyruqlari va Mini App menyusini Production manziliga sozlaydi.</p>
 <label for="secret">Webhook secret</label>
 <input id="secret" type="password" autocomplete="off" placeholder="Vercel’dagi secret qiymati">
 <button id="run">Telegram’ni sozlash</button><div id="result" role="status"></div>
@@ -89,6 +89,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         { command: 'start', description: 'NEURA AI botni boshlash' },
         { command: 'app', description: 'NEURA AI Mini App’ni ochish' },
         { command: 'help', description: 'Yordam va buyruqlar' },
+        { command: 'support', description: 'Support bilan bog‘lanish' },
       ],
     })
     await telegram(token, 'setChatMenuButton', {
