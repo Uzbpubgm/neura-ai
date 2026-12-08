@@ -135,7 +135,7 @@ export async function generateImage(prompt: string, size: '1024x1024' | '1024x15
   const response = await fetch('https://fal.run/fal-ai/flux/schnell', {
     method: 'POST',
     headers: { Authorization: 'Key ' + key, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ prompt, image_size: imageSize, num_inference_steps: 4, enable_safety_checker: true }),
+    body: JSON.stringify({ prompt, image_size: imageSize, num_inference_steps: 4, enable_safety_checker: true, output_format: 'png' }),
   })
   const result: unknown = await response.json().catch(() => ({}))
   if (!response.ok) {
@@ -147,7 +147,7 @@ export async function generateImage(prompt: string, size: '1024x1024' | '1024x15
   const url = first?.url
   if (typeof url !== 'string' || !url.startsWith('https://')) throw new Error('fal.ai returned an invalid image URL')
   const imageUrl = new URL(url)
-  if (!imageUrl.hostname.endsWith('fal.media')) throw new Error('fal.ai returned an unexpected image host')
+  if (imageUrl.hostname !== 'fal.media' && !imageUrl.hostname.endsWith('.fal.media')) throw new Error('fal.ai returned an unexpected image host')
   const imageResponse = await fetch(imageUrl)
   if (!imageResponse.ok) throw new Error('Could not download the generated image')
   const contentType = imageResponse.headers.get('content-type') || ''
