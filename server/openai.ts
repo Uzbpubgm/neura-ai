@@ -169,7 +169,7 @@ export async function generateSpeech(text: string): Promise<string> {
     headers: { 'xi-api-key': key, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
     body: JSON.stringify({
       text,
-      model_id: 'eleven_multilingual_v2',
+      model_id: 'eleven_v4',
       voice_settings: { stability: 0.5, similarity_boost: 0.75 },
     }),
   })
