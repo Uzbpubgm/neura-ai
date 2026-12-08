@@ -129,38 +129,79 @@ export async function streamChatReply(
 }
 
 export async function generateImage(prompt: string, size: '1024x1024' | '1024x1536' | '1536x1024' = '1024x1024'): Promise<string> {
-  const result = await openAIRequest('images/generations', {
-    model: process.env.OPENAI_IMAGE_MODEL || 'gpt-image-2',
-    prompt,
-    size,
-    quality: 'medium',
+  const key = process.env.FAL_KEY
+  if (!key) throw new Error('FAL_NOT_CONFIGURED')
+  const imageSize = size === '1024x1536' ? 'portrait_4_3' : size === '1536x1024' ? 'landscape_4_3' : 'square_hd'
+  const response = await fetch('https://fal.run/fal-ai/flux/schnell', {
+    method: 'POST',
+    headers: { Authorization: 'Key ' + key, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prompt, image_size: imageSize, num_inference_steps: 4, enable_safety_checker: true }),
   })
-  const data = result.data as Array<{ b64_json?: string }> | undefined
-  const image = data?.[0]?.b64_json
-  if (typeof image !== 'string' || image.length < 1000) throw new Error('Image provider returned an invalid image')
-  return image
+  const result: unknown = await response.json().catch(() => ({}))
+  if (!response.ok) {
+    const detail = result && typeof result === 'object' && 'detail' in result ? String(result.detail) : 'fal.ai image request failed'
+    throw new Error(detail.slice(0, 300))
+  }
+  const images = result && typeof result === 'object' && 'images' in result ? result.images : null
+  const first = Array.isArray(images) ? images[0] as Record<string, unknown> | undefined : undefined
+  const url = first?.url
+  if (typeof url !== 'string' || !url.startsWith('https://')) throw new Error('fal.ai returned an invalid image URL')
+  const imageUrl = new URL(url)
+  if (!imageUrl.hostname.endsWith('fal.media')) throw new Error('fal.ai returned an unexpected image host')
+  const imageResponse = await fetch(imageUrl)
+  if (!imageResponse.ok) throw new Error('Could not download the generated image')
+  const contentType = imageResponse.headers.get('content-type') || ''
+  if (!['image/png', 'image/jpeg', 'image/webp'].some(type => contentType.includes(type))) {
+    throw new Error('fal.ai returned an unsupported image format')
+  }
+  const bytes = Buffer.from(await imageResponse.arrayBuffer())
+  if (bytes.length < 1000 || bytes.length > 15 * 1024 * 1024) throw new Error('Generated image size is invalid')
+  return bytes.toString('base64')
 }
 
- 
 export async function generateSpeech(text: string): Promise<string> {
-  const response = await fetch('https://api.openai.com/v1/audio/speech', {
+  const key = process.env.ELEVENLABS_API_KEY
+  if (!key) throw new Error('ELEVENLABS_NOT_CONFIGURED')
+  const voiceId = process.env.ELEVENLABS_VOICE_ID || 'JBFqnCBsd6RMkjVDRZzb'
+  const response = await fetch('https://api.elevenlabs.io/v1/text-to-speech/' + encodeURIComponent(voiceId) + '?output_format=mp3_44100_128', {
     method: 'POST',
-    headers: { Authorization: 'Bearer ' + apiKey(), 'Content-Type': 'application/json' },
+    headers: { 'xi-api-key': key, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
     body: JSON.stringify({
-      model: process.env.OPENAI_TTS_MODEL || 'gpt-4o-mini-tts',
-      voice: process.env.OPENAI_TTS_VOICE || 'alloy',
-      input: text,
-      instructions: 'Speak naturally with a warm, calm and gently expressive tone. Match the language and meaning of the supplied text. Avoid exaggerated acting and keep the delivery age-appropriate.',
-      response_format: 'mp3',
+      text,
+      model_id: 'eleven_multilingual_v2',
+      voice_settings: { stability: 0.5, similarity_boost: 0.75 },
     }),
   })
   if (!response.ok) {
-    const error = await response.json().catch(() => ({})) as { error?: { message?: string } }
-    throw new Error((error.error?.message || 'Speech generation failed').slice(0, 300))
+    const error = await response.json().catch(() => ({})) as { detail?: { message?: string } | string }
+    const detail = typeof error.detail === 'string' ? error.detail : error.detail?.message
+    throw new Error((detail || 'ElevenLabs speech generation failed').slice(0, 300))
   }
   const bytes = Buffer.from(await response.arrayBuffer())
-  if (bytes.length < 1000) throw new Error('Speech provider returned an empty audio file')
+  if (bytes.length < 1000 || bytes.length > 15 * 1024 * 1024) throw new Error('Speech provider returned an invalid audio file')
   return bytes.toString('base64')
+}
+
+export async function generateTranscription(audio: Buffer, contentType: string): Promise<string> {
+  const key = process.env.DEEPGRAM_API_KEY
+  if (!key) throw new Error('DEEPGRAM_NOT_CONFIGURED')
+  const query = new URLSearchParams({ model: 'nova-3', smart_format: 'true', language: 'multi' })
+  const response = await fetch('https://api.deepgram.com/v1/listen?' + query.toString(), {
+    method: 'POST',
+    headers: { Authorization: 'Token ' + key, 'Content-Type': contentType },
+    body: new Uint8Array(audio),
+  })
+  const result: unknown = await response.json().catch(() => ({}))
+  if (!response.ok) {
+    const detail = result && typeof result === 'object' && 'err_msg' in result ? String(result.err_msg) : 'Deepgram transcription failed'
+    throw new Error(detail.slice(0, 300))
+  }
+  const results = result && typeof result === 'object' && 'results' in result ? result.results as Record<string, unknown> : undefined
+  const channels = Array.isArray(results?.channels) ? results.channels as Array<Record<string, unknown>> : []
+  const alternatives = Array.isArray(channels[0]?.alternatives) ? channels[0].alternatives as Array<Record<string, unknown>> : []
+  const transcript = alternatives[0]?.transcript
+  if (typeof transcript !== 'string' || !transcript.trim()) throw new Error('No speech was detected in the audio')
+  return transcript.trim().slice(0, 6000)
 }
 
 export type ResearchCitation = { title: string; url: string }
