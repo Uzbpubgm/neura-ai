@@ -26,7 +26,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     const credits = await reserveCredits(user.id, 5, 'image')
     reserved = true
     const image = await generateImage(finalPrompt, size)
-    const url = await storeMedia(user.id, Buffer.from(image, 'base64'), 'image/png', 'png')
+    const url = await storeMedia(user.id, Buffer.from(image.base64, 'base64'), image.contentType, image.extension)
     return res.status(200).json({ image: url, credits })
   } catch (error) {
     if (reserved && telegramId !== undefined) {
@@ -37,8 +37,8 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     if (error instanceof Error && error.message === 'INSUFFICIENT_CREDITS') {
       return res.status(402).json({ error: 'Kredit yetarli emas. Rasm yaratish uchun 5 kredit kerak.' })
     }
-    if (error instanceof Error && error.message.includes('FAL_NOT_CONFIGURED')) {
-      return res.status(503).json({ error: 'fal.ai image provider is not configured yet' })
+    if (error instanceof Error && error.message.includes('CLOUDFLARE_IMAGE_NOT_CONFIGURED')) {
+      return res.status(503).json({ error: 'Cloudflare Workers AI image provider is not configured yet' })
     }
     if (error instanceof Error && /exhausted balance|user is locked/i.test(error.message)) {
       return res.status(503).json({ error: 'IMAGE_PROVIDER_BALANCE_EMPTY' })
