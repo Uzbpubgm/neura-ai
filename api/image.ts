@@ -14,7 +14,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     if (typeof body.prompt !== 'string' || !body.prompt.trim() || body.prompt.length > 1500) {
       return res.status(400).json({ error: 'Image prompt must contain 1–1500 characters' })
     }
-    return res.status(503).json({ error: 'IMAGE_GENERATION_PAUSED' })
+    if (process.env.NEURA_IMAGE_GENERATION_ENABLED !== 'true') return res.status(503).json({ error: 'IMAGE_GENERATION_PAUSED' })
     const size = body.size === '1024x1536' || body.size === '1536x1024' ? body.size : '1024x1024'
     const style = body.style === 'photo' || body.style === '3d' || body.style === 'anime' || body.style === 'illustration' ? body.style : 'auto'
     const styleInstructions: Record<string, string> = { photo: 'photorealistic photography, natural lighting and realistic textures', '3d': 'polished 3D render with detailed materials and cinematic lighting', anime: 'high-quality anime illustration with expressive but age-appropriate character design', illustration: 'clean editorial illustration with refined shapes and balanced composition' }
