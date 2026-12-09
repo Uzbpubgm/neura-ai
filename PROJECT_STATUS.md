@@ -1,50 +1,57 @@
 # NEURA AI — PROJECT STATUS
 
-## Completed in branch restore-ui
+Last verified: 2026-12-09
 
-- Restored the Telegram Mini App dashboard interface.
-- Added Telegram Web App SDK bootstrap and mobile viewport handling.
-- Added server-side Telegram initData HMAC verification with expiry checks.
-- Added Supabase profile upsert and atomic credit reservation/refund functions.
-- Added backend endpoints for AI chat, image generation, text-to-speech, and chat history.
-- Added coding-assistant and pasted-text document-analysis modes.
-- Added the initial Supabase schema migration for Telegram users, usage ledger, and chat history.
-- Added a Telegram bot webhook for /start, /app, and /help.
-- Added a setup script to register bot commands and the Mini App menu button.
-- Added server environment-variable documentation.
-- Added TypeScript checks for API and private server modules.
+## Branches and deployments
 
-## Validation
+- Active working branch: `fix/clear-chat-history`.
+- Compared with `feature/chat-streaming`, the working branch is 7 commits ahead and 0 behind.
+- Latest verified code commit: `c1e60f699afd0b88ea1a98c2472061bcdec7e703`.
+- Preview deployment: `https://neura-fb4yksvpi-neura-ai3.vercel.app` — Vercel state `READY`; TypeScript and Vite build completed successfully. The only build warning observed was an unsupported npm `cache-dir` config entry; it did not fail the build.
+- GitHub commit status reports the Vercel check as successful.
+- Production domain `https://neura-ai-nu.vercel.app` still points to `feature/chat-streaming` commit `9390c662eeedbe128ddaa9ea3ecd27f3e2ec99bf`.
+- No Production deployment, promotion, or database migration was performed during this audit.
+- `restore-ui` is 65 commits behind `feature/chat-streaming`; do not merge it blindly.
 
-- Vercel Preview build completed successfully for the restore-ui branch.
-- TypeScript build and Vite production build completed.
-- Preview homepage returns HTTP 200.
-- API routes load and return HTTP 405 for GET requests, as expected for POST-only endpoints.
-- Production deployment and main branch have not been changed.
+## Verified application code
 
-## External setup still required
+- Telegram initData HMAC verification, expiry checks, and user upsert are implemented server-side.
+- `/api/history` supports read and clear actions. Clear verifies Telegram initData, checks project ownership when a project is selected, and deletes only the current user's messages in the selected project or general chat.
+- The frontend calls the clear endpoint and empties its message state only after the API succeeds. History is reloaded from Supabase when a chat is opened.
+- Chat history is not persisted in browser localStorage; localStorage is used for preferences such as language, theme, and response settings.
+- Standard chat uses Groq. ElevenLabs TTS and Deepgram Nova-3 transcription code paths are present.
+- Web Research (Tavily) and image generation (Cloudflare Workers AI) code paths exist but are intentionally paused and unconfigured.
+- The Telegram webhook code handles `/start`, `/app`, `/help`, `/support`, a persistent Start keyboard, and direct Mini App buttons.
 
-- No Preview environment variables are currently configured in Vercel.
-- Apply supabase/migrations/202612070001_initial_schema.sql to the intended Supabase project.
-- Configure TELEGRAM_BOT_TOKEN, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, and OPENAI_API_KEY in Vercel Preview settings.
-- Configure the optional OpenAI TTS model/voice variables if needed.
-- The Preview deployment is protected by Vercel SSO; a public HTTPS URL or an explicitly permitted access configuration is required before a Telegram bot can open it.
+## Supabase verification
 
-## Not implemented yet
+- Project status: `ACTIVE_HEALTHY`; PostgreSQL 17.
+- Tables present: `telegram_users`, `ai_usage`, `chat_messages`, and `projects`.
+- RLS is enabled on all four application tables.
+- `chat_messages` has `project_id` and `citations`; `projects` has `is_pinned` and `is_archived`.
+- Private storage bucket `neura-media` exists with a 20 MiB bucket limit. Server upload validation is stricter at 15 MiB; signed media URLs expire after 7 days.
+- Credit functions are executable by `service_role`; `anon` and `authenticated` cannot execute them.
+- Security checks returned no warning/critical findings. Informational checks note that exposed tables have no RLS policies (intentional server-only access) and two indexes are currently unused; do not remove them without query-usage evidence.
+- The live migration ledger reports three applied migrations. The repository contains five migration SQL files with historical names that do not map one-to-one to the live ledger. Reconcile migration history before applying any SQL; do not replay files blindly.
 
-- Video generation provider integration.
-- Audio transcription and voice input.
-- PDF/DOCX file upload and parsing (document mode currently accepts pasted text).
-- Telegram Stars payments, subscription enforcement, and refunds.
-- Referral links and reward logic.
-- Public Telegram webhook URL and end-to-end bot command verification (route and setup script are implemented; Vercel SSO currently blocks direct Telegram access to the Preview URL).
-- Production deployment and merge to main.
+## Preview environment
 
-## Next steps
+- The `fix/clear-chat-history` branch has a branch-scoped `SUPABASE_URL`.
+- General Preview configuration includes the server-side Supabase service-role key, Telegram bot token, webhook secret, Groq key, ElevenLabs key/voice ID, and Deepgram key.
+- `TELEGRAM_MINI_APP_URL` and `TELEGRAM_WEBHOOK_URL` are configured for Production and the old `restore-ui` Preview branch, not for `fix/clear-chat-history`. Do not point the live bot webhook at this Preview deployment.
+- Tavily and Cloudflare credentials are absent by design while those integrations are paused.
 
-1. Connect the Supabase project and apply the migration.
-2. Add the server-side Preview environment variables in Vercel.
-3. Test Telegram authentication, chat, image, voice, credits, and saved history end-to-end.
-4. Select and integrate a video provider.
-5. Add file-based document processing and Telegram bot commands.
-6. Open and review a pull request before any production merge.
+## Not yet verified
+
+- Real Telegram end-to-end authentication and chat-history deletion. No real user initData was used for testing, and the shared Supabase database was not modified with synthetic test users.
+- Live Groq, ElevenLabs, and Deepgram provider calls. No paid provider requests were made.
+- Current Telegram webhook status, BotFather command list, and Mini App menu button. Code exists, but live Telegram state has not been independently verified.
+- Full Android device QA, responsive/accessibility audit, and exhaustive UZ/EN/RU copy review.
+- PDF/DOCX parsing, video generation, Telegram Stars payments, subscriptions, and referral rewards.
+
+## CI and release gates
+
+- The Vercel build check is successful for the verified Preview commit.
+- The GitHub Actions workflow currently runs lint and the TypeScript/Vite build; its branch filters must include `fix/clear-chat-history` for push validation on this branch.
+- No dedicated automated API integration test suite is present.
+- Do not merge or promote this branch to Production until Telegram auth, history clear, credit accounting, provider paths, and mobile QA have been tested.
