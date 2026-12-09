@@ -647,6 +647,7 @@ function formatCredits(value: number, language: Language): string {
 
 function localizedError(language: Language, error: unknown): string {
   const message = error instanceof Error ? error.message : ''
+  if (/image_generation_paused|web_research_paused/i.test(message)) return translate(language, 'Bu xizmat hozircha vaqtincha to‘xtatilgan.')
   if (/insufficient_credits|not enough credits|kredit yetarli|credit/i.test(message)) return translate(language, 'Kredit yetarli emas. Tarifni yangilang yoki kredit oling.')
   if (/telegram|authentication|auth/i.test(message)) return translate(language, 'Autentifikatsiya xatosi')
   if (/image_provider_balance_empty|exhausted balance|user is locked/i.test(message)) return translate(language, 'Rasm yaratish provayderida balans tugagan. Xizmat vaqtincha ishlamayapti.')
