@@ -82,7 +82,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       uz: {
         open: '🚀 NEURA AI',
         start: '👋 Salom! NEURA AI’ga xush kelibsiz.\n🤖 AI vositalari — bir joyda.\n🚀 /app — ilovani ochish\nℹ️ /help — yordam',
-        app: '🚀 NEURA AI\n💬 AI Chat — savol-javob\n🎨 AI Image — rasm yaratish\n🎙️ AI Voice — matnni ovozga aylantirish\n📄 AI Documents — matn tahlili\n💻 AI Coding — kod yozish\n👇 Ilovani ochish uchun tugmani bosing.',
+        app: '🚀 NEURA AI\n💬 AI Chat — savol-javob\n🎨 AI Image — vaqtincha to‘xtatilgan\n🎙️ AI Voice — matnni ovozga aylantirish\n📄 AI Documents — matn tahlili\n💻 AI Coding — kod yozish\n👇 Ilovani ochish uchun tugmani bosing.',
         help: 'ℹ️ Buyruqlar:\n/start — boshlash\n/app — ilovani ochish\n/help — yordam\n/support — qo‘llab-quvvatlash',
         support: '🛟 Support xizmati tez orada ishga tushadi.',
         unknown: '❔ Buyruq topilmadi. /start, /app, /help yoki /support dan foydalaning.'
@@ -90,7 +90,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       en: {
         open: '🚀 NEURA AI',
         start: '👋 Welcome to NEURA AI!\n🤖 AI tools in one place.\n🚀 /app — open the app\nℹ️ /help — help',
-        app: '🚀 NEURA AI\n💬 AI Chat — ask anything\n🎨 AI Image — create images\n🎙️ AI Voice — text to speech\n📄 AI Documents — analyze text\n💻 AI Coding — write code\n👇 Tap below to open the app.',
+        app: '🚀 NEURA AI\n💬 AI Chat — ask anything\n🎨 AI Image — temporarily paused\n🎙️ AI Voice — text to speech\n📄 AI Documents — analyze text\n💻 AI Coding — write code\n👇 Tap below to open the app.',
         help: 'ℹ️ Commands:\n/start — get started\n/app — open the app\n/help — help\n/support — support',
         support: '🛟 Support is coming soon.',
         unknown: '❔ Command not found. Try /start, /app, /help or /support.'
@@ -98,7 +98,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       ru: {
         open: '🚀 NEURA AI',
         start: '👋 Добро пожаловать в NEURA AI!\n🤖 AI-инструменты в одном месте.\n🚀 /app — открыть приложение\nℹ️ /help — помощь',
-        app: '🚀 NEURA AI\n💬 AI Chat — вопросы и ответы\n🎨 AI Image — создание изображений\n🎙️ AI Voice — озвучка текста\n📄 AI Documents — анализ текста\n💻 AI Coding — написание кода\n👇 Нажмите кнопку ниже.',
+        app: '🚀 NEURA AI\n💬 AI Chat — вопросы и ответы\n🎨 AI Image — временно приостановлено\n🎙️ AI Voice — озвучка текста\n📄 AI Documents — анализ текста\n💻 AI Coding — написание кода\n👇 Нажмите кнопку ниже.',
         help: 'ℹ️ Команды:\n/start — начать\n/app — открыть приложение\n/help — помощь\n/support — поддержка',
         support: '🛟 Поддержка скоро появится.',
         unknown: '❔ Команда не найдена. Используйте /start, /app, /help или /support.'
