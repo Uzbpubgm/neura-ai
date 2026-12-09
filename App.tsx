@@ -1030,7 +1030,7 @@ export default function App() {
     if (chatMode === 'research') {
       setMessages([...previous, { role: 'user', content: prompt }])
       try {
-        const result = await postApi<{ reply: string; credits: number; citations?: Citation[] }>('/api/chat', { initData, prompt, history: previous, projectId: activeProjectId, mode: chatMode, language, truncateFromMessageId })
+        const result = await postApi<{ reply: string; credits: number; citations?: Citation[] }>('/api/chat', { initData, prompt, history: contextEnabled ? previous : [], projectId: activeProjectId, mode: chatMode, language, truncateFromMessageId })
         setMessages(current => [...current, { role: 'assistant', content: result.reply, citations: result.citations ?? [] }])
         const refreshedHistory = await postApi<{ messages: Message[] }>('/api/history', { initData, projectId: activeProjectId })
         setMessages(refreshedHistory.messages ?? [])
