@@ -5,10 +5,12 @@ on:
     branches:
       - restore-ui
       - feature/chat-streaming
+      - fix/clear-chat-history
   pull_request:
     branches:
       - restore-ui
       - feature/chat-streaming
+      - fix/clear-chat-history
 
 permissions:
   contents: read
