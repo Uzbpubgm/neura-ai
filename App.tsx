@@ -213,6 +213,9 @@ const COPY: Record<Language, Record<string, string>> = {
     "Faol loyihalar yo‘q": "No active projects",
     "Baza migratsiyasi kerak": "Database migration required. Apply the project management migration first.",
     "Chatni eksport qilish": "Export chat",
+    "Tarixni tozalash": "Clear history",
+    "Chat tarixini butunlay o‘chirishni tasdiqlaysizmi?": "Permanently delete this chat history?",
+    "Chat tarixi tozalandi": "Chat history cleared",
     "Yangilangan:": "Updated:",
     "Yangi loyiha nomi...": "New project name...",
     "Loyihani va uning chat tarixini o‘chirishni tasdiqlaysizmi?": "Delete this project and its chat history?",
@@ -485,6 +488,9 @@ const COPY: Record<Language, Record<string, string>> = {
     "Faol loyihalar yo‘q": "Нет активных проектов",
     "Baza migratsiyasi kerak": "Требуется миграция базы данных. Сначала примените миграцию управления проектами.",
     "Chatni eksport qilish": "Экспорт чата",
+    "Tarixni tozalash": "Очистить историю",
+    "Chat tarixini butunlay o‘chirishni tasdiqlaysizmi?": "Полностью удалить историю этого чата?",
+    "Chat tarixi tozalandi": "История чата очищена",
     "Yangilangan:": "Обновлено:",
     "Yangi loyiha nomi...": "Название нового проекта...",
     "Loyihani va uning chat tarixini o‘chirishni tasdiqlaysizmi?": "Удалить проект и историю его чатов?",
@@ -944,6 +950,25 @@ export default function App() {
     URL.revokeObjectURL(url)
   }
 
+  async function clearChatHistory() {
+    if (!initData || chatLoading || projectBusy || messages.length === 0) return
+    if (!window.confirm(t('Chat tarixini butunlay o‘chirishni tasdiqlaysizmi?'))) return
+    setProjectBusy(true)
+    setChatError('')
+    try {
+      await postApi<{ deleted: number }>('/api/history', { initData, projectId: activeProjectId, action: 'clear' })
+      setMessages([])
+      setChatSearch('')
+      setHistoryLoaded(true)
+      tg?.HapticFeedback?.notificationOccurred?.('success')
+    } catch (error) {
+      setChatError(localizedError(language, error))
+      tg?.HapticFeedback?.notificationOccurred?.('error')
+    } finally {
+      setProjectBusy(false)
+    }
+  }
+
   async function createProject(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const name = projectName.trim()
@@ -1357,7 +1382,10 @@ export default function App() {
   if (screen === 'chat') {
     body = <Screen backLabel={t('Orqaga')} title={activeProjectId ? activeProjectName : t('Umumiy chat')} onBack={() => setScreen(null)}>
       <div className="mb-3 flex items-center justify-between"><Status>{chatMode === 'research' ? t('Web Research = 2 kredit') : t('1 xabar = 1 kredit')}</Status><span className="text-xs text-white/50">{profile ? formatCredits(profile.credits, language) : '—'}</span></div>
-      <div className="mb-3 flex justify-end"><button type="button" onClick={exportChat} disabled={!messages.length} className="rounded-lg border border-white/10 bg-white/[.04] px-3 py-1.5 text-[11px] text-cyan-100 disabled:opacity-30">{t('Chatni eksport qilish')}</button></div>
+      <div className="mb-3 flex flex-wrap justify-end gap-2">
+        <button type="button" onClick={exportChat} disabled={!messages.length} className="rounded-lg border border-white/10 bg-white/[.04] px-3 py-1.5 text-[11px] text-cyan-100 disabled:opacity-30">{t('Chatni eksport qilish')}</button>
+        <button type="button" onClick={() => void clearChatHistory()} disabled={!messages.length || chatLoading || projectBusy || !initData} className="rounded-lg border border-red-400/20 bg-red-400/[.06] px-3 py-1.5 text-[11px] text-red-200 disabled:opacity-30">{projectBusy ? '…' : t('Tarixni tozalash')}</button>
+      </div>
       <div className="mb-3 grid grid-cols-2 gap-2 rounded-xl border border-white/10 bg-black/20 p-1">
         <button type="button" onClick={() => setChatMode('chat')} aria-pressed={chatMode === 'chat'} className={'rounded-lg px-3 py-2 text-xs font-medium transition ' + (chatMode === 'chat' ? 'bg-violet-500/25 text-white' : 'text-white/45')}>{t('Oddiy chat')}</button>
         <button type="button" onClick={() => setChatMode('research')} aria-pressed={chatMode === 'research'} className={'rounded-lg px-3 py-2 text-xs font-medium transition ' + (chatMode === 'research' ? 'bg-cyan-400/20 text-cyan-100' : 'text-white/45')}>{t('Web Research')}</button>
