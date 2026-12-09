@@ -12,15 +12,10 @@ async function sendTelegramMessage(chatId: number, text: string, url: string, bu
   const token = process.env.TELEGRAM_BOT_TOKEN2 || process.env.TELEGRAM_BOT_TOKEN
   if (!token) throw new Error('TELEGRAM_BOT_TOKEN is not configured')
 
-  // Use one persistent Mini App button in the bottom keyboard.
-  // This replaces any older keyboard (including the old Start + app layout)
-  // and avoids a second inline button below each bot reply.
+  // Keep the welcome text and Mini App launch button together in one message.
+  // The persistent Telegram chat-menu button is configured separately.
   const replyMarkup = {
-    keyboard: [[{ text: buttonText, web_app: { url } }]],
-    is_persistent: true,
-    resize_keyboard: true,
-    one_time_keyboard: false,
-    input_field_placeholder: 'NEURA AI ilovasini ochish yoki xabar yozish…',
+    inline_keyboard: [[{ text: buttonText, web_app: { url } }]],
   }
 
   const response = await fetch('https://api.telegram.org/bot' + token + '/sendMessage', {
@@ -59,24 +54,24 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     const messages = {
       uz: {
         open: '🚀 NEURA AI',
-        start: '👋 Salom! NEURA AI’ga xush kelibsiz.\n🤖 AI vositalari — bir joyda.\n🚀 /app — ilovani ochish\nℹ️ /help — yordam',
-        app: '🚀 NEURA AI\n💬 AI Chat — savol-javob\n🎨 AI Image — rasm yaratish\n🎙️ AI Voice — matnni ovozga aylantirish\n📄 AI Documents — matn tahlili\n💻 AI Coding — kod yozish\n👇 Ilovani ochish uchun tugmani bosing.',
+        start: '👋 NEURA AI’ga xush kelibsiz!\n\n🤖 Sun’iy intellekt imkoniyatlari — bitta ilovada.\n💬 AI Chat  ·  🎨 AI Image  ·  🎙️ AI Voice\n📄 AI Documents  ·  💻 AI Coding\n\n👇 Boshlash uchun tugmani bosing.',
+        app: '🚀 NEURA AI\n\n💬 AI Chat — savol-javob\n🎨 AI Image — rasm yaratish\n🎙️ AI Voice — matnni ovozga aylantirish\n📄 AI Documents — matn tahlili\n💻 AI Coding — kod yozish\n\n👇 Ilovani ochish uchun tugmani bosing.',
         help: 'ℹ️ Buyruqlar:\n/start — boshlash\n/app — ilovani ochish\n/help — yordam\n/support — qo‘llab-quvvatlash',
         support: '🛟 Support xizmati tez orada ishga tushadi.',
         unknown: '❔ Buyruq topilmadi. /start, /app, /help yoki /support dan foydalaning.'
       },
       en: {
         open: '🚀 NEURA AI',
-        start: '👋 Welcome to NEURA AI!\n🤖 AI tools in one place.\n🚀 /app — open the app\nℹ️ /help — help',
-        app: '🚀 NEURA AI\n💬 AI Chat — ask anything\n🎨 AI Image — create images\n🎙️ AI Voice — text to speech\n📄 AI Documents — analyze text\n💻 AI Coding — write code\n👇 Tap below to open the app.',
+        start: '👋 Welcome to NEURA AI!\n\n🤖 Powerful AI tools in one app.\n💬 AI Chat  ·  🎨 AI Image  ·  🎙️ AI Voice\n📄 AI Documents  ·  💻 AI Coding\n\n👇 Tap the button to get started.',
+        app: '🚀 NEURA AI\n\n💬 AI Chat — ask anything\n🎨 AI Image — create images\n🎙️ AI Voice — text to speech\n📄 AI Documents — analyze text\n💻 AI Coding — write code\n\n👇 Tap below to open the app.',
         help: 'ℹ️ Commands:\n/start — get started\n/app — open the app\n/help — help\n/support — support',
         support: '🛟 Support is coming soon.',
         unknown: '❔ Command not found. Try /start, /app, /help or /support.'
       },
       ru: {
         open: '🚀 NEURA AI',
-        start: '👋 Добро пожаловать в NEURA AI!\n🤖 AI-инструменты в одном месте.\n🚀 /app — открыть приложение\nℹ️ /help — помощь',
-        app: '🚀 NEURA AI\n💬 AI Chat — вопросы и ответы\n🎨 AI Image — создание изображений\n🎙️ AI Voice — озвучка текста\n📄 AI Documents — анализ текста\n💻 AI Coding — написание кода\n👇 Нажмите кнопку ниже.',
+        start: '👋 Добро пожаловать в NEURA AI!\n\n🤖 Мощные AI-инструменты в одном приложении.\n💬 AI Chat  ·  🎨 AI Image  ·  🎙️ AI Voice\n📄 AI Documents  ·  💻 AI Coding\n\n👇 Нажмите кнопку, чтобы начать.',
+        app: '🚀 NEURA AI\n\n💬 AI Chat — вопросы и ответы\n🎨 AI Image — создание изображений\n🎙️ AI Voice — озвучка текста\n📄 AI Documents — анализ текста\n💻 AI Coding — написание кода\n\n👇 Нажмите кнопку ниже.',
         help: 'ℹ️ Команды:\n/start — начать\n/app — открыть приложение\n/help — помощь\n/support — поддержка',
         support: '🛟 Поддержка скоро появится.',
         unknown: '❔ Команда не найдена. Используйте /start, /app, /help или /support.'
