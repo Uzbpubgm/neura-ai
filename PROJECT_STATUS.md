@@ -5,10 +5,12 @@ Last verified: 2026-12-09
 ## Branches and deployments
 
 - Active working branch: `fix/clear-chat-history`.
-- Compared with `feature/chat-streaming`, the working branch is 7 commits ahead and 0 behind.
-- Latest verified code commit: `c1e60f699afd0b88ea1a98c2472061bcdec7e703`.
-- Preview deployment: `https://neura-fb4yksvpi-neura-ai3.vercel.app` — Vercel state `READY`; TypeScript and Vite build completed successfully. The only build warning observed was an unsupported npm `cache-dir` config entry; it did not fail the build.
-- GitHub commit status reports the Vercel check as successful.
+- Compared with `feature/chat-streaming`, the working branch is 13 commits ahead and 0 behind.
+- Latest branch commit: `a4ac7a6c7907d5dcead5a8cb442fcc2c412f94cb` (documentation and roadmap refresh).
+- Latest application-code commit: `c1e60f699afd0b88ea1a98c2472061bcdec7e703`.
+- Latest Preview deployment: `https://neura-jxb0qxbqw-neura-ai3.vercel.app` — Vercel state `READY`; TypeScript and Vite build completed successfully.
+- GitHub Actions run `48306064942` completed successfully: dependency installation, lint, and TypeScript/Vite build all passed.
+- The build emits a non-blocking npm warning for an unsupported `cache-dir` config entry.
 - Production domain `https://neura-ai-nu.vercel.app` still points to `feature/chat-streaming` commit `9390c662eeedbe128ddaa9ea3ecd27f3e2ec99bf`.
 - No Production deployment, promotion, or database migration was performed during this audit.
 - `restore-ui` is 65 commits behind `feature/chat-streaming`; do not merge it blindly.
@@ -51,7 +53,7 @@ Last verified: 2026-12-09
 
 ## CI and release gates
 
-- The Vercel build check is successful for the verified Preview commit.
-- The GitHub Actions workflow currently runs lint and the TypeScript/Vite build; its branch filters must include `fix/clear-chat-history` for push validation on this branch.
+- The GitHub Actions workflow now includes `fix/clear-chat-history` for push and pull-request checks.
+- The latest CI run passed dependency installation, lint, and the TypeScript/Vite build.
 - No dedicated automated API integration test suite is present.
 - Do not merge or promote this branch to Production until Telegram auth, history clear, credit accounting, provider paths, and mobile QA have been tested.
