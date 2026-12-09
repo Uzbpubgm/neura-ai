@@ -20,15 +20,15 @@ NEURA AI is a Telegram Mini App built with React, TypeScript, Vite, Vercel Funct
 - Web Research is implemented with Tavily search and Groq synthesis, but is paused until Tavily is explicitly resumed and configured.
 - Image generation is implemented with Cloudflare Workers AI, but is paused until Cloudflare is explicitly resumed and configured.
 
-Do not run paid provider tests or configure paused providers without a separate decision. The current branch returns a clear not-configured response for these paused paths.
+Do not run paid provider tests or configure paused providers without a separate decision. Both API routes are disabled by default and return a 503 response before reserving credits. They proceed only when `NEURA_WEB_RESEARCH_ENABLED=true` or `NEURA_IMAGE_GENERATION_ENABLED=true` is explicitly configured server-side. The Mini App marks both features as temporarily paused.
 
 ## Branch and deployment status
 
 - Working branch: `fix/clear-chat-history`.
-- Latest verified Preview build before documentation refresh: commit `c1e60f6`, Vercel state `READY`.
+- Latest verified Preview build: commit `675a0b4`, Vercel state `READY`; GitHub Actions lint and TypeScript/Vite build passed.
 - Production still points to `feature/chat-streaming` commit `9390c66`; no Production deployment or promotion has been performed for this branch.
 - `restore-ui` is substantially behind `feature/chat-streaming`; do not merge it without a deliberate reconciliation.
-- Telegram `/start`, `/app`, `/help`, and `/support` handlers and app-opening buttons exist in code. Live webhook, BotFather command/menu state, and end-to-end Mini App authentication still require verification.
+- Telegram `/start`, `/app`, `/help`, and `/support` handlers and app-opening buttons exist in code. Web App buttons are only sent in private chats, consistent with Telegram's Bot API. Live webhook, BotFather command/menu state, and end-to-end Mini App authentication still require verification.
 
 ## Supabase and migrations
 
