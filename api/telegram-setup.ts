@@ -48,6 +48,12 @@ async function telegram(token: string, method: string, payload: Record<string, u
 }
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
+  // Preview deployments may share the production Telegram bot token. Never let a Preview
+  // setup page replace the live bot webhook or menu button with a temporary Preview URL.
+  if (process.env.VERCEL_ENV !== 'production') {
+    return res.status(403).json({ error: 'Telegram bot setup is disabled outside the Production deployment.' })
+  }
+
   const appUrl = process.env.TELEGRAM_MINI_APP_URL
   if (!appUrl) return res.status(503).json({ error: 'Mini App URL is not configured' })
 
