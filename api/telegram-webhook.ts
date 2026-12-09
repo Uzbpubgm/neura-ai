@@ -12,10 +12,15 @@ async function sendTelegramMessage(chatId: number, text: string, url: string, bu
   const token = process.env.TELEGRAM_BOT_TOKEN2 || process.env.TELEGRAM_BOT_TOKEN
   if (!token) throw new Error('TELEGRAM_BOT_TOKEN is not configured')
 
-  // Keep the response and its Mini App action together in one message.
-  // The separate chat-menu button remains available without a duplicate reply keyboard.
+  // Use one persistent Mini App button in the bottom keyboard.
+  // This replaces any older keyboard (including the old Start + app layout)
+  // and avoids a second inline button below each bot reply.
   const replyMarkup = {
-    inline_keyboard: [[{ text: buttonText, web_app: { url } }]],
+    keyboard: [[{ text: buttonText, web_app: { url } }]],
+    is_persistent: true,
+    resize_keyboard: true,
+    one_time_keyboard: false,
+    input_field_placeholder: 'NEURA AI ilovasini ochish yoki xabar yozish…',
   }
 
   const response = await fetch('https://api.telegram.org/bot' + token + '/sendMessage', {
