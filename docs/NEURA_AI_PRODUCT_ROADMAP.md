@@ -14,7 +14,7 @@ Do not copy competitors' branding or layouts. Learn from interaction patterns, t
 
 The current working branch includes Telegram Mini App authentication, Supabase profiles and credits, Groq-powered chat, streaming and message actions, Uzbek/English/Russian localization, Telegram theme adaptation, private media storage, ElevenLabs text-to-speech, Deepgram Nova-3 transcription, saved chat history, and isolated project workspaces.
 
-Web Research (Tavily) and image generation (Cloudflare Workers AI) have code paths but are intentionally paused. TXT/Markdown/CSV upload and pasted-text analysis are available; PDF/DOCX parsing is not implemented. Video generation, Telegram Stars payments, subscriptions, and referral rewards remain unimplemented.
+Web Research (Tavily) and image generation (Cloudflare Workers AI) have code paths but are intentionally paused. Their server routes are default-off, return before credit reservation, and require explicit server-side enable flags to resume; the Mini App labels both as paused. TXT/Markdown/CSV upload and pasted-text analysis are available; PDF/DOCX parsing is not implemented. Video generation, Telegram Stars payments, subscriptions, and referral rewards remain unimplemented.
 
 The latest Preview build for the working branch completed successfully, but authenticated Telegram end-to-end flows and live provider calls remain unverified. Production remains on the older `feature/chat-streaming` deployment.
 
