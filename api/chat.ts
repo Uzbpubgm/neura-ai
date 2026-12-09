@@ -1,6 +1,6 @@
 import { readJsonBody, requirePost, serverError, type ApiRequest, type ApiResponse } from '../server/types.js'
 import { database, refundCredits, reserveCredits, upsertTelegramUser } from '../server/database.js'
-import { generateChatReply, generateWebResearch, streamChatReply } from '../server/openai.js'
+import { generateChatReply, generateWebResearch, streamChatReply } from '../server/providers.js'
 import { verifyTelegramInitData } from '../server/telegram.js'
 
 type HistoryItem = { role: 'user' | 'assistant'; content: string }
@@ -167,7 +167,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       return
     }
     if (error instanceof Error && error.message === 'INSUFFICIENT_CREDITS') return res.status(402).json({ error: 'Kredit yetarli emas. Tarifni yangilang yoki kredit oling.' })
-    if (error instanceof Error && error.message.includes('OPENAI_NOT_CONFIGURED')) return res.status(503).json({ error: 'AI provider is not configured yet' })
+    if (error instanceof Error && error.message.includes('GROQ_NOT_CONFIGURED')) return res.status(503).json({ error: 'AI provider is not configured yet' })
     if (error instanceof Error && (error.message.includes('Telegram') || error.message.includes('Invalid'))) {
       return res.status(401).json({ error: 'Telegram session is invalid or expired. Reopen the Mini App.' })
     }
