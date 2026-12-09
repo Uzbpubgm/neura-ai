@@ -10,16 +10,16 @@ Build NEURA AI as a fast, dependable, multilingual AI workspace that feels nativ
 
 Do not copy competitors' branding or layouts. Learn from interaction patterns, then implement a distinct NEURA design system.
 
-## Verified implementation inventory
+## Current implementation inventory
 
 The current code includes:
 
 - Telegram Mini App bootstrap and server-side signed `initData` verification with freshness checks.
 - Supabase-backed Telegram profiles, credit reservation/refund, saved chat history, and isolated project workspaces.
-- Streaming AI chat with Stop handling, retry/edit flows, and message utilities.
-- Optional Groq chat provider with OpenAI Chat Completions fallback.
-- OpenAI Responses API web research with extracted source links and citations.
-- fal.ai image generation, ElevenLabs text-to-speech, and Deepgram speech transcription.
+- Groq-powered AI chat with streaming and Stop handling.
+- Groq built-in browser search for Web Research; source citations are enabled, and the response is asked to provide direct Markdown links for sources actually used.
+- Cloudflare Workers AI FLUX.1 [schnell] image generation.
+- ElevenLabs text-to-speech and Deepgram speech transcription.
 - Uzbek, English, and Russian interface language support.
 - Telegram theme adaptation, native BackButton/haptics, and safe-area-aware mobile layout.
 - TXT/Markdown/CSV browser-side text analysis with size and character limits; no PDF/DOCX extraction pipeline yet.
@@ -28,14 +28,17 @@ The current code includes:
 
 Provider calls depend on their corresponding Vercel environment variables. A code path existing does not prove that the provider key, account quota, model access, or real Telegram client flow has been configured and tested.
 
+## Provider migration
+
+The application provider layer is being standardized on Groq for chat/research and Cloudflare Workers AI for image generation. OpenAI API and fal.ai are being removed from the application runtime. Voice remains on ElevenLabs and Deepgram for now.
+
 ## Current release state
 
 - Active branch: `design/telegram-workspace-refresh`.
-- Latest recorded Preview deployment: READY on commit `d95859e`.
-- GitHub Actions quality workflow: successful on that commit.
-- Latest 30-minute Preview runtime-log query: no logs returned. This is not proof of zero errors; the Hobby plan's runtime-log retention is limited and no real user traffic may have occurred.
+- Provider migration code is in progress; the latest commit must pass CI and Vercel Preview before it is treated as deployable.
 - Production remains unchanged.
 - Telegram Android end-to-end testing, provider smoke tests, and database migration state still require explicit verification.
+- Vercel Hobby runtime-log retention is limited; an empty log query is not proof that no errors occurred.
 
 ## Product principles
 
@@ -108,9 +111,8 @@ Before calling a feature ready:
 
 ## Provider and configuration map
 
-- OpenAI: Web Research and fallback chat.
-- Groq: optional primary chat provider when `GROQ_API_KEY` is configured.
-- fal.ai: image generation (`FAL_KEY`).
+- Groq: chat and built-in browser search. Uses `GROQ_API_KEY`; the browser-search path requires a supported GPT-OSS model.
+- Cloudflare Workers AI: FLUX.1 [schnell] image generation. Uses `CLOUDFLARE_API_TOKEN` with Workers AI Write permission and `CLOUDFLARE_ACCOUNT_ID`.
 - ElevenLabs: text-to-speech (`ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`).
 - Deepgram: speech transcription (`DEEPGRAM_API_KEY`).
 - Supabase: profiles, credits, chat history, projects, and private media storage.
@@ -121,12 +123,11 @@ Do not paste credentials into chat or commit them. Configure secrets only in the
 
 ## Research sources
 
+- Groq browser search: https://console.groq.com/docs/tool-use/built-in-tools/browser-search
+- Cloudflare Workers AI FLUX.1 [schnell]: https://developers.cloudflare.com/workers-ai/models/flux-1-schnell/
+- Cloudflare Workers AI pricing: https://developers.cloudflare.com/workers-ai/platform/pricing/
 - Telegram Mini Apps: https://core.telegram.org/bots/webapps
 - Telegram Bot Features: https://core.telegram.org/bots/features
-- Telegram AI bot update: https://telegram.org/blog/ai-bot-revolution-11-new-features
-- Telegram AI editor: https://telegram.org/blog/ai-editor-mighty-polls-and-more
 - Telegram FAQ: https://telegram.org/faq
-- Mira public product overview: https://mira.tg/
-- Mira Telegram integrations: https://mira.tg/integrations/telegram
 
 This roadmap is a planning and verification record, not a claim that all listed capabilities are complete. Production remains unchanged unless the owner explicitly approves a Production release.
