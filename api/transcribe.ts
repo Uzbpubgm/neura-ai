@@ -1,6 +1,6 @@
 import { readJsonBody, requirePost, serverError, type ApiRequest, type ApiResponse } from '../server/types.js'
 import { refundCredits, reserveCredits, upsertTelegramUser } from '../server/database.js'
-import { generateTranscription } from '../server/openai.js'
+import { generateTranscription } from '../server/providers.js'
 import { verifyTelegramInitData } from '../server/telegram.js'
 
 const allowedTypes = new Set(['audio/webm', 'audio/ogg', 'audio/wav', 'audio/mpeg', 'audio/mp4', 'audio/aac'])
