@@ -5,11 +5,10 @@ Last verified: 2026-12-09
 ## Branches and deployments
 
 - Active working branch: `fix/clear-chat-history`.
-- Compared with `feature/chat-streaming`, the working branch is 13 commits ahead and 0 behind.
-- Latest branch commit: `a4ac7a6c7907d5dcead5a8cb442fcc2c412f94cb` (documentation and roadmap refresh).
-- Latest application-code commit: `c1e60f699afd0b88ea1a98c2472061bcdec7e703`.
-- Latest Preview deployment: `https://neura-jxb0qxbqw-neura-ai3.vercel.app` — Vercel state `READY`; TypeScript and Vite build completed successfully.
-- GitHub Actions run `48306064942` completed successfully: dependency installation, lint, and TypeScript/Vite build all passed.
+- The working branch has no commits behind `feature/chat-streaming`; compare the current branch before creating a PR or merging because its ahead count changes as work is added.
+- Latest application-code commit: `523adbe620af5d907278c2be75c1764b29207ab5` (Telegram group-chat handling); Russian UI translations were completed immediately before it.
+- Latest Preview deployment: `https://neura-43n2mknew-neura-ai3.vercel.app` — Vercel state `READY`; TypeScript and Vite build completed successfully.
+- Latest GitHub Actions quality run `48306559519` completed dependency installation, lint, and TypeScript/Vite build steps successfully.
 - The build emits a non-blocking npm warning for an unsupported `cache-dir` config entry.
 - Production domain `https://neura-ai-nu.vercel.app` still points to `feature/chat-streaming` commit `9390c662eeedbe128ddaa9ea3ecd27f3e2ec99bf`.
 - No Production deployment, promotion, or database migration was performed during this audit.
@@ -23,7 +22,7 @@ Last verified: 2026-12-09
 - Chat history is not persisted in browser localStorage; localStorage is used for preferences such as language, theme, and response settings.
 - Standard chat uses Groq. ElevenLabs TTS and Deepgram Nova-3 transcription code paths are present.
 - Web Research (Tavily) and image generation (Cloudflare Workers AI) code paths exist but are intentionally paused and unconfigured.
-- The Telegram webhook code handles `/start`, `/app`, `/help`, `/support`, a persistent Start keyboard, and direct Mini App buttons.
+- The Telegram webhook code handles `/start`, `/app`, `/help`, and `/support`; private chats receive a persistent Start keyboard and Mini App buttons. Group chats receive a private-chat instruction instead of an unsupported Web App button.
 
 ## Supabase verification
 
@@ -53,7 +52,7 @@ Last verified: 2026-12-09
 
 ## CI and release gates
 
-- The GitHub Actions workflow now includes `fix/clear-chat-history` for push and pull-request checks.
-- The latest CI run passed dependency installation, lint, and the TypeScript/Vite build.
+- The GitHub Actions workflow includes `fix/clear-chat-history` for push and pull-request checks.
+- The latest CI run passed dependency installation, lint, and the TypeScript/Vite build steps.
 - No dedicated automated API integration test suite is present.
 - Do not merge or promote this branch to Production until Telegram auth, history clear, credit accounting, provider paths, and mobile QA have been tested.
