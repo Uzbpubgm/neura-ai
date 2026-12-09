@@ -5,8 +5,8 @@ const BUCKET = 'neura-media'
 export async function storeMedia(
   telegramId: number,
   bytes: Buffer,
-  contentType: 'image/png' | 'audio/mpeg',
-  extension: 'png' | 'mp3',
+  contentType: 'image/png' | 'image/jpeg' | 'audio/mpeg',
+  extension: 'png' | 'jpg' | 'mp3',
 ): Promise<string> {
   if (!Number.isSafeInteger(telegramId) || bytes.length === 0 || bytes.length > 15 * 1024 * 1024) {
     throw new Error('Media file is invalid or too large')
