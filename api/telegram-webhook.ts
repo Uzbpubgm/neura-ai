@@ -14,6 +14,7 @@ async function sendTelegramMessage(chatId: number, text: string, url: string, bu
 
   // Telegram allows one reply-markup type per message. Private chats get a persistent
   // Start action and a direct Mini App button in the bottom keyboard.
+  // Telegram Web App buttons are only supported in private chats.
   const replyMarkup = isPrivateChat
     ? {
         keyboard: [[
@@ -25,14 +26,12 @@ async function sendTelegramMessage(chatId: number, text: string, url: string, bu
         one_time_keyboard: false,
         input_field_placeholder: 'Xabar yozing yoki Start’ni bosing…',
       }
-    : {
-        inline_keyboard: [[{ text: buttonText, web_app: { url } }]],
-      }
+    : undefined
 
   const response = await fetch('https://api.telegram.org/bot' + token + '/sendMessage', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ chat_id: chatId, text, reply_markup: replyMarkup }),
+    body: JSON.stringify({ chat_id: chatId, text, ...(replyMarkup ? { reply_markup: replyMarkup } : {}) }),
   })
   const result = await response.json().catch(() => ({})) as { ok?: boolean; description?: string }
   if (!response.ok || !result.ok) throw new Error(result.description || 'Telegram sendMessage failed')
@@ -105,6 +104,15 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         unknown: '❔ Команда не найдена. Используйте /start, /app, /help или /support.'
       }
     }[language]
+    if (!isPrivateChat) {
+      const groupMessage = {
+        uz: 'NEURA AI ilovasi bot bilan shaxsiy chatda ishlaydi. Botga shaxsiy xabar yuboring va /app buyrug‘ini bosing.',
+        en: 'NEURA AI opens in a private chat with the bot. Open the bot directly and send /app.',
+        ru: 'NEURA AI открывается в личном чате с ботом. Откройте личный чат и отправьте /app.',
+      }[language]
+      await sendTelegramMessage(chatId, groupMessage, appUrl, messages.open, false)
+      return res.status(200).json({ ok: true })
+    }
     if (command === '/start') {
       await sendTelegramMessage(chatId, messages.start, appUrl, messages.open, isPrivateChat, true)
     } else if (command === '/app') {
