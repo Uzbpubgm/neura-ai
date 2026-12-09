@@ -72,7 +72,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         open: '🚀 NEURA AI',
         start: '👋 Добро пожаловать в NEURA AI!\n🤖 AI-инструменты в одном месте.\n🚀 /app — открыть приложение\nℹ️ /help — помощь',
         app: '🚀 NEURA AI\n💬 AI Chat — вопросы и ответы\n🎨 AI Image — создание изображений\n🎙️ AI Voice — озвучка текста\n📄 AI Documents — анализ текста\n💻 AI Coding — написание кода\n👇 Нажмите кнопку ниже.',
-        help: 'ℹ️ Команды:\n/start — начать\n/app — открыть приложение\n/help — открыть приложение\n/support — поддержка',
+        help: 'ℹ️ Команды:\n/start — начать\n/app — открыть приложение\n/help — помощь\n/support — поддержка',
         support: '🛟 Поддержка скоро появится.',
         unknown: '❔ Команда не найдена. Используйте /start, /app, /help или /support.'
       }
