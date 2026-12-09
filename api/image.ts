@@ -1,6 +1,6 @@
 import { readJsonBody, requirePost, serverError, type ApiRequest, type ApiResponse } from '../server/types.js'
 import { refundCredits, reserveCredits, upsertTelegramUser } from '../server/database.js'
-import { generateImage } from '../server/openai.js'
+import { generateImage } from '../server/providers.js'
 import { storeMedia } from '../server/storage.js'
 import { verifyTelegramInitData } from '../server/telegram.js'
 
@@ -37,8 +37,8 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     if (error instanceof Error && error.message === 'INSUFFICIENT_CREDITS') {
       return res.status(402).json({ error: 'Kredit yetarli emas. Rasm yaratish uchun 5 kredit kerak.' })
     }
-    if (error instanceof Error && error.message.includes('FAL_NOT_CONFIGURED')) {
-      return res.status(503).json({ error: 'fal.ai image provider is not configured yet' })
+    if (error instanceof Error && error.message.includes('CLOUDFLARE_IMAGE_NOT_CONFIGURED')) {
+      return res.status(503).json({ error: 'Cloudflare Workers AI image provider is not configured yet' })
     }
     if (error instanceof Error && /exhausted balance|user is locked/i.test(error.message)) {
       return res.status(503).json({ error: 'IMAGE_PROVIDER_BALANCE_EMPTY' })
