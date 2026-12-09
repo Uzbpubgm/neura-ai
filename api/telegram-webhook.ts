@@ -8,26 +8,15 @@ function validSecret(received: string | string[] | undefined, expected: string):
   return a.length === b.length && timingSafeEqual(a, b)
 }
 
-async function sendTelegramMessage(chatId: number, text: string, url: string, buttonText = '🚀 NEURA AI', isPrivateChat = true, showInlineAppButton = false) {
+async function sendTelegramMessage(chatId: number, text: string, url: string, buttonText = '🚀 NEURA AI') {
   const token = process.env.TELEGRAM_BOT_TOKEN2 || process.env.TELEGRAM_BOT_TOKEN
   if (!token) throw new Error('TELEGRAM_BOT_TOKEN is not configured')
 
-  // Telegram allows one reply-markup type per message. Private chats get a persistent
-  // Start action and a direct Mini App button in the bottom keyboard.
-  const replyMarkup = isPrivateChat
-    ? {
-        keyboard: [[
-          { text: '▶️ Start' },
-          { text: buttonText, web_app: { url } },
-        ]],
-        is_persistent: true,
-        resize_keyboard: true,
-        one_time_keyboard: false,
-        input_field_placeholder: 'Xabar yozing yoki Start’ni bosing…',
-      }
-    : {
-        inline_keyboard: [[{ text: buttonText, web_app: { url } }]],
-      }
+  // Keep the response and its Mini App action together in one message.
+  // The separate chat-menu button remains available without a duplicate reply keyboard.
+  const replyMarkup = {
+    inline_keyboard: [[{ text: buttonText, web_app: { url } }]],
+  }
 
   const response = await fetch('https://api.telegram.org/bot' + token + '/sendMessage', {
     method: 'POST',
@@ -36,22 +25,6 @@ async function sendTelegramMessage(chatId: number, text: string, url: string, bu
   })
   const result = await response.json().catch(() => ({})) as { ok?: boolean; description?: string }
   if (!response.ok || !result.ok) throw new Error(result.description || 'Telegram sendMessage failed')
-
-  // Make the app-opening action explicit in the message itself for /start and /app.
-  // Keep the persistent bottom keyboard as a separate, always-available shortcut.
-  if (showInlineAppButton && isPrivateChat) {
-    const appButtonResponse = await fetch('https://api.telegram.org/bot' + token + '/sendMessage', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        chat_id: chatId,
-        text: '👇 NEURA AI ilovasini ochish:',
-        reply_markup: { inline_keyboard: [[{ text: buttonText, web_app: { url } }]] },
-      }),
-    })
-    const appButtonResult = await appButtonResponse.json().catch(() => ({})) as { ok?: boolean; description?: string }
-    if (!appButtonResponse.ok || !appButtonResult.ok) throw new Error(appButtonResult.description || 'Telegram Mini App button send failed')
-  }
 }
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
@@ -76,7 +49,6 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       return res.status(503).json({ error: 'Mini App URL is not configured' })
     }
     const command = startButtonPressed ? '/start' : text.split(/\s+/)[0].split('@')[0].toLowerCase()
-    const isPrivateChat = message?.chat?.type === 'private'
     const languageCode = typeof message?.from?.language_code === 'string' ? message.from.language_code.toLowerCase().split('-')[0] : 'uz'
     const language = languageCode === 'en' || languageCode === 'ru' ? languageCode : 'uz'
     const messages = {
@@ -100,21 +72,21 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         open: '🚀 NEURA AI',
         start: '👋 Добро пожаловать в NEURA AI!\n🤖 AI-инструменты в одном месте.\n🚀 /app — открыть приложение\nℹ️ /help — помощь',
         app: '🚀 NEURA AI\n💬 AI Chat — вопросы и ответы\n🎨 AI Image — создание изображений\n🎙️ AI Voice — озвучка текста\n📄 AI Documents — анализ текста\n💻 AI Coding — написание кода\n👇 Нажмите кнопку ниже.',
-        help: 'ℹ️ Команды:\n/start — начать\n/app — открыть приложение\n/help — помощь\n/support — поддержка',
+        help: 'ℹ️ Команды:\n/start — начать\n/app — открыть приложение\n/help — открыть приложение\n/support — поддержка',
         support: '🛟 Поддержка скоро появится.',
         unknown: '❔ Команда не найдена. Используйте /start, /app, /help или /support.'
       }
     }[language]
     if (command === '/start') {
-      await sendTelegramMessage(chatId, messages.start, appUrl, messages.open, isPrivateChat, true)
+      await sendTelegramMessage(chatId, messages.start, appUrl, messages.open)
     } else if (command === '/app') {
-      await sendTelegramMessage(chatId, messages.app, appUrl, messages.open, isPrivateChat, true)
+      await sendTelegramMessage(chatId, messages.app, appUrl, messages.open)
     } else if (command === '/help') {
-      await sendTelegramMessage(chatId, messages.help, appUrl, messages.open, isPrivateChat)
+      await sendTelegramMessage(chatId, messages.help, appUrl, messages.open)
     } else if (command === '/support') {
-      await sendTelegramMessage(chatId, messages.support, appUrl, messages.open, isPrivateChat)
+      await sendTelegramMessage(chatId, messages.support, appUrl, messages.open)
     } else {
-      await sendTelegramMessage(chatId, messages.unknown, appUrl, messages.open, isPrivateChat)
+      await sendTelegramMessage(chatId, messages.unknown, appUrl, messages.open)
     }
     return res.status(200).json({ ok: true })
   } catch (error) {
