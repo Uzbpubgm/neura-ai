@@ -765,6 +765,7 @@ export default function App() {
   const haptic = () => tg?.HapticFeedback?.impactOccurred?.('light')
   const [screen, setScreen] = useState<string | null>(null)
   const [query, setQuery] = useState('')
+  const [homePrompt, setHomePrompt] = useState('')
   const [profile, setProfile] = useState<Profile | null>(null)
   const [authError, setAuthError] = useState('')
   const [messages, setMessages] = useState<Message[]>([])
@@ -1454,27 +1455,92 @@ export default function App() {
   } else if (screen && INFO[screen]) {
     body = <Screen backLabel={t('Orqaga')} title={t(INFO[screen].title)} onBack={() => setScreen(null)}><div className={card + ' p-5 text-sm text-white/70'}>{t(INFO[screen].text)}{screen !== 'settings' && <div className="mt-3"><Status>{t('Keyingi bosqich')}</Status></div>}</div></Screen>
   } else if (tab === 'home') {
-    body = <div className="p-4">
-      <p className="text-sm text-white/50">{t('Salom,')}</p><h1 className="mb-4 text-2xl font-bold">{userName}</h1>
-      <div className={card + ' mb-4 p-4'}><p className="mb-1 text-xs font-semibold uppercase tracking-wide text-cyan-300">{t('Siz uchun')}</p><p className="text-sm font-medium">{t(role)} · {t('shaxsiy ish maydoni')}</p><p className="mt-1 text-xs leading-5 text-white/55">{interests.length ? t('Qiziqishlaringiz:') + ' ' + interests.slice(0, 3).map(item => t(item)).join(' · ') : about || t('NEURA AI siz tanlagan yo‘nalishlar asosida tajribangizni moslashtiradi.')}</p></div>
+    const homeTools = TOOLS.filter(item => ['chat', 'research', 'image', 'voice', 'docs', 'code'].includes(item.id))
+    const recentProjects = projects.filter(project => !project.is_archived).slice(0, 3)
+    const quickPrompts = [
+      { label: 'Mavzuni sodda tushuntir', prompt: 'Quyidagi mavzuni sodda tilda, misollar bilan tushuntir: ', icon: 'book' },
+      { label: 'Menga reja tuzib ber', prompt: 'Maqsadimga erishish uchun aniq, bosqichma-bosqich reja tuzib ber: ', icon: 'list' },
+      { label: 'Matnni yaxshilab ber', prompt: 'Quyidagi matnni mazmunini saqlagan holda aniq va ravon qilib tahrirla: ', icon: 'edit' },
+    ]
+    body = <div className="neura-home mx-auto w-full max-w-2xl p-4">
+      <header className="neura-home-header mb-6 flex items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="neura-brand-mark flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-xl font-black">N</div>
+          <div className="min-w-0">
+            <p className="text-sm font-extrabold tracking-[.16em]">NEURA <span className="text-cyan-300">AI</span></p>
+            <p className="truncate text-[10px] text-white/40">{t('Aqlli yordamchi · yagona ish maydoni')}</p>
+          </div>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          <button type="button" onClick={() => setScreen('plans')} className="neura-credit-pill flex items-center gap-2 rounded-full border px-3 py-2 text-xs font-semibold">
+            <span className="h-2 w-2 rounded-full bg-cyan-300 shadow-[0_0_10px_rgba(103,232,249,.8)]" />
+            {profile ? formatCredits(profile.credits, language) : '—'}
+          </button>
+          <button type="button" onClick={() => go('profile')} aria-label={t('Profil')} className="neura-avatar flex h-10 w-10 items-center justify-center rounded-full text-sm font-bold">{userName[0]?.toUpperCase()}</button>
+        </div>
+      </header>
+
+      <section className="neura-home-hero relative mb-6 overflow-hidden rounded-[28px] border p-5 sm:p-6">
+        <div className="neura-hero-orb pointer-events-none absolute -right-12 -top-16 h-48 w-48 rounded-full blur-3xl" />
+        <div className="relative">
+          <div className="mb-5 flex items-center gap-2">
+            <span className="neura-live-dot h-2 w-2 rounded-full" />
+            <span className="text-[10px] font-bold uppercase tracking-[.2em] text-cyan-200/80">NEURA AI · WORKSPACE</span>
+          </div>
+          <p className="text-sm text-white/55">{t('Salom,')}</p>
+          <h1 className="mt-1 text-3xl font-extrabold tracking-tight sm:text-4xl">{userName}<span className="text-cyan-300">.</span></h1>
+          <p className="mt-3 max-w-sm text-sm leading-6 text-white/60">{t('O‘qish, ijod va kundalik vazifalaringiz uchun barcha AI imkoniyatlari bir joyda.')}</p>
+          <form onSubmit={event => { event.preventDefault(); if (!homePrompt.trim()) return; setChatPrompt(homePrompt.trim()); setHomePrompt(''); openChat(null, t('Umumiy chat')) }} className="neura-home-composer mt-6 flex min-w-0 items-center gap-2 rounded-2xl border p-2">
+            <span className="pl-2 text-cyan-200"><Icon name="sparkle" size={19} /></span>
+            <input value={homePrompt} onChange={event => setHomePrompt(event.target.value)} maxLength={6000} placeholder={t('Xabaringizni yozing...')} aria-label={t('Xabaringizni yozing...')} className="min-w-0 flex-1 bg-transparent px-1 py-3 text-sm text-white outline-none placeholder:text-white/35" />
+            <button type="submit" disabled={!homePrompt.trim()} aria-label={t('Boshlash')} className="neura-send-button flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[#080812] disabled:opacity-35"><Icon name="send" size={18} /></button>
+          </form>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            {quickPrompts.map(item => <button key={item.label} type="button" onClick={() => { setChatPrompt(t(item.prompt)); openChat(null, t('Umumiy chat')) }} className="neura-prompt-chip inline-flex items-center gap-1.5 rounded-full border px-3 py-2 text-[10px] font-medium">
+              <Icon name={item.icon} size={13} />{t(item.label)}
+            </button>)}
+          </div>
+        </div>
+      </section>
+
       {authError && <div className="mb-4 rounded-xl border border-amber-400/20 bg-amber-400/10 p-3 text-xs text-amber-200">{authError}</div>}
-      <div className={card + ' mb-5 flex items-center justify-between p-4'}>
-        <div><p className="text-xs text-white/50">{t('Tarif')}</p><p className="font-semibold">{profile?.plan ?? 'FREE'}</p><p className="mt-1 text-xs text-white/50">{profile ? formatCredits(profile.credits, language) : t('Kredit balansi ulanmoqda')}</p></div>
-        <button onClick={() => setScreen('plans')} className="rounded-xl bg-gradient-to-r from-violet-500 to-cyan-400 px-3 py-2 text-sm font-medium text-black active:opacity-70">{t('Tariflar')}</button>
-      </div>
-      <section className="mb-5"><div className="mb-2 flex items-center justify-between"><h3 className="text-sm font-semibold text-white/65">{t('Tez boshlash')}</h3><span className="text-[10px] text-white/30">4</span></div><div className="grid grid-cols-2 gap-2">{[
-        { icon: '✦', label: 'G‘oya topib ber', prompt: 'Menga yangi va foydali loyiha g‘oyalarini taklif qil.', hint: 'Yangi g‘oyalar' },
-        { icon: '✎', label: 'Post matni yoz', prompt: 'Ijtimoiy tarmoq uchun qiziqarli post matni yoz.', hint: 'Kontent yozish' },
-        { icon: '文', label: 'Matnni tarjima qil', prompt: 'Quyidagi matnni tarjima qilishga yordam ber: ', hint: 'Tarjima' },
-        { icon: '⌕', label: 'Internetdan izla', prompt: 'Menga shu mavzu bo‘yicha ishonchli manbalardan dolzarb ma’lumot top: ', hint: 'Dolzarb ma’lumot va manbalar', mode: 'research' as const },
-      ].map(item => <button key={item.label} onClick={() => { setChatPrompt(t(item.prompt)); openChat(null, 'Umumiy chat'); if (item.mode) setChatMode(item.mode) }} className={card + ' flex min-h-[78px] items-start gap-2.5 p-3 text-left transition active:scale-[.98]'}><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500/20 to-cyan-400/15 text-base text-cyan-100">{item.icon}</span><span className="min-w-0"><span className="block text-xs font-semibold leading-4">{t(item.label)}</span><span className="mt-1 block text-[10px] leading-4 text-white/40">{t(item.hint)}</span></span></button>)}</div></section>
-      <div className="mb-2 flex items-center justify-between"><h3 className="text-sm text-white/50">{t('AI vosital')}</h3><button onClick={() => go('discover')} className="text-xs text-cyan-300">{t('Barchasi')}</button></div>
-      <div className="grid grid-cols-2 gap-3">
-        {TOOLS.map(item => <button key={item.id} onClick={() => item.id === 'chat' ? openChat(null, 'Umumiy chat') : setScreen(item.id)} className={card + ' p-4 text-left transition active:scale-95'}>
-          <div className={'mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ' + item.gradient}><Icon name={item.id} size={20} /></div>
-          <p className="text-sm font-medium">{t(item.name)}</p><p className="mt-1 text-[11px] text-white/45">{t(item.active ? 'API tayyor' : 'Tez kunda')}</p>
+
+      <section className="mb-6">
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <div><h2 className="text-base font-bold">{t('Tez boshlash')}</h2><p className="mt-0.5 text-[11px] text-white/40">{t('AI vosital')}</p></div>
+          <button type="button" onClick={() => go('discover')} className="inline-flex items-center gap-1 text-xs font-semibold text-cyan-300">{t('Barchasi')} <Icon name="next" size={14} /></button>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          {homeTools.map((item, index) => <button key={item.id} type="button" onClick={() => item.id === 'chat' ? openChat(null, t('Umumiy chat')) : setScreen(item.id)} className="neura-tool-card group flex min-h-[112px] min-w-0 flex-col items-start rounded-2xl border p-3.5 text-left transition active:scale-[.98]">
+            <div className={'mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ' + item.gradient}><Icon name={item.id} size={19} /></div>
+            <span className="text-sm font-semibold">{t(item.name)}</span>
+            <span className="mt-1 text-[10px] text-white/40">{t(item.active ? 'API tayyor' : 'Tez kunda')}</span>
+          </button>)}
+        </div>
+      </section>
+
+      <section className="mb-5">
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <h2 className="text-base font-bold">{t('Loyihalar')}</h2>
+          <button type="button" onClick={() => go('history')} className="text-xs font-semibold text-cyan-300">{t('Barchasi')}</button>
+        </div>
+        <button type="button" onClick={() => openChat(null, t('Umumiy chat'))} className="neura-project-row mb-2 flex w-full items-center gap-3 rounded-2xl border p-3.5 text-left transition active:scale-[.99]">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-400/15 text-violet-200"><Icon name="message" size={19} /></span>
+          <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{t('Umumiy chat')}</span><span className="mt-0.5 block text-[10px] text-white/40">{t('Loyihaga biriktirilmagan suhbatlar')}</span></span>
+          <Icon name="next" size={16} />
+        </button>
+        {recentProjects.map(project => <button key={project.id} type="button" onClick={() => openChat(project.id, project.name)} className="neura-project-row mb-2 flex w-full items-center gap-3 rounded-2xl border p-3.5 text-left transition active:scale-[.99]">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-300/10 text-cyan-200"><Icon name="folder" size={18} /></span>
+          <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{project.name}</span><span className="mt-0.5 block text-[10px] text-white/40">{t('Yangilangan:')} {new Date(project.updated_at).toLocaleDateString(language === 'ru' ? 'ru-RU' : language === 'en' ? 'en-US' : 'uz-UZ')}</span></span>
+          <Icon name="next" size={16} />
         </button>)}
-      </div>
+        {recentProjects.length === 0 && <p className="px-1 py-2 text-xs text-white/35">{t('Hozircha loyiha yo‘q. Yuqoridan birinchi loyihangizni yarating.')}</p>}
+      </section>
+
+      <section className="neura-plan-strip flex items-center justify-between gap-3 rounded-2xl border p-4">
+        <div className="min-w-0"><p className="text-[10px] font-semibold uppercase tracking-[.14em] text-white/40">{t('Tarif')}</p><p className="mt-1 text-sm font-bold">{profile?.plan ?? 'FREE'}</p><p className="mt-0.5 text-[11px] text-white/45">{profile ? formatCredits(profile.credits, language) : t('Kredit balansi ulanmoqda')}</p></div>
+        <button type="button" onClick={() => setScreen('plans')} className="neura-plan-button shrink-0 rounded-xl px-4 py-2.5 text-xs font-bold">{t('Tariflar')}</button>
+      </section>
     </div>
   } else if (tab === 'discover') {
     const filtered = TOOLS.filter(item => (t(item.name) + t(item.desc)).toLowerCase().includes(query.toLowerCase()))

@@ -137,3 +137,91 @@ body { overflow-x: hidden; }
   .neura-shell { font-size: 14px; }
   .neura-bottom-nav button { padding-left: 2px; padding-right: 2px; }
 }
+
+
+/* NEURA workspace refresh — calm hierarchy, native-feeling Telegram surfaces */
+.neura-home { color: var(--tg-text-color, #edf0f6); }
+.neura-brand-mark {
+  color: #080812;
+  background: linear-gradient(135deg, #a78bfa 0%, #67e8f9 100%);
+  box-shadow: 0 8px 28px rgba(103, 80, 210, .24);
+}
+.neura-credit-pill {
+  color: var(--tg-text-color, #edf0f6);
+  background: color-mix(in srgb, var(--tg-text-color, #fff) 6%, transparent);
+  border-color: color-mix(in srgb, var(--tg-text-color, #fff) 12%, transparent);
+}
+.neura-avatar {
+  color: #0b0d12;
+  background: linear-gradient(135deg, #a78bfa, #67e8f9);
+  box-shadow: 0 6px 20px rgba(103, 80, 210, .18);
+}
+.neura-home-hero {
+  background:
+    radial-gradient(ellipse at 88% 0%, rgba(103, 232, 249, .13), transparent 38%),
+    radial-gradient(ellipse at 12% 100%, rgba(139, 92, 246, .16), transparent 48%),
+    linear-gradient(145deg, rgba(32, 29, 53, .96), rgba(16, 21, 32, .98));
+  border-color: rgba(167, 139, 250, .2);
+  box-shadow: 0 18px 55px rgba(0, 0, 0, .16), inset 0 1px rgba(255,255,255,.035);
+}
+.neura-hero-orb { background: rgba(103, 232, 249, .16); }
+.neura-live-dot { background: #67e8f9; box-shadow: 0 0 12px rgba(103,232,249,.9); }
+.neura-home-composer {
+  background: rgba(7, 10, 18, .56);
+  border-color: rgba(255,255,255,.12);
+  box-shadow: inset 0 1px rgba(255,255,255,.035), 0 8px 28px rgba(0,0,0,.15);
+}
+.neura-send-button, .neura-plan-button {
+  background: linear-gradient(135deg, #a78bfa, #67e8f9);
+  transition: filter .18s ease, transform .18s ease;
+}
+.neura-send-button:not(:disabled):active, .neura-plan-button:active { transform: scale(.96); }
+.neura-prompt-chip {
+  color: rgba(235, 235, 255, .78);
+  background: rgba(255,255,255,.045);
+  border-color: rgba(255,255,255,.10);
+}
+.neura-prompt-chip:active { background: rgba(139,92,246,.16); }
+.neura-tool-card, .neura-project-row, .neura-plan-strip {
+  color: var(--tg-text-color, #edf0f6);
+  background: color-mix(in srgb, var(--tg-text-color, #fff) 4.5%, transparent);
+  border-color: color-mix(in srgb, var(--tg-text-color, #fff) 10%, transparent);
+}
+.neura-tool-card { box-shadow: inset 0 1px rgba(255,255,255,.025); }
+.neura-tool-card:hover, .neura-project-row:hover {
+  border-color: rgba(103,232,249,.24);
+  background: color-mix(in srgb, var(--tg-text-color, #fff) 7%, transparent);
+}
+.neura-plan-strip { background: linear-gradient(110deg, rgba(139,92,246,.10), rgba(103,232,249,.06)); }
+html[data-telegram-theme="light"] .neura-home-hero {
+  background:
+    radial-gradient(ellipse at 88% 0%, rgba(103,232,249,.15), transparent 38%),
+    linear-gradient(145deg, #f1efff, #edf7fa);
+  border-color: rgba(124,58,237,.16);
+  box-shadow: 0 14px 35px rgba(38, 48, 80, .08);
+}
+html[data-telegram-theme="light"] .neura-home-hero .text-white\/55,
+html[data-telegram-theme="light"] .neura-home-hero .text-white\/60 { color: rgba(24,32,51,.68) !important; }
+html[data-telegram-theme="light"] .neura-home-composer {
+  background: rgba(255,255,255,.84);
+  border-color: rgba(44,54,80,.12);
+  box-shadow: 0 8px 22px rgba(38,48,80,.06);
+}
+html[data-telegram-theme="light"] .neura-prompt-chip { color: #46506a; background: rgba(255,255,255,.72); border-color: rgba(44,54,80,.12); }
+html[data-telegram-theme="light"] .neura-tool-card,
+html[data-telegram-theme="light"] .neura-project-row,
+html[data-telegram-theme="light"] .neura-plan-strip {
+  background: rgba(255,255,255,.76);
+  border-color: rgba(44,54,80,.10);
+  box-shadow: 0 5px 18px rgba(38,48,80,.035);
+}
+html[data-telegram-theme="light"] .neura-credit-pill { background: rgba(255,255,255,.75); border-color: rgba(44,54,80,.12); }
+@media (max-width: 360px) {
+  .neura-home { padding-left: 12px; padding-right: 12px; }
+  .neura-home-hero { border-radius: 22px; padding: 16px; }
+  .neura-home-header { gap: 8px; }
+  .neura-prompt-chip { padding: 7px 9px; font-size: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .neura-tool-card, .neura-project-row, .neura-send-button, .neura-plan-button { transition: none; }
+}
