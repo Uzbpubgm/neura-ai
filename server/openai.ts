@@ -1,27 +1,5 @@
 type OpenAIMessage = { role: 'system' | 'user' | 'assistant'; content: string }
 
-function apiKey(): string {
-  const value = process.env.OPENAI_API_KEY2 || process.env.OPENAI_API_KEY
-  if (!value) throw new Error('OPENAI_NOT_CONFIGURED')
-  return value
-}
-
-async function openAIRequest(path: string, payload: unknown): Promise<Record<string, unknown>> {
-  const response = await fetch('https://api.openai.com/v1/' + path, {
-    method: 'POST',
-    headers: { Authorization: 'Bearer ' + apiKey(), 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  })
-  const result: unknown = await response.json().catch(() => ({}))
-  if (!response.ok) {
-    const detail = result && typeof result === 'object' && 'error' in result
-      ? String((result.error as Record<string, unknown>).message ?? 'OpenAI request failed')
-      : 'OpenAI request failed'
-    throw new Error(detail.slice(0, 300))
-  }
-  return result as Record<string, unknown>
-}
-
 function groqApiKey(): string {
   const value = process.env.GROQ_API_KEY
   if (!value) throw new Error('GROQ_NOT_CONFIGURED')
