@@ -1,7 +1,7 @@
 # NEURA AI — Product & Engineering Roadmap
 
-Last reviewed: 2026-12-07
-Branch: `restore-ui`
+Last reviewed: 2026-12-09
+Working branch: `fix/clear-chat-history`
 Status: planning document; proposed features are not implemented unless explicitly listed in README's Current implementation section.
 
 ## Product direction
@@ -12,9 +12,11 @@ Do not copy competitors' branding or layouts. Learn from interaction patterns, t
 
 ## What exists today
 
-The current README lists Telegram Mini App authentication, Supabase profiles/credits, AI chat, source-cited web research, Uzbek/English/Russian localization, Telegram theme adaptation, image generation presets, text-to-speech, document-text analysis/coding modes, saved chat history, and isolated project workspaces.
+The current working branch includes Telegram Mini App authentication, Supabase profiles and credits, Groq-powered chat, streaming and message actions, Uzbek/English/Russian localization, Telegram theme adaptation, private media storage, ElevenLabs text-to-speech, Deepgram Nova-3 transcription, saved chat history, and isolated project workspaces.
 
-The following still need implementation or fresh verification: response streaming, speech transcription, document upload and extraction, video generation, Telegram Stars payments, referrals, and the voice-provider migration.
+Web Research (Tavily) and image generation (Cloudflare Workers AI) have code paths but are intentionally paused. TXT/Markdown/CSV upload and pasted-text analysis are available; PDF/DOCX parsing is not implemented. Video generation, Telegram Stars payments, subscriptions, and referral rewards remain unimplemented.
+
+The latest Preview build for the working branch completed successfully, but authenticated Telegram end-to-end flows and live provider calls remain unverified. Production remains on the older `feature/chat-streaming` deployment.
 
 ## Research findings
 
@@ -24,7 +26,6 @@ The following still need implementation or fresh verification: response streamin
 - **Private-chat topics:** separate conversations or workspaces can be organized into topics. Evaluate whether Telegram topics should complement, rather than duplicate, the existing in-app project system.
 - **Guest bot mode:** users can summon supported bots in groups by mentioning them. Investigate enabling NEURA as a context-limited helper; it must only process the explicitly addressed message and reply context.
 - **Rich messages:** use structured messages, buttons, checklists, polls, images, audio, and files where these improve the task.
-- **Bot-to-bot / managed bots:** possible future orchestration pattern, but defer until a real use case, permissions model, audit log, and cost controls exist.
 - **Mini App integration:** maintain responsive mobile-first layouts, dynamic Telegram theme colors, native controls, safe areas, accessible labels, and smooth/reduced-motion-aware animation.
 
 ### Competitor patterns
@@ -55,31 +56,32 @@ The following still need implementation or fresh verification: response streamin
 - Avoid a crowded dashboard and excessive decorative gradients.
 
 ### Chat
-- Streamed response with an unobtrusive progress state.
-- Stop generation, retry, edit/resend, copy, share, and regenerate controls.
+- Verify existing streamed responses and Stop behavior on real Telegram devices.
+- Keep retry, edit/resend, copy, share, and regenerate controls predictable.
 - Message actions: summarize, translate, simplify, expand, convert to checklist.
 - Clear separation between user prompt, assistant answer, citations, and generated media.
 - Preserve project context and allow users to switch projects without losing the current draft.
 
 ### Research
-- Search plan/progress indicator.
+- Resume the Tavily provider only after explicit approval and Preview configuration.
+- Search progress indicator.
 - Source cards with title, domain, date where available, and direct links.
 - Concise answer first, then key findings and source list.
 - Flag conflicting or weak evidence; never fabricate citations.
 - Export/share a research brief.
 
 ### Image studio
+- Resume Cloudflare Workers AI only after explicit approval and Preview configuration.
 - Prompt suggestions, aspect ratio, style, and quality controls.
 - Show estimated credit cost before generation.
 - Generation progress, retry, save to history, and share.
 - Add image editing only when an actual edit pipeline is implemented and tested.
 
 ### Voice
-- Push-to-talk recording with explicit permission and recording state.
-- Speech-to-text and text-to-speech as separate controls.
+- Current TTS path uses ElevenLabs; transcription uses Deepgram Nova-3.
+- Verify audio quality, permission flow, supported formats, error handling, and credit refunds before release.
 - Playback speed and voice selection only when supported by the chosen provider.
 - Clear disclosure that audio is AI-generated.
-- Migrate away from deprecated `gpt-4o-mini-tts` before its announced 2027-01-06 shutdown; design the new voice path around the Realtime API rather than changing only a model string.
 
 ### Files and knowledge
 - Upload PDF, DOCX, TXT, and supported image formats.
@@ -97,7 +99,7 @@ The following still need implementation or fresh verification: response streamin
 ## Prioritized implementation roadmap
 
 ### P0 — Reliability and launch readiness
-- Re-run TypeScript + Vite production build on the latest `restore-ui` commit.
+- Re-run TypeScript + Vite build and lint on the latest `fix/clear-chat-history` commit.
 - Fix every build/lint/runtime issue before a Preview release.
 - Verify Telegram initData authentication, ownership checks, credit reservation/refund, project isolation, and server-only secrets.
 - Add automated tests for auth, chat, research citations, image request validation, project CRUD, and credit accounting.
@@ -105,19 +107,19 @@ The following still need implementation or fresh verification: response streamin
 - Confirm the Mini App URL, bot menu button, webhook, and SSO/preview access rules. Keep Production untouched until explicitly approved.
 
 ### P1 — Core interaction quality
-- Implement true streamed chat responses and a Stop action.
-- Add optimistic but reversible UI states, retry, and clear error recovery.
+- Verify streaming and Stop behavior on Android Telegram.
+- Test optimistic UI states, retry, and clear error recovery.
 - Measure time-to-first-token, total latency, failure rate, and cost per task.
 - Improve onboarding with a short first-task path and skip option.
-- Add message actions: copy, retry, translate, summarize, simplify.
+- Audit message actions: copy, retry, translate, summarize, simplify.
 - Complete full-app localization audit, including empty states, errors, accessibility labels, dates, and numbers.
 
 ### P2 — Practical AI tools
-- Speech transcription with a separate upload/recording consent flow.
-- Document upload, extraction, and grounded Q&A.
-- Research brief export and stronger source-quality presentation.
-- Better image history and generation controls.
-- Voice API migration and end-to-end Uzbek/English/Russian quality evaluation.
+- Verify speech transcription and TTS end-to-end.
+- Implement PDF/DOCX upload, extraction, and grounded Q&A.
+- Add research brief export and stronger source-quality presentation after Research is resumed.
+- Improve image history and generation controls after Image is resumed.
+- Evaluate voice quality in Uzbek, English, and Russian.
 
 ### P3 — Telegram-native features
 - Private-chat topic support or a well-integrated project/topic mapping.
@@ -148,10 +150,10 @@ Before calling a feature ready:
 
 ## Connection and provider checklist
 
-- **Already in project setup:** OpenAI API, Supabase, Telegram Bot API, Vercel.
-- **Image generation:** GPT Image 2 may require OpenAI organization verification.
-- **Voice:** current TTS model is deprecated; Realtime API migration is required.
-- **File uploads:** Supabase Storage bucket plus secure extraction/parser pipeline is required.
+- **Active in the working branch:** Groq chat, ElevenLabs TTS, Deepgram Nova-3 transcription, Supabase, Telegram Bot API, Vercel.
+- **Paused by decision:** Tavily Web Research and Cloudflare Workers AI image generation.
+- **Legacy Production compatibility:** OpenAI and fal.ai environment entries may remain until Production is migrated; the current working branch does not call them.
+- **Files:** private Supabase Storage bucket is present; PDF/DOCX extraction is not yet implemented.
 - **Video:** separate video provider/API and cost/safety design required.
 - **Payments:** Telegram Stars integration and support/refund design required.
 - **Reminders:** persistent scheduler/queue and user timezone handling required.
@@ -172,4 +174,4 @@ No credentials should be pasted into chat or committed to Git. Configure secrets
 
 ## Current status
 
-This document is a roadmap, not an implementation claim. The latest branch code must pass a fresh build and Preview end-to-end checks before it is described as ready. Production remains unchanged unless the owner explicitly approves a Production deployment.
+The current working branch has a successful Preview build. This does not establish that authenticated Telegram flows, provider calls, or mobile-device behavior have passed end-to-end QA. Production remains unchanged until the owner explicitly approves a Production deployment.
