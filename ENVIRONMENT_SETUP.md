@@ -30,6 +30,13 @@ Keep the live bot's Mini App and webhook URLs in the Production environment. Do 
 
 The Web Research and image-generation code paths are present but intentionally paused:
 
+Both API routes are disabled by default and return a 503 response before reserving credits. They only proceed if their server-side feature flag is explicitly set to the exact string `true`:
+
+- `NEURA_WEB_RESEARCH_ENABLED=true` — only after Tavily is resumed and configured.
+- `NEURA_IMAGE_GENERATION_ENABLED=true` — only after Cloudflare is resumed and configured.
+
+Keep both flags unset while these integrations are paused. The Mini App also marks both features unavailable.
+
 - Tavily: `TAVILY_API_KEY`
 - Cloudflare Workers AI: `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`
 
