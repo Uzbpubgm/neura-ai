@@ -46,6 +46,10 @@ const COPY: Record<Language, Record<string, string>> = {
     'AI Coding':'AI kod',
     'AI Video':'AI video',
     'Web Research':'Internet tadqiqoti',
+    'Vaqtincha to‘xtatilgan':'Vaqtincha to‘xtatilgan',
+    'Bu xizmat hozircha vaqtincha to‘xtatilgan.':'Bu xizmat hozircha vaqtincha to‘xtatilgan.',
+    'Mavzuni tushuntir':'Mavzuni tushuntir',
+    'O‘rganish':'O‘rganish',
     'NEURA AI Research':'Internet tadqiqoti',
     'Student':'O‘quvchi',
     'Developer':'Dasturchi',
@@ -171,6 +175,10 @@ const COPY: Record<Language, Record<string, string>> = {
     "AI Documents": "AI Documents",
     "AI Coding": "AI Coding",
     "Web Research": "Web Research",
+    "Vaqtincha to‘xtatilgan": "Temporarily paused",
+    "Bu xizmat hozircha vaqtincha to‘xtatilgan.": "This service is temporarily paused.",
+    "Mavzuni tushuntir": "Explain a topic",
+    "O‘rganish": "Learning",
     "O‘tkazib yuborish": "Skip",
     "Sozlash": "Setup",
     "Aqlli yordamchi · yagona ish maydoni": "Your AI workspace",
@@ -322,7 +330,7 @@ const COPY: Record<Language, Record<string, string>> = {
     "Kod tahlil qilinadi, lekin avtomatik bajarilmaydi.": "Code is analyzed, not executed automatically.",
     "Manbalar bilan internet qidiruvi": "Web search with sources",
     "Rasm yaratish uchun prompt yozing.": "Describe the image you want to create.",
-    "Rasm yaratish uchun OpenAI hisobida tasvir yaratish ruxsati talab qilinishi mumkin.": "Image generation may require image-generation access on the OpenAI account.",
+    "Rasm yaratish uchun OpenAI hisobida tasvir yaratish ruxsati talab qilinishi mumkin.": "Image generation is temporarily paused.",
     'Xabar yuborish':'Send message',
     'NEURA AI’ga xush kelibsiz':'Welcome to NEURA AI',
     'AI vosital':'AI tools',
@@ -448,6 +456,10 @@ const COPY: Record<Language, Record<string, string>> = {
     "AI Documents": "AI-документы",
     "AI Coding": "AI-кодинг",
     "Web Research": "Поиск в интернете",
+    "Vaqtincha to‘xtatilgan": "Временно приостановлено",
+    "Bu xizmat hozircha vaqtincha to‘xtatilgan.": "Этот сервис временно приостановлен.",
+    "Mavzuni tushuntir": "Объяснить тему",
+    "O‘rganish": "Обучение",
     "O‘tkazib yuborish": "Пропустить",
     "Sozlash": "Настройка",
     "Aqlli yordamchi · yagona ish maydoni": "Ваше пространство с ИИ",
@@ -599,7 +611,7 @@ const COPY: Record<Language, Record<string, string>> = {
     "Kod tahlil qilinadi, lekin avtomatik bajarilmaydi.": "Код анализируется, но не выполняется автоматически.",
     "Manbalar bilan internet qidiruvi": "Поиск в интернете с источниками",
     "Rasm yaratish uchun prompt yozing.": "Опишите изображение, которое хотите создать.",
-    "Rasm yaratish uchun OpenAI hisobida tasvir yaratish ruxsati talab qilinishi mumkin.": "Для генерации изображений может потребоваться доступ к этой функции в аккаунте OpenAI.",
+    "Rasm yaratish uchun OpenAI hisobida tasvir yaratish ruxsati talab qilinishi mumkin.": "Генерация изображений временно приостановлена.",
     'Xabar yuborish':'Отправить сообщение',
     'NEURA AI’ga xush kelibsiz':'Добро пожаловать в NEURA AI',
     'AI vosital':'AI-инструменты',
@@ -694,13 +706,15 @@ function Icon({ name, size = 22 }: { name: string; size?: number }) {
 }
 
 const TOOLS = [
-  { id: 'chat', name: 'AI Chat', desc: 'Suhbat, matn, tarjima va savollarga javob', gradient: 'from-violet-500 to-blue-500', active: true },
-  { id: 'image', name: 'AI Image', desc: 'Matndan rasm yaratish', gradient: 'from-fuchsia-500 to-violet-500', active: true },
-  { id: 'video', name: 'AI Video', desc: 'Matn yoki rasmdan video yaratish', gradient: 'from-blue-500 to-cyan-400', active: false },
-  { id: 'voice', name: 'AI Voice', desc: 'Matnni tabiiy ovozga aylantirish', gradient: 'from-cyan-400 to-teal-400', active: true },
-  { id: 'docs', name: 'AI Documents', desc: 'Matnli hujjatni tahlil qilish', gradient: 'from-indigo-500 to-violet-500', active: true },
-  { id: 'code', name: 'AI Coding', desc: 'Kod yozish va tushuntirish', gradient: 'from-sky-500 to-indigo-500', active: true },
+  { id: 'chat', name: 'AI Chat', desc: 'Suhbat, matn, tarjima va savollarga javob', gradient: 'from-violet-500 to-blue-500', active: true, paused: false },
+  { id: 'image', name: 'AI Image', desc: 'Matndan rasm yaratish', gradient: 'from-fuchsia-500 to-violet-500', active: false, paused: true },
+  { id: 'video', name: 'AI Video', desc: 'Matn yoki rasmdan video yaratish', gradient: 'from-blue-500 to-cyan-400', active: false, paused: false },
+  { id: 'voice', name: 'AI Voice', desc: 'Matnni tabiiy ovozga aylantirish', gradient: 'from-cyan-400 to-teal-400', active: true, paused: false },
+  { id: 'docs', name: 'AI Documents', desc: 'Matnli hujjatni tahlil qilish', gradient: 'from-indigo-500 to-violet-500', active: true, paused: false },
+  { id: 'code', name: 'AI Coding', desc: 'Kod yozish va tushuntirish', gradient: 'from-sky-500 to-indigo-500', active: true, paused: false },
 ] as const
+
+const IMAGE_GENERATION_PAUSED = true
 
 const INFO: Record<string, { title: string; text: string }> = {
   plans: { title: 'Tariflar', text: 'FREE tarif hozircha boshlang‘ich kreditlar bilan ishlaydi. PRO va ULTRA tariflari hamda to‘lovlar keyingi bosqichda ulanadi.' },
@@ -1390,7 +1404,7 @@ export default function App() {
       </div>
       <div className="mb-3 grid grid-cols-2 gap-2 rounded-xl border border-white/10 bg-black/20 p-1">
         <button type="button" onClick={() => setChatMode('chat')} aria-pressed={chatMode === 'chat'} className={'rounded-lg px-3 py-2 text-xs font-medium transition ' + (chatMode === 'chat' ? 'bg-violet-500/25 text-white' : 'text-white/45')}>{t('Oddiy chat')}</button>
-        <button type="button" onClick={() => setChatMode('research')} aria-pressed={chatMode === 'research'} className={'rounded-lg px-3 py-2 text-xs font-medium transition ' + (chatMode === 'research' ? 'bg-cyan-400/20 text-cyan-100' : 'text-white/45')}>{t('Web Research')}</button>
+        <button type="button" disabled aria-disabled="true" className="rounded-lg px-3 py-2 text-xs font-medium text-white/30 disabled:cursor-not-allowed">{t('Web Research')} · {t('Vaqtincha to‘xtatilgan')}</button>
       </div>
       <input value={chatSearch} onChange={event => setChatSearch(event.target.value)} placeholder={t('Xabarlarni qidirish')} aria-label={t('Xabarlarni qidirish')} className="mb-3 w-full rounded-xl border border-white/10 bg-white/[.04] px-3 py-2.5 text-xs text-white outline-none placeholder:text-white/35 focus:border-cyan-300/40" />
       <div id="neura-chat-messages" className="mb-3 max-h-[58svh] min-h-64 space-y-3 overflow-y-auto rounded-2xl border border-white/10 bg-black/20 p-3">
@@ -1437,12 +1451,12 @@ export default function App() {
   } else if (screen === 'image') {
     body = <Screen backLabel={t('Orqaga')} title={t('AI Image')} onBack={() => setScreen(null)}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><Status>{t('1 rasm = 5 kredit')}</Status><span className="text-xs text-white/50">{profile ? formatCredits(profile.credits, language) : '—'}</span></div>
-      <form onSubmit={createImage} className="space-y-3">
+      {IMAGE_GENERATION_PAUSED ? <p className="rounded-xl border border-white/10 bg-white/[.04] p-4 text-sm leading-6 text-white/60">{t('Bu xizmat hozircha vaqtincha to‘xtatilgan.')}</p> : <form onSubmit={createImage} className="space-y-3">
         <textarea value={imagePrompt} onChange={event => setImagePrompt(event.target.value)} maxLength={1500} rows={4} placeholder={t('Qanday rasm yaratilsin? Batafsil tasvir yozing...')} className="block min-h-28 w-full min-w-0 max-w-full resize-none rounded-xl border border-white/10 bg-white/5 p-3 text-sm leading-6 outline-none placeholder:text-white/30 focus:border-violet-400/50" />
         <div className={card + ' p-3'}><p className="mb-2 text-xs font-medium text-white/60">{t('Rasm nisbati')}</p><div className="grid grid-cols-3 gap-2">{([['1024x1024','Kvadrat'],['1024x1536','Portret'],['1536x1024','Landshaft']] as const).map(([size,label]) => <button key={size} type="button" onClick={() => { haptic(); setImageSize(size) }} aria-pressed={imageSize === size} className={'flex min-h-11 min-w-0 items-center justify-center rounded-xl border px-1.5 py-2 text-center text-[11px] leading-4 break-words ' + (imageSize === size ? 'border-cyan-300/50 bg-cyan-300/10 text-cyan-100' : 'border-white/10 bg-white/5 text-white/55')}>{t(label)}</button>)}</div></div>
         <div className={card + ' p-3'}><p className="mb-2 text-xs font-medium text-white/60">{t('Rasm uslubi')}</p><div className="grid grid-cols-3 gap-2">{([['auto','Avtomatik'],['photo','Fotorealistik'],['3d','3D'],['anime','Anime'],['illustration','Illustratsiya']] as const).map(([style,label]) => <button key={style} type="button" onClick={() => { haptic(); setImageStyle(style) }} aria-pressed={imageStyle === style} className={'flex min-h-11 min-w-0 items-center justify-center rounded-xl border px-1.5 py-2 text-center text-[11px] leading-4 break-words ' + (imageStyle === style ? 'border-violet-300/50 bg-violet-300/10 text-violet-100' : 'border-white/10 bg-white/5 text-white/55')}>{t(label)}</button>)}</div></div>
         <button disabled={imageLoading || !imagePrompt.trim()} className="w-full rounded-xl bg-gradient-to-r from-fuchsia-500 to-violet-500 px-4 py-3 text-sm font-semibold text-white disabled:opacity-40">{imageLoading ? t('Rasm yaratilmoqda…') : t('Rasm yaratish')}</button>
-      </form>
+      </form>}
       {imageError && <p className="mt-3 rounded-xl bg-red-500/10 p-3 text-xs text-red-300">{imageError}</p>}
       {imageResult && <div className="mt-4 space-y-2"><img src={imageResult} alt={t('Rasm yaratish')} className="block h-auto w-full rounded-2xl border border-white/10 object-contain" /><a href={imageResult} download="neura-ai-image.png" className="block rounded-xl border border-white/10 p-3 text-center text-sm">{t('Rasmni saqlash')}</a></div>}
     </Screen>
@@ -1477,8 +1491,8 @@ export default function App() {
       <div className={card + ' p-5'}>
         <div className={'mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br ' + tool.gradient}><Icon name={tool.id} /></div>
         <p className="mb-3 text-sm text-white/70">{t(tool.desc)}</p>
-        {tool.active ? <Status>{t('Ulangan')}</Status> : <Status>{t('Keyingi bosqich')}</Status>}
-        <p className="mt-3 text-xs text-white/40">{tool.active ? t('Ushbu vosita backend API orqali ishlaydi.') : t('Bu vosita provayderi va server integratsiyasi tugagach ishga tushadi.')}</p>
+        {tool.paused ? <Status>{t('Vaqtincha to‘xtatilgan')}</Status> : tool.active ? <Status>{t('Ulangan')}</Status> : <Status>{t('Keyingi bosqich')}</Status>}
+        <p className="mt-3 text-xs text-white/40">{tool.paused ? t('Bu xizmat hozircha vaqtincha to‘xtatilgan.') : tool.active ? t('Ushbu vosita backend API orqali ishlaydi.') : t('Bu vosita provayderi va server integratsiyasi tugagach ishga tushadi.')}</p>
       </div>
     </Screen>
   } else if (screen && INFO[screen]) {
@@ -1496,13 +1510,13 @@ export default function App() {
         { icon: '✦', label: 'G‘oya topib ber', prompt: 'Menga yangi va foydali loyiha g‘oyalarini taklif qil.', hint: 'Yangi g‘oyalar' },
         { icon: '✎', label: 'Post matni yoz', prompt: 'Ijtimoiy tarmoq uchun qiziqarli post matni yoz.', hint: 'Kontent yozish' },
         { icon: '文', label: 'Matnni tarjima qil', prompt: 'Quyidagi matnni tarjima qilishga yordam ber: ', hint: 'Tarjima' },
-        { icon: '⌕', label: 'Internetdan izla', prompt: 'Menga shu mavzu bo‘yicha ishonchli manbalardan dolzarb ma’lumot top: ', hint: 'Dolzarb ma’lumot va manbalar', mode: 'research' as const },
+        { icon: '文', label: 'Mavzuni tushuntir', prompt: 'Quyidagi mavzuni sodda tilda, misollar bilan tushuntir: ', hint: 'O‘rganish' },
       ].map(item => <button key={item.label} onClick={() => { setChatPrompt(t(item.prompt)); openChat(null, 'Umumiy chat'); if (item.mode) setChatMode(item.mode) }} className={card + ' flex min-h-[78px] items-start gap-2.5 p-3 text-left transition active:scale-[.98]'}><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500/20 to-cyan-400/15 text-base text-cyan-100">{item.icon}</span><span className="min-w-0"><span className="block text-xs font-semibold leading-4">{t(item.label)}</span><span className="mt-1 block text-[10px] leading-4 text-white/40">{t(item.hint)}</span></span></button>)}</div></section>
       <div className="mb-2 flex items-center justify-between"><h3 className="text-sm text-white/50">{t('AI vosital')}</h3><button onClick={() => go('discover')} className="text-xs text-cyan-300">{t('Barchasi')}</button></div>
       <div className="grid grid-cols-2 gap-3">
         {TOOLS.map(item => <button key={item.id} onClick={() => item.id === 'chat' ? openChat(null, 'Umumiy chat') : setScreen(item.id)} className={card + ' p-4 text-left transition active:scale-95'}>
           <div className={'mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ' + item.gradient}><Icon name={item.id} size={20} /></div>
-          <p className="text-sm font-medium">{t(item.name)}</p><p className="mt-1 text-[11px] text-white/45">{t(item.active ? 'API tayyor' : 'Tez kunda')}</p>
+          <p className="text-sm font-medium">{t(item.name)}</p><p className="mt-1 text-[11px] text-white/45">{t(item.paused ? 'Vaqtincha to‘xtatilgan' : item.active ? 'API tayyor' : 'Tez kunda')}</p>
         </button>)}
       </div>
     </div>
