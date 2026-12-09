@@ -1,6 +1,6 @@
 import { readJsonBody, requirePost, serverError, type ApiRequest, type ApiResponse } from '../server/types.js'
 import { refundCredits, reserveCredits, upsertTelegramUser } from '../server/database.js'
-import { generateSpeech } from '../server/openai.js'
+import { generateSpeech } from '../server/providers.js'
 import { storeMedia } from '../server/storage.js'
 import { verifyTelegramInitData } from '../server/telegram.js'
 
