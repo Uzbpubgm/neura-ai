@@ -1030,7 +1030,7 @@ export default function App() {
     if (chatMode === 'research') {
       setMessages([...previous, { role: 'user', content: prompt }])
       try {
-        const result = await postApi<{ reply: string; credits: number; citations?: Citation[] }>('/api/chat', { initData, prompt, history: contextEnabled ? previous : [], projectId: activeProjectId, mode: chatMode, language, truncateFromMessageId })
+        const result = await postApi<{ reply: string; credits: number; citations?: Citation[] }>('/api/chat', { initData, prompt, history: contextEnabled ? previous : [], projectId: activeProjectId, mode: chatMode, language, truncateFromMessageId, customInstructions: [responseStyle === 'concise' ? 'Prefer concise answers.' : responseStyle === 'detailed' ? 'Give detailed, structured explanations when useful.' : 'Use a balanced level of detail.', customInstructions].filter(Boolean).join('\\n\\n').slice(0, 1000) })
         setMessages(current => [...current, { role: 'assistant', content: result.reply, citations: result.citations ?? [] }])
         const refreshedHistory = await postApi<{ messages: Message[] }>('/api/history', { initData, projectId: activeProjectId })
         setMessages(refreshedHistory.messages ?? [])
