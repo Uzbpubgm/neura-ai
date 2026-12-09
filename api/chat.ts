@@ -117,7 +117,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       return
     }
 
-    const research = isResearch ? await generateWebResearch(body.prompt.trim(), history, language) : null
+    const research = isResearch ? await generateWebResearch(body.prompt.trim(), history, language, customInstructions) : null
     const reply = research?.reply ?? await generateChatReply(body.prompt.trim(), history, mode, language, customInstructions)
     const citations = research?.citations ?? []
     const { data: savedMessages, error: historyError } = await db.from('chat_messages').insert([
