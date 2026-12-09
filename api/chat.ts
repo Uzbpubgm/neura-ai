@@ -69,7 +69,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     }
     const isResearch = body.mode === 'research'
     const mode = body.mode === 'coding' || body.mode === 'documents' ? body.mode : 'chat'
-    if (isResearch) return res.status(503).json({ error: 'WEB_RESEARCH_PAUSED' })
+    if (isResearch && process.env.NEURA_WEB_RESEARCH_ENABLED !== 'true') return res.status(503).json({ error: 'WEB_RESEARCH_PAUSED' })
     const language = body.language === 'en' || body.language === 'ru' ? body.language : 'uz'
     const customInstructions = typeof body.customInstructions === 'string' ? body.customInstructions.trim().slice(0, 1000) : ''
     // Rebuild provider history from an allowlist. UI-only fields such as citations must never reach OpenAI-compatible APIs.
