@@ -1458,8 +1458,8 @@ export default function App() {
     const homeTools = TOOLS.filter(item => ['chat', 'research', 'image', 'voice', 'docs', 'code'].includes(item.id))
     const recentProjects = projects.filter(project => !project.is_archived).slice(0, 3)
     const quickPrompts = [
-      { label: 'Mavzuni sodda tushuntir', prompt: 'Quyidagi mavzuni sodda tilda, misollar bilan tushuntir: ', icon: 'book' },
-      { label: 'Menga reja tuzib ber', prompt: 'Maqsadimga erishish uchun aniq, bosqichma-bosqich reja tuzib ber: ', icon: 'list' },
+      { label: 'Mavzuni sodda tushuntir', prompt: 'Quyidagi mavzuni sodda tilda, misollar bilan tushuntir: ', icon: 'chat' },
+      { label: 'Menga reja tuzib ber', prompt: 'Maqsadimga erishish uchun aniq, bosqichma-bosqich reja tuzib ber: ', icon: 'history' },
       { label: 'Matnni yaxshilab ber', prompt: 'Quyidagi matnni mazmunini saqlagan holda aniq va ravon qilib tahrirla: ', icon: 'edit' },
     ]
     body = <div className="neura-home mx-auto w-full max-w-2xl p-4">
@@ -1511,7 +1511,7 @@ export default function App() {
           <button type="button" onClick={() => go('discover')} className="inline-flex items-center gap-1 text-xs font-semibold text-cyan-300">{t('Barchasi')} <Icon name="next" size={14} /></button>
         </div>
         <div className="grid grid-cols-2 gap-3">
-          {homeTools.map((item, index) => <button key={item.id} type="button" onClick={() => item.id === 'chat' ? openChat(null, t('Umumiy chat')) : setScreen(item.id)} className="neura-tool-card group flex min-h-[112px] min-w-0 flex-col items-start rounded-2xl border p-3.5 text-left transition active:scale-[.98]">
+          {homeTools.map(item => <button key={item.id} type="button" onClick={() => item.id === 'chat' ? openChat(null, t('Umumiy chat')) : setScreen(item.id)} className="neura-tool-card group flex min-h-[112px] min-w-0 flex-col items-start rounded-2xl border p-3.5 text-left transition active:scale-[.98]">
             <div className={'mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ' + item.gradient}><Icon name={item.id} size={19} /></div>
             <span className="text-sm font-semibold">{t(item.name)}</span>
             <span className="mt-1 text-[10px] text-white/40">{t(item.active ? 'API tayyor' : 'Tez kunda')}</span>
@@ -1525,7 +1525,7 @@ export default function App() {
           <button type="button" onClick={() => go('history')} className="text-xs font-semibold text-cyan-300">{t('Barchasi')}</button>
         </div>
         <button type="button" onClick={() => openChat(null, t('Umumiy chat'))} className="neura-project-row mb-2 flex w-full items-center gap-3 rounded-2xl border p-3.5 text-left transition active:scale-[.99]">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-400/15 text-violet-200"><Icon name="message" size={19} /></span>
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-400/15 text-violet-200"><Icon name="chat" size={19} /></span>
           <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{t('Umumiy chat')}</span><span className="mt-0.5 block text-[10px] text-white/40">{t('Loyihaga biriktirilmagan suhbatlar')}</span></span>
           <Icon name="next" size={16} />
         </button>
