@@ -80,14 +80,19 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     if (command === '/start') {
       const stickerUrl = process.env.TELEGRAM_START_STICKER_URL
       if (stickerUrl && stickerUrl.startsWith('https://')) {
-        const stickerResponse = await fetch('https://api.telegram.org/bot' + (process.env.TELEGRAM_BOT_TOKEN2 || process.env.TELEGRAM_BOT_TOKEN) + '/sendSticker', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ chat_id: chatId, sticker: stickerUrl }),
-        })
-        const stickerResult = await stickerResponse.json().catch(() => ({})) as { ok?: boolean; description?: string }
-        if (!stickerResponse.ok || !stickerResult.ok) {
-          console.warn('[NEURA BOT] start sticker failed; continuing with welcome message:', stickerResult.description || stickerResponse.status)
+        try {
+          const stickerResponse = await fetch('https://api.telegram.org/bot' + (process.env.TELEGRAM_BOT_TOKEN2 || process.env.TELEGRAM_BOT_TOKEN) + '/sendSticker', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ chat_id: chatId, sticker: stickerUrl }),
+            signal: AbortSignal.timeout(8000),
+          })
+          const stickerResult = await stickerResponse.json().catch(() => ({})) as { ok?: boolean; description?: string }
+          if (!stickerResponse.ok || !stickerResult.ok) {
+            console.warn('[NEURA BOT] start sticker failed; continuing with welcome message:', stickerResult.description || stickerResponse.status)
+          }
+        } catch (stickerError) {
+          console.warn('[NEURA BOT] start sticker request failed; continuing with welcome message:', stickerError)
         }
       }
       await sendTelegramMessage(chatId, messages.start, appUrl, messages.open)
