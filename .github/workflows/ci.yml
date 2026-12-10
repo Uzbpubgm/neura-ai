@@ -6,11 +6,15 @@ on:
       - restore-ui
       - feature/chat-streaming
       - design/telegram-workspace-refresh
+      - fix/history-clear-preview
+      - fix/clear-chat-history
   pull_request:
     branches:
       - restore-ui
       - feature/chat-streaming
       - design/telegram-workspace-refresh
+      - fix/history-clear-preview
+      - fix/clear-chat-history
 
 permissions:
   contents: read
