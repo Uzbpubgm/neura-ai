@@ -89,7 +89,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       }
     }[language]
     if (command === '/start') {
-      await sendTelegramMessage(chatId, messages.start, appUrl, messages.open, process.env.TELEGRAM_START_ANIMATION_URL)
+      await sendTelegramMessage(chatId, messages.start, appUrl, messages.open, process.env.TELEGRAM_START_ANIMATION_URL || new URL('/api/start-animation', appUrl).toString())
     } else if (command === '/app') {
       await sendTelegramMessage(chatId, messages.app, appUrl, messages.open)
     } else if (command === '/help') {
