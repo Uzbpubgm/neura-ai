@@ -94,9 +94,9 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     } else if (command === '/app') {
       await sendTelegramMessage(chatId, messages.app, appUrl, messages.open)
     } else if (command === '/help') {
-      await sendTelegramMessage(chatId, messages.help, appUrl, messages.open)
+      await sendTelegramMessage(chatId, messages.help, appUrl)
     } else if (command === '/support') {
-      await sendTelegramMessage(chatId, messages.support, appUrl, messages.open)
+      await sendTelegramMessage(chatId, messages.support, appUrl)
     } else {
       await sendTelegramMessage(chatId, messages.unknown, appUrl, messages.open)
     }
