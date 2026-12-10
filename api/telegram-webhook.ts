@@ -8,20 +8,20 @@ function validSecret(received: string | string[] | undefined, expected: string):
   return a.length === b.length && timingSafeEqual(a, b)
 }
 
-async function sendTelegramMessage(chatId: number, text: string, url: string, buttonText = '🚀 NEURA AI') {
+async function sendTelegramMessage(chatId: number, text: string, url: string, buttonText?: string) {
   const token = process.env.TELEGRAM_BOT_TOKEN2 || process.env.TELEGRAM_BOT_TOKEN
   if (!token) throw new Error('TELEGRAM_BOT_TOKEN is not configured')
 
   // Keep the welcome text and Mini App launch button together in one message.
   // The persistent Telegram chat-menu button is configured separately.
-  const replyMarkup = {
+  const replyMarkup = buttonText ? {
     inline_keyboard: [[{ text: buttonText, web_app: { url } }]],
-  }
+  } : undefined
 
   const response = await fetch('https://api.telegram.org/bot' + token + '/sendMessage', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ chat_id: chatId, text, reply_markup: replyMarkup }),
+    body: JSON.stringify({ chat_id: chatId, text, ...(replyMarkup ? { reply_markup: replyMarkup } : {}) }),
   })
   const result = await response.json().catch(() => ({})) as { ok?: boolean; description?: string }
   if (!response.ok || !result.ok) throw new Error(result.description || 'Telegram sendMessage failed')
