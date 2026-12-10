@@ -8,7 +8,7 @@ function validSecret(received: string | string[] | undefined, expected: string):
   return a.length === b.length && timingSafeEqual(a, b)
 }
 
-async function sendTelegramMessage(chatId: number, text: string, url: string, buttonText = '🚀 NEURA AI', animationUrl?: string) {
+async function sendTelegramMessage(chatId: number, text: string, url: string, buttonText = '🚀 NEURA AI') {
   const token = process.env.TELEGRAM_BOT_TOKEN2 || process.env.TELEGRAM_BOT_TOKEN
   if (!token) throw new Error('TELEGRAM_BOT_TOKEN is not configured')
 
@@ -16,17 +16,6 @@ async function sendTelegramMessage(chatId: number, text: string, url: string, bu
   // The persistent Telegram chat-menu button is configured separately.
   const replyMarkup = {
     inline_keyboard: [[{ text: buttonText, web_app: { url } }]],
-  }
-
-  if (animationUrl && animationUrl.startsWith('https://')) {
-    const animationResponse = await fetch('https://api.telegram.org/bot' + token + '/sendAnimation', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: chatId, animation: animationUrl, caption: text, reply_markup: replyMarkup }),
-    })
-    const animationResult = await animationResponse.json().catch(() => ({})) as { ok?: boolean; description?: string }
-    if (animationResponse.ok && animationResult.ok) return
-    console.warn('[NEURA BOT] start animation failed; falling back to text message:', animationResult.description || animationResponse.status)
   }
 
   const response = await fetch('https://api.telegram.org/bot' + token + '/sendMessage', {
@@ -89,7 +78,19 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       }
     }[language]
     if (command === '/start') {
-      await sendTelegramMessage(chatId, messages.start, appUrl, messages.open, process.env.TELEGRAM_START_ANIMATION_URL || new URL('/api/start-animation', appUrl).toString())
+      const stickerUrl = process.env.TELEGRAM_START_STICKER_URL
+      if (stickerUrl && stickerUrl.startsWith('https://')) {
+        const stickerResponse = await fetch('https://api.telegram.org/bot' + (process.env.TELEGRAM_BOT_TOKEN2 || process.env.TELEGRAM_BOT_TOKEN) + '/sendSticker', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chat_id: chatId, sticker: stickerUrl }),
+        })
+        const stickerResult = await stickerResponse.json().catch(() => ({})) as { ok?: boolean; description?: string }
+        if (!stickerResponse.ok || !stickerResult.ok) {
+          console.warn('[NEURA BOT] start sticker failed; continuing with welcome message:', stickerResult.description || stickerResponse.status)
+        }
+      }
+      await sendTelegramMessage(chatId, messages.start, appUrl, messages.open)
     } else if (command === '/app') {
       await sendTelegramMessage(chatId, messages.app, appUrl, messages.open)
     } else if (command === '/help') {
