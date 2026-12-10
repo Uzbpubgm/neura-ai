@@ -7,7 +7,7 @@ const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   if (!requirePost(req, res)) return
   try {
-    const { initData, projectId = null } = readJsonBody(req)
+    const { initData, projectId = null, action = 'read' } = readJsonBody(req)
     if (typeof initData !== 'string') return res.status(400).json({ error: 'Telegram session data is required' })
     if (projectId !== null && (typeof projectId !== 'string' || !uuidPattern.test(projectId))) {
       return res.status(400).json({ error: 'A valid project ID is required' })
@@ -23,6 +23,14 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       if (projectError) throw new Error('Project access check failed: ' + projectError.message)
       if (!project) return res.status(404).json({ error: 'Project not found' })
     }
+    if (action === 'clear') {
+      let deleteQuery = db.from('chat_messages').delete().eq('telegram_id', user.id)
+      deleteQuery = projectId ? deleteQuery.eq('project_id', projectId) : deleteQuery.is('project_id', null)
+      const { data: deletedRows, error: deleteError } = await deleteQuery.select('id')
+      if (deleteError) throw new Error('Chat history could not be cleared: ' + deleteError.message)
+      return res.status(200).json({ deleted: deletedRows?.length ?? 0 })
+    }
+    if (action !== 'read') return res.status(400).json({ error: 'Invalid history action' })
     let query = db.from('chat_messages')
       .select('id, role, content, citations, created_at')
       .eq('telegram_id', user.id)
