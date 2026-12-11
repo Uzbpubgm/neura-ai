@@ -116,6 +116,99 @@ export const academyLessons: Record<TrackId, Lesson> = {
   },
 }
 
+
+const extraLessons: Record<TrackId, Lesson[]> = {
+  ielts: [{
+    title: { uz: 'English Foundation: a / an / the', en: 'English Foundations: a / an / the', ru: 'Основы английского: a / an / the' },
+    objective: { uz: 'Noaniq va aniq artikllarni sodda gaplarda tanlash.', en: 'Choose indefinite and definite articles in simple sentences.', ru: 'Выбирать неопределённые и определённый артикли в простых предложениях.' },
+    explanation: {
+      uz: 'A undosh tovush bilan boshlanadigan birlik sanaladigan ot oldidan keladi: a book. An unli tovushdan oldin ishlatiladi: an apple. The esa aniq, suhbatdoshga ma’lum narsa haqida gapirganda ishlatiladi: the sun.',
+      en: 'Use “a” before a singular countable noun beginning with a consonant sound: a book. Use “an” before a vowel sound: an apple. Use “the” for something specific or already known: the sun.',
+      ru: 'A ставится перед исчисляемым существительным в единственном числе с согласным звуком: a book. An — перед гласным звуком: an apple. The — когда речь о конкретном или уже известном предмете: the sun.',
+    },
+    example: { uz: 'a book · an orange · the moon', en: 'a book · an orange · the moon', ru: 'a book · an orange · the moon' },
+    questions: {
+      uz: [
+        { prompt: 'I saw ___ elephant at the zoo.', options: ['a', 'an', 'the'], answer: 1, explanation: 'Elephant unli tovush bilan boshlanadi, shuning uchun an.' },
+        { prompt: 'She is ___ teacher.', options: ['a', 'an', 'the'], answer: 0, explanation: 'Teacher undosh tovush bilan boshlanadi va birinchi marta aytilmoqda: a teacher.' },
+        { prompt: '___ sun is bright today.', options: ['A', 'An', 'The'], answer: 2, explanation: 'Quyosh yagona va aniq obyekt sifatida tilga olinadi: the sun.' },
+      ],
+      en: [
+        { prompt: 'I saw ___ elephant at the zoo.', options: ['a', 'an', 'the'], answer: 1, explanation: 'Elephant begins with a vowel sound, so use an.' },
+        { prompt: 'She is ___ teacher.', options: ['a', 'an', 'the'], answer: 0, explanation: 'Teacher begins with a consonant sound and is mentioned generally: a teacher.' },
+        { prompt: '___ sun is bright today.', options: ['A', 'An', 'The'], answer: 2, explanation: 'The sun is a unique, specific object, so use the.' },
+      ],
+      ru: [
+        { prompt: 'I saw ___ elephant at the zoo.', options: ['a', 'an', 'the'], answer: 1, explanation: 'Elephant начинается с гласного звука, поэтому используется an.' },
+        { prompt: 'She is ___ teacher.', options: ['a', 'an', 'the'], answer: 0, explanation: 'Teacher начинается с согласного звука: a teacher.' },
+        { prompt: '___ sun is bright today.', options: ['A', 'An', 'The'], answer: 2, explanation: 'Солнце — конкретный уникальный объект: the sun.' },
+      ],
+    },
+  }],
+  sat: [{
+    title: { uz: 'SAT Reading: words in context', en: 'SAT Reading: words in context', ru: 'SAT Reading: значение слов в контексте' },
+    objective: { uz: 'So‘z ma’nosini gapdagi dalillar orqali aniqlash.', en: 'Determine a word’s meaning from contextual clues.', ru: 'Определять значение слова по подсказкам в контексте.' },
+    explanation: {
+      uz: 'SAT’da so‘zning eng ko‘p uchraydigan tarjimasini tanlash shart emas. Gap va paragrafdagi dalillar aynan qaysi ma’no mos kelishini ko‘rsatadi. So‘zni o‘rniga variantni qo‘yib, gap ma’nosini tekshiring.',
+      en: 'On the SAT, do not choose a meaning just because it is common. Use clues in the sentence and passage, then substitute the option to check whether the meaning fits.',
+      ru: 'На SAT не выбирайте значение только потому, что оно часто встречается. Используйте подсказки в предложении и тексте, затем подставьте вариант и проверьте смысл.',
+    },
+    example: {
+      uz: 'The explanation was concise; it used only a few words. Concise = brief.',
+      en: 'The explanation was concise; it used only a few words. Concise = brief.',
+      ru: 'The explanation was concise; it used only a few words. Concise = brief.',
+    },
+    questions: {
+      uz: [
+        { prompt: 'The scientist’s explanation was concise; it used very few words. “Concise” most nearly means:', options: ['brief', 'confusing', 'detailed'], answer: 0, explanation: '“Used very few words” kontekstdagi dalil. Concise — qisqa va lo‘nda.' },
+        { prompt: 'The bridge was fragile, so heavy vehicles were not allowed to cross. “Fragile” most nearly means:', options: ['new', 'easily damaged', 'very long'], answer: 1, explanation: 'Og‘ir transport cheklangani ko‘prik oson shikastlanishi mumkinligini anglatadi. Fragile — mo‘rt.' },
+        { prompt: 'The author challenges the conventional view shared by many historians. “Conventional” most nearly means:', options: ['widely accepted', 'recently invented', 'scientifically impossible'], answer: 0, explanation: '“Shared by many historians” dalili conventional — odatda qabul qilingan degani.' },
+      ],
+      en: [
+        { prompt: 'The scientist’s explanation was concise; it used very few words. “Concise” most nearly means:', options: ['brief', 'confusing', 'detailed'], answer: 0, explanation: '“Used very few words” is the clue. Concise means brief and clear.' },
+        { prompt: 'The bridge was fragile, so heavy vehicles were not allowed to cross. “Fragile” most nearly means:', options: ['new', 'easily damaged', 'very long'], answer: 1, explanation: 'The restriction suggests the bridge could be damaged easily. Fragile means delicate.' },
+        { prompt: 'The author challenges the conventional view shared by many historians. “Conventional” most nearly means:', options: ['widely accepted', 'recently invented', 'scientifically impossible'], answer: 0, explanation: '“Shared by many historians” indicates a widely accepted view.' },
+      ],
+      ru: [
+        { prompt: 'The scientist’s explanation was concise; it used very few words. “Concise” most nearly means:', options: ['brief', 'confusing', 'detailed'], answer: 0, explanation: 'Подсказка — “used very few words”. Concise означает краткий и ясный.' },
+        { prompt: 'The bridge was fragile, so heavy vehicles were not allowed to cross. “Fragile” most nearly means:', options: ['new', 'easily damaged', 'very long'], answer: 1, explanation: 'Ограничение показывает, что мост легко повредить. Fragile означает хрупкий.' },
+        { prompt: 'The author challenges the conventional view shared by many historians. “Conventional” most nearly means:', options: ['widely accepted', 'recently invented', 'scientifically impossible'], answer: 0, explanation: 'Фраза “shared by many historians” указывает на общепринятое мнение.' },
+      ],
+    },
+  }],
+  math: [{
+    title: { uz: 'Math Foundations: o‘nli kasrlar va foizlar', en: 'Math Foundations: decimals and percentages', ru: 'Основы математики: десятичные дроби и проценты' },
+    objective: { uz: 'O‘nli kasrlarni qo‘shish va foizli miqdorni hisoblash.', en: 'Add decimals and calculate a percentage of a quantity.', ru: 'Складывать десятичные дроби и вычислять процент от числа.' },
+    explanation: {
+      uz: 'O‘nli kasrlarni qo‘shishda vergullarni bir ustunga tekislang. Foizni hisoblashda foizni 100 ga bo‘lib, songa ko‘paytiring: 35% × 200 = 0.35 × 200.',
+      en: 'When adding decimals, align the decimal points. To find a percentage of a quantity, convert the percent to a decimal and multiply: 35% of 200 = 0.35 × 200.',
+      ru: 'При сложении десятичных дробей выравнивайте запятые. Чтобы найти процент от числа, переведите процент в десятичную дробь и умножьте: 35% от 200 = 0.35 × 200.',
+    },
+    example: { uz: '0.6 + 0.25 = 0.85. 35% of 200 = 0.35 × 200 = 70.', en: '0.6 + 0.25 = 0.85. 35% of 200 = 0.35 × 200 = 70.', ru: '0.6 + 0.25 = 0.85. 35% of 200 = 0.35 × 200 = 70.' },
+    questions: {
+      uz: [
+        { prompt: '0.6 + 0.25 = ?', options: ['0.31', '0.85', '0.65'], answer: 1, explanation: '0.60 + 0.25 = 0.85. Vergullar bir ustunda turishi kerak.' },
+        { prompt: '200 ning 35% i nechaga teng?', options: ['35', '70', '85'], answer: 1, explanation: '35% = 0.35. 0.35 × 200 = 70.' },
+        { prompt: '1.2 × 10 = ?', options: ['1.20', '12', '120'], answer: 1, explanation: '10 ga ko‘paytirganda vergul bir xona o‘ngga siljiydi: 12.' },
+      ],
+      en: [
+        { prompt: '0.6 + 0.25 = ?', options: ['0.31', '0.85', '0.65'], answer: 1, explanation: 'Write 0.6 as 0.60. Then 0.60 + 0.25 = 0.85.' },
+        { prompt: 'What is 35% of 200?', options: ['35', '70', '85'], answer: 1, explanation: '35% = 0.35. Then 0.35 × 200 = 70.' },
+        { prompt: '1.2 × 10 = ?', options: ['1.20', '12', '120'], answer: 1, explanation: 'Multiplying by 10 moves the decimal point one place to the right: 12.' },
+      ],
+      ru: [
+        { prompt: '0.6 + 0.25 = ?', options: ['0.31', '0.85', '0.65'], answer: 1, explanation: 'Запишем 0.6 как 0.60. Тогда 0.60 + 0.25 = 0.85.' },
+        { prompt: 'Сколько составляет 35% от 200?', options: ['35', '70', '85'], answer: 1, explanation: '35% = 0.35. Затем 0.35 × 200 = 70.' },
+        { prompt: '1.2 × 10 = ?', options: ['1.20', '12', '120'], answer: 1, explanation: 'При умножении на 10 запятая сдвигается на один знак вправо: 12.' },
+      ],
+    },
+  }],
+}
+
+export function getAcademyLessons(track: TrackId): Lesson[] {
+  return [academyLessons[track], ...extraLessons[track]]
+}
+
 export function isValidSavedProgress(track: TrackId, value: unknown): value is SavedProgress {
   if (!value || typeof value !== 'object') return false
   const candidate = value as Partial<SavedProgress>
