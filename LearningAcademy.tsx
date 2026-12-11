@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AcademyPractice } from './AcademyPractice'
+import { AcademyPractice, readAcademySummary } from './AcademyPractice'
 
 type Language = 'uz' | 'en' | 'ru'
 type TrackId = 'ielts' | 'sat' | 'math'
@@ -96,9 +96,10 @@ const labels: Record<Language, Record<string, string>> = {
   ru: { back: 'Назад', title: 'Learning Academy', intro: 'Три отдельных направления. Единый учебный центр.', choose: 'Выберите направление', roadmap: 'Учебная программа', includes: 'Основные возможности', shared: 'Для всех курсов', status: 'Этап основы', note: 'Сейчас это интерфейс и утверждённый план продукта. Уроки, банк вопросов, ИИ-оценивание и облачный прогресс будут подключены на следующих этапах.', official: 'Официальные ресурсы', ieltsLink: 'Ресурсы IELTS.org', satLink: 'College Board Bluebook', mathLink: 'Khan Academy Math' },
 }
 
-export function LearningAcademy({ language, onBack }: { language: Language; onBack: () => void }) {
+export function LearningAcademy({ language, userId, onBack }: { language: Language; userId: number | null; onBack: () => void }) {
   const [selected, setSelected] = useState<TrackId | null>(null)
   const [practiceOpen, setPracticeOpen] = useState(false)
+  const [summary, setSummary] = useState(() => readAcademySummary(userId))
   const copy = labels[language]
   const active = tracks.find(track => track.id === selected)
 
@@ -126,6 +127,7 @@ export function LearningAcademy({ language, onBack }: { language: Language; onBa
             <span className="mt-3 block text-sm font-bold">{track.title[language]}</span>
             <span className="mt-1 block min-h-9 text-[10px] leading-4 text-white/55">{track.subtitle[language]}</span>
             <span className="mt-3 inline-flex rounded-full border border-white/10 bg-black/20 px-2 py-1 text-[9px] text-white/65">{track.level[language]}</span>
+            <span className="mt-2 block text-[9px] text-white/45">{language === 'uz' ? 'Eng yaxshi natija' : language === 'en' ? 'Best result' : 'Лучший результат'}: {summary[track.id].bestScore}/{summary[track.id].total}</span>
           </button>
         ))}
       </section>
@@ -137,7 +139,7 @@ export function LearningAcademy({ language, onBack }: { language: Language; onBa
           <span className="mt-3 inline-flex rounded-lg bg-cyan-300 px-3 py-2 text-xs font-bold text-slate-950">{language === 'uz' ? 'Darsni boshlash →' : language === 'en' ? 'Start lesson →' : 'Начать урок →'}</span>
         </button>
       )}
-      {active && practiceOpen && <AcademyPractice track={active.id} language={language} onClose={() => setPracticeOpen(false)} />}
+      {active && practiceOpen && <AcademyPractice track={active.id} language={language} userId={userId} onProgressSaved={() => setSummary(readAcademySummary(userId))} onClose={() => setPracticeOpen(false)} />}
 
       {active && (
         <section className="space-y-4 rounded-2xl border border-white/10 bg-white/[.035] p-4">
