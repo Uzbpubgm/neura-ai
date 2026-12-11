@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AcademyPractice, readAcademySummary } from './AcademyPractice'
 
 type Language = 'uz' | 'en' | 'ru'
@@ -100,6 +100,7 @@ export function LearningAcademy({ language, userId, onBack }: { language: Langua
   const [selected, setSelected] = useState<TrackId | null>(null)
   const [practiceOpen, setPracticeOpen] = useState(false)
   const [summary, setSummary] = useState(() => readAcademySummary(userId))
+  useEffect(() => { setSummary(readAcademySummary(userId)) }, [userId])
   const copy = labels[language]
   const active = tracks.find(track => track.id === selected)
 
