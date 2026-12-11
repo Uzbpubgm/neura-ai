@@ -63,7 +63,7 @@ export function AcademyPractice({ track, lessonIndex, language, userId, onClose,
   const selectAnswer = (answer: number) => {
     if (selected !== undefined) return
     const nextAnswers = [...answers.slice(0, index), answer, ...answers.slice(index + 1)]
-    const nextScore = scoreAcademyAnswers(track, language, nextAnswers)
+    const nextScore = scoreAcademyAnswers(track, language, nextAnswers, lessonIndex)
     const nextBest = Math.max(bestScore, nextScore)
     setAnswers(nextAnswers)
     setBestScore(nextBest)
