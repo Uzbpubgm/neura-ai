@@ -1382,7 +1382,7 @@ export default function App() {
 
   let body: ReactNode
   if (screen === 'academy') {
-    body = <LearningAcademy language={language} onBack={() => setScreen(null)} />
+    body = <LearningAcademy language={language} userId={profile?.telegram_id ?? null} onBack={() => setScreen(null)} />
   } else if (screen === 'chat') {
     body = <Screen backLabel={t('Orqaga')} title={activeProjectId ? activeProjectName : t('Umumiy chat')} onBack={() => setScreen(null)}>
       <div className="mb-3 flex items-center justify-between"><Status>{chatMode === 'research' ? t('Web Research = 2 kredit') : t('1 xabar = 1 kredit')}</Status><span className="text-xs text-white/50">{profile ? formatCredits(profile.credits, language) : '—'}</span></div>
