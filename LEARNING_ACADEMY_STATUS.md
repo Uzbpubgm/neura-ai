@@ -14,6 +14,9 @@ Updated: 2026-12-11
 - Best score and completed lesson count are summarized per track.
 - Local progress is namespaced by the verified Telegram profile ID. It remains on the current device and is not cloud-synced.
 - Lesson content, saved-progress validation, answer scoring, and progress isolation have automated Node tests.
+- Each track has a five-question placement diagnostic with skill tags, localized explanations, and a provisional starting-lesson recommendation.
+- Diagnostic UI is available inside lesson practice; it does not claim to estimate an official IELTS Band or SAT score.
+- Placement question-bank validation and scoring thresholds have automated Node tests.
 - GitHub CI and Vercel Preview must pass for the latest commit before it is considered release-ready.
 
 ## Explicitly not implemented yet
