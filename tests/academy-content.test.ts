@@ -6,10 +6,10 @@ test('all Academy starter lessons have complete localized content and valid answ
   assert.deepEqual(validateAcademyLessons(), [])
 })
 
-test('each track has three questions in Uzbek, English and Russian', () => {
+test('each track has five questions in Uzbek, English and Russian', () => {
   for (const track of ['ielts', 'sat', 'math'] as const) {
     for (const language of ['uz', 'en', 'ru'] as const) {
-      assert.equal(academyLessons[track].questions[language].length, 3)
+      assert.equal(academyLessons[track].questions[language].length, 5)
     }
   }
 })
@@ -18,7 +18,7 @@ test('answer scoring returns the expected totals for every track and language', 
   for (const track of ['ielts', 'sat', 'math'] as const) {
     for (const language of ['uz', 'en', 'ru'] as const) {
       const questions = academyLessons[track].questions[language]
-      assert.equal(scoreAcademyAnswers(track, language, questions.map(question => question.answer)), 3)
+      assert.equal(scoreAcademyAnswers(track, language, questions.map(question => question.answer)), 5)
       assert.equal(scoreAcademyAnswers(track, language, questions.map(question => (question.answer + 1) % question.options.length)), 0)
     }
   }
