@@ -1,0 +1,177 @@
+import { useState } from 'react'
+
+type Language = 'uz' | 'en' | 'ru'
+type TrackId = 'ielts' | 'sat' | 'math'
+
+type Track = {
+  id: TrackId
+  icon: string
+  title: Record<Language, string>
+  subtitle: Record<Language, string>
+  level: Record<Language, string>
+  units: Record<Language, string[]>
+  features: Record<Language, string[]>
+  accent: string
+}
+
+const tracks: Track[] = [
+  {
+    id: 'ielts',
+    icon: '🌍',
+    title: { uz: 'IELTS Academy', en: 'IELTS Academy', ru: 'IELTS Academy' },
+    subtitle: {
+      uz: 'English 0 dan IELTS imtihonigacha',
+      en: 'From English foundations to IELTS readiness',
+      ru: 'От основ английского до подготовки к IELTS',
+    },
+    level: { uz: 'Pre-A1 → C1+', en: 'Pre-A1 → C1+', ru: 'Pre-A1 → C1+' },
+    units: {
+      uz: ['Foundation English', 'Grammar va Vocabulary', 'Listening', 'Reading', 'Writing Task 1 va 2', 'Speaking Part 1, 2, 3', 'IELTS Academic / General', 'Timed mock exams'],
+      en: ['Foundation English', 'Grammar and Vocabulary', 'Listening', 'Reading', 'Writing Tasks 1 and 2', 'Speaking Parts 1, 2 and 3', 'IELTS Academic / General', 'Timed mock exams'],
+      ru: ['Основы английского', 'Грамматика и словарь', 'Аудирование', 'Чтение', 'Письмо: задания 1 и 2', 'Говорение: части 1, 2 и 3', 'IELTS Academic / General', 'Пробные экзамены с таймером'],
+    },
+    features: {
+      uz: ['Daraja aniqlash testi', 'Band descriptor asosida Writing feedback', 'Speaking recording va tahlil', 'So‘z yodlash va spaced repetition', 'Xatolar daftari va shaxsiy study plan'],
+      en: ['Placement test', 'Writing feedback using IELTS criteria', 'Speaking recording and analysis', 'Vocabulary with spaced repetition', 'Error notebook and personal study plan'],
+      ru: ['Тест определения уровня', 'Проверка Writing по критериям IELTS', 'Запись и анализ Speaking', 'Словарь с интервальным повторением', 'Журнал ошибок и личный план'],
+    },
+    accent: 'from-violet-500/25 to-cyan-400/10',
+  },
+  {
+    id: 'sat',
+    icon: '🎓',
+    title: { uz: 'SAT Academy', en: 'SAT Academy', ru: 'SAT Academy' },
+    subtitle: {
+      uz: 'Digital SAT uchun to‘liq tayyorgarlik',
+      en: 'Complete Digital SAT preparation',
+      ru: 'Полная подготовка к Digital SAT',
+    },
+    level: { uz: 'Foundation → Test-ready', en: 'Foundation → Test-ready', ru: 'От основ до готовности к тесту' },
+    units: {
+      uz: ['Reading and Writing', 'Information and Ideas', 'Craft and Structure', 'Expression of Ideas', 'Standard English Conventions', 'Algebra va Advanced Math', 'Problem-Solving and Data Analysis', 'Geometry and Trigonometry'],
+      en: ['Reading and Writing', 'Information and Ideas', 'Craft and Structure', 'Expression of Ideas', 'Standard English Conventions', 'Algebra and Advanced Math', 'Problem-Solving and Data Analysis', 'Geometry and Trigonometry'],
+      ru: ['Чтение и письмо', 'Информация и идеи', 'Стиль и структура', 'Выражение идей', 'Нормы английского языка', 'Алгебра и продвинутая математика', 'Анализ данных и решение задач', 'Геометрия и тригонометрия'],
+    },
+    features: {
+      uz: ['Daraja diagnostikasi', '32/35 daqiqalik modul mashqlari', 'Adaptiv qiyinchilik yo‘nalishi', 'Timer, flag va answer review', 'Har bir xato uchun tushuntirish'],
+      en: ['Placement diagnostic', '32/35-minute module drills', 'Adaptive practice routing', 'Timer, flags and answer review', 'Explanations for every mistake'],
+      ru: ['Диагностика уровня', 'Модули на 32/35 минут', 'Адаптивный подбор сложности', 'Таймер, отметки и разбор ответов', 'Объяснение каждой ошибки'],
+    },
+    accent: 'from-cyan-500/25 to-blue-400/10',
+  },
+  {
+    id: 'math',
+    icon: '➗',
+    title: { uz: 'Math Academy', en: 'Math Academy', ru: 'Math Academy' },
+    subtitle: {
+      uz: 'Matematika noldan murakkab darajagacha',
+      en: 'Mathematics from the ground up',
+      ru: 'Математика с нуля до продвинутого уровня',
+    },
+    level: { uz: 'Beginner → Advanced', en: 'Beginner → Advanced', ru: 'От начального до продвинутого' },
+    units: {
+      uz: ['Sonlar va arifmetika', 'Kasrlar, foizlar va nisbatlar', 'Pre-algebra va Algebra', 'Tenglamalar va funksiyalar', 'Geometriya', 'Statistika va ehtimollik', 'Trigonometriya', 'Precalculus va Calculus'],
+      en: ['Number sense and arithmetic', 'Fractions, percentages and ratios', 'Pre-algebra and Algebra', 'Equations and functions', 'Geometry', 'Statistics and probability', 'Trigonometry', 'Precalculus and Calculus'],
+      ru: ['Числа и арифметика', 'Дроби, проценты и отношения', 'Подготовка к алгебре и алгебра', 'Уравнения и функции', 'Геометрия', 'Статистика и вероятность', 'Тригонометрия', 'Математический анализ'],
+    },
+    features: {
+      uz: ['Boshlang‘ich diagnostika', 'Qadam-baqadam yechimlar', 'Ko‘rgazmali grafik va chizmalar', 'Mastery test va qayta takrorlash', 'Xato sababini topuvchi AI tutor'],
+      en: ['Starting-level diagnostic', 'Step-by-step solutions', 'Visual graphs and diagrams', 'Mastery checks and spaced review', 'AI tutor that explains misconceptions'],
+      ru: ['Диагностика начального уровня', 'Пошаговые решения', 'Графики и схемы', 'Проверка освоения и повторение', 'ИИ-наставник для разбора ошибок'],
+    },
+    accent: 'from-emerald-500/25 to-teal-400/10',
+  },
+]
+
+const shared: Record<Language, string[]> = {
+  uz: ['Shaxsiy o‘quv reja va kunlik maqsadlar', 'Dars → mashq → test → tahlil zanjiri', 'Savollar banki va vaqtli imtihonlar', 'Progress, mastery xaritasi va xatolar daftari', 'AI tutor: mavzuni sodda tushuntirish va qo‘shimcha mashqlar'],
+  en: ['Personal study plan and daily goals', 'Lesson → practice → test → review flow', 'Question bank and timed exams', 'Progress, mastery map and error notebook', 'AI tutor for explanations and extra practice'],
+  ru: ['Личный план обучения и ежедневные цели', 'Цикл: урок → практика → тест → разбор', 'Банк вопросов и экзамены с таймером', 'Прогресс, карта освоения и журнал ошибок', 'ИИ-наставник с объяснениями и дополнительными заданиями'],
+}
+
+const labels: Record<Language, Record<string, string>> = {
+  uz: { back: 'Orqaga', title: 'Learning Academy', intro: 'Uchta alohida yo‘nalish. Bitta shaxsiy o‘quv markazi.', choose: 'Yo‘nalishni tanlang', roadmap: 'O‘quv dasturi', includes: 'Asosiy imkoniyatlar', shared: 'Barcha kurslarda', status: 'Poydevor bosqichi', note: 'Bu hozircha bo‘limning interfeysi va tasdiqlangan mahsulot rejasi. Darslar, savollar banki, AI baholash va bulutli progress keyingi ishlab chiqish bosqichlarida ulanadi.', official: 'Rasmiy tayyorgarlik resurslari', ieltsLink: 'IELTS.org resurslari', satLink: 'College Board Bluebook', mathLink: 'Khan Academy Math' },
+  en: { back: 'Back', title: 'Learning Academy', intro: 'Three dedicated learning tracks. One personal study hub.', choose: 'Choose a track', roadmap: 'Curriculum roadmap', includes: 'Core features', shared: 'Included across courses', status: 'Foundation phase', note: 'This is currently the interface and approved product blueprint. Lessons, question banks, AI assessment and cloud progress will be connected in the next implementation phases.', official: 'Official preparation resources', ieltsLink: 'IELTS.org resources', satLink: 'College Board Bluebook', mathLink: 'Khan Academy Math' },
+  ru: { back: 'Назад', title: 'Learning Academy', intro: 'Три отдельных направления. Единый учебный центр.', choose: 'Выберите направление', roadmap: 'Учебная программа', includes: 'Основные возможности', shared: 'Для всех курсов', status: 'Этап основы', note: 'Сейчас это интерфейс и утверждённый план продукта. Уроки, банк вопросов, ИИ-оценивание и облачный прогресс будут подключены на следующих этапах.', official: 'Официальные ресурсы', ieltsLink: 'Ресурсы IELTS.org', satLink: 'College Board Bluebook', mathLink: 'Khan Academy Math' },
+}
+
+export function LearningAcademy({ language, onBack }: { language: Language; onBack: () => void }) {
+  const [selected, setSelected] = useState<TrackId | null>(null)
+  const copy = labels[language]
+  const active = tracks.find(track => track.id === selected)
+
+  return (
+    <main className="mx-auto w-full max-w-2xl space-y-5 p-4 pb-8">
+      <header className="flex items-center gap-3">
+        <button type="button" onClick={onBack} aria-label={copy.back} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[.04] text-lg">←</button>
+        <div className="min-w-0 flex-1">
+          <p className="text-[10px] font-bold uppercase tracking-[.18em] text-cyan-300">NEURA AI · EDUCATION</p>
+          <h1 className="text-xl font-extrabold">{copy.title}</h1>
+        </div>
+        <span className="rounded-full border border-amber-300/20 bg-amber-300/10 px-2.5 py-1 text-[9px] font-semibold text-amber-200">{copy.status}</span>
+      </header>
+
+      <section className="rounded-3xl border border-cyan-300/15 bg-gradient-to-br from-violet-500/15 via-[#111326] to-cyan-400/10 p-5">
+        <p className="text-[10px] font-bold uppercase tracking-[.2em] text-cyan-200">LEARN · PRACTISE · MASTER</p>
+        <h2 className="mt-2 text-2xl font-extrabold leading-tight">{copy.intro}</h2>
+        <p className="mt-2 text-xs leading-5 text-white/50">{copy.choose}</p>
+      </section>
+
+      <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {tracks.map(track => (
+          <button key={track.id} type="button" onClick={() => setSelected(track.id)} aria-pressed={selected === track.id} className={'rounded-2xl border bg-gradient-to-br p-4 text-left transition active:scale-[.99] ' + track.accent + (selected === track.id ? ' border-cyan-300/60 ring-1 ring-cyan-300/30' : ' border-white/10')}>
+            <span className="text-2xl">{track.icon}</span>
+            <span className="mt-3 block text-sm font-bold">{track.title[language]}</span>
+            <span className="mt-1 block min-h-9 text-[10px] leading-4 text-white/55">{track.subtitle[language]}</span>
+            <span className="mt-3 inline-flex rounded-full border border-white/10 bg-black/20 px-2 py-1 text-[9px] text-white/65">{track.level[language]}</span>
+          </button>
+        ))}
+      </section>
+
+      {active && (
+        <section className="space-y-4 rounded-2xl border border-white/10 bg-white/[.035] p-4">
+          <div className="flex items-center gap-3">
+            <span className="text-2xl">{active.icon}</span>
+            <div><h2 className="font-bold">{active.title[language]}</h2><p className="text-[10px] text-white/45">{active.subtitle[language]}</p></div>
+          </div>
+          <div>
+            <h3 className="mb-2 text-xs font-bold text-cyan-200">{copy.roadmap}</h3>
+            <ol className="space-y-2">
+              {active.units[language].map((unit, index) => <li key={unit} className="flex items-center gap-3 rounded-xl border border-white/[.06] bg-black/15 px-3 py-2.5">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-white/[.07] text-[10px] font-bold text-cyan-200">{index + 1}</span>
+                <span className="text-xs text-white/80">{unit}</span>
+              </li>)}
+            </ol>
+          </div>
+          <div>
+            <h3 className="mb-2 text-xs font-bold text-cyan-200">{copy.includes}</h3>
+            <ul className="space-y-2">
+              {active.features[language].map(feature => <li key={feature} className="flex gap-2 text-xs leading-5 text-white/65"><span className="text-emerald-300">✓</span>{feature}</li>)}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      <section className="rounded-2xl border border-white/10 bg-white/[.025] p-4">
+        <h3 className="mb-3 text-sm font-bold">{copy.shared}</h3>
+        <ul className="space-y-2.5">
+          {shared[language].map(item => <li key={item} className="flex gap-2 text-xs leading-5 text-white/65"><span className="text-cyan-300">✦</span>{item}</li>)}
+        </ul>
+      </section>
+
+      <section className="rounded-2xl border border-amber-300/15 bg-amber-300/[.045] p-4">
+        <p className="text-xs font-semibold text-amber-100">{copy.status}</p>
+        <p className="mt-2 text-[11px] leading-5 text-white/55">{copy.note}</p>
+      </section>
+
+      <section className="rounded-2xl border border-white/10 p-4">
+        <h3 className="mb-3 text-xs font-bold text-white/75">{copy.official}</h3>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+          <a href="https://ielts.org/take-a-test/preparation-resources" target="_blank" rel="noreferrer" className="rounded-xl border border-white/10 bg-white/[.035] px-3 py-2.5 text-[10px] text-cyan-200">{copy.ieltsLink} ↗</a>
+          <a href="https://satsuite.collegeboard.org/practice/practice-tests/bluebook" target="_blank" rel="noreferrer" className="rounded-xl border border-white/10 bg-white/[.035] px-3 py-2.5 text-[10px] text-cyan-200">{copy.satLink} ↗</a>
+          <a href="https://www.khanacademy.org/math" target="_blank" rel="noreferrer" className="rounded-xl border border-white/10 bg-white/[.035] px-3 py-2.5 text-[10px] text-cyan-200">{copy.mathLink} ↗</a>
+        </div>
+      </section>
+    </main>
+  )
+}
