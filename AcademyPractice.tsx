@@ -3,9 +3,9 @@ import { getAcademyLessons, scoreAcademyAnswers, type Language, type TrackId } f
 import { readSavedProgress, saveAcademyProgress } from './academy/progress'
 
 const ui = {
-  uz: { goal: 'Dars maqsadi', check: 'Bilimingni tekshir', correct: 'To‘g‘ri!', wrong: 'Hali emas. To‘g‘ri javob:', next: 'Keyingi savol →', finish: 'Yakunlash', score: 'Natija', done: 'Dars yakunlandi', retry: 'Qayta ishlash', close: 'Bo‘limga qaytish', session: 'Natija shu Telegram profilingiz uchun ushbu qurilmada saqlanadi.' },
-  en: { goal: 'Lesson objective', check: 'Check your understanding', correct: 'Correct!', wrong: 'Not quite. Correct answer:', next: 'Next question →', finish: 'Finish', score: 'Score', done: 'Lesson completed', retry: 'Try again', close: 'Back to course', session: 'Progress is saved on this device for this Telegram profile.' },
-  ru: { goal: 'Цель урока', check: 'Проверь понимание', correct: 'Верно!', wrong: 'Не совсем. Правильный ответ:', next: 'Следующий вопрос →', finish: 'Завершить', score: 'Результат', done: 'Урок завершён', retry: 'Повторить', close: 'Назад к курсу', session: 'Прогресс сохранён на этом устройстве для этого профиля Telegram.' },
+  uz: { goal: 'Dars maqsadi', check: 'Bilimingni tekshir', correct: 'To‘g‘ri!', wrong: 'Hali emas. To‘g‘ri javob:', next: 'Keyingi savol →', finish: 'Yakunlash', score: 'Natija', done: 'Dars yakunlandi', retry: 'Qayta ishlash', close: 'Bo‘limga qaytish', session: 'Natija shu Telegram profilingiz uchun ushbu qurilmada saqlanadi.', storageWarning: 'Qurilmada saqlash ishlamadi. Sahifani yangilasangiz, bu urinish yo‘qolishi mumkin.' },
+  en: { goal: 'Lesson objective', check: 'Check your understanding', correct: 'Correct!', wrong: 'Not quite. Correct answer:', next: 'Next question →', finish: 'Finish', score: 'Score', done: 'Lesson completed', retry: 'Try again', close: 'Back to course', session: 'Progress is saved on this device for this Telegram profile.', storageWarning: 'Device storage is unavailable. Refreshing may lose this attempt.' },
+  ru: { goal: 'Цель урока', check: 'Проверь понимание', correct: 'Верно!', wrong: 'Не совсем. Правильный ответ:', next: 'Следующий вопрос →', finish: 'Завершить', score: 'Результат', done: 'Урок завершён', retry: 'Повторить', close: 'Назад к курсу', session: 'Прогресс сохранён на этом устройстве для этого профиля Telegram.', storageWarning: 'Не удалось сохранить данные на устройстве. После обновления попытка может потеряться.' },
 }
 
 export function AcademyPractice({ track, lessonIndex, language, userId, onClose, onProgressSaved }: { track: TrackId; lessonIndex: number; language: Language; userId: number | null; onClose: () => void; onProgressSaved: () => void }) {
@@ -17,11 +17,13 @@ export function AcademyPractice({ track, lessonIndex, language, userId, onClose,
   const [answers, setAnswers] = useState<number[]>(() => initial?.answers ?? [])
   const [complete, setComplete] = useState(() => initial?.complete ?? false)
   const [bestScore, setBestScore] = useState(() => initial?.bestScore ?? 0)
+  const [storageWarning, setStorageWarning] = useState(false)
   const current = questions[Math.min(index, questions.length - 1)]
   const selected = answers[index]
   const score = scoreAcademyAnswers(track, language, answers, lessonIndex)
   const persist = (nextAnswers: number[], nextIndex: number, nextComplete: boolean, nextBest: number) => {
-    saveAcademyProgress(userId, track, lessonIndex, { answers: nextAnswers, index: nextIndex, complete: nextComplete, bestScore: nextBest, updatedAt: new Date().toISOString() })
+    const saved = saveAcademyProgress(userId, track, lessonIndex, { answers: nextAnswers, index: nextIndex, complete: nextComplete, bestScore: nextBest, updatedAt: new Date().toISOString() })
+    setStorageWarning(!saved)
     onProgressSaved()
   }
   const selectAnswer = (answer: number) => {
@@ -57,6 +59,7 @@ export function AcademyPractice({ track, lessonIndex, language, userId, onClose,
         <div><p className="text-[10px] font-bold uppercase tracking-wider text-cyan-200">NEURA · LEARN</p><h2 className="mt-1 text-base font-bold">{lesson.title[language]}</h2></div>
         <span className="rounded-full bg-white/10 px-2 py-1 text-[10px] text-white/70">{complete ? questions.length : index + 1}/{questions.length}</span>
       </div>
+      {storageWarning && <p role="status" className="rounded-lg border border-amber-300/20 bg-amber-300/[.06] px-3 py-2 text-[10px] leading-4 text-amber-100">{labels.storageWarning}</p>}
       {!complete ? (
         <>
           <div className="rounded-xl bg-black/20 p-3">
