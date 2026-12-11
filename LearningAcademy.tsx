@@ -123,7 +123,7 @@ export function LearningAcademy({ language, userId, onBack }: { language: Langua
 
       <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {tracks.map(track => (
-          <button key={track.id} type="button" onClick={() => setSelected(track.id)} aria-pressed={selected === track.id} className={'rounded-2xl border bg-gradient-to-br p-4 text-left transition active:scale-[.99] ' + track.accent + (selected === track.id ? ' border-cyan-300/60 ring-1 ring-cyan-300/30' : ' border-white/10')}>
+          <button key={track.id} type="button" onClick={() => { setSelected(track.id); setPracticeOpen(false) }} aria-pressed={selected === track.id} className={'rounded-2xl border bg-gradient-to-br p-4 text-left transition active:scale-[.99] ' + track.accent + (selected === track.id ? ' border-cyan-300/60 ring-1 ring-cyan-300/30' : ' border-white/10')}>
             <span className="text-2xl">{track.icon}</span>
             <span className="mt-3 block text-sm font-bold">{track.title[language]}</span>
             <span className="mt-1 block min-h-9 text-[10px] leading-4 text-white/55">{track.subtitle[language]}</span>
