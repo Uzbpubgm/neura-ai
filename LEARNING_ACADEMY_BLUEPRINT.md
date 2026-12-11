@@ -139,3 +139,48 @@ The learning area should feel like a structured course platform, not three chat 
 - Data is private and isolated per Telegram account.
 - App works on narrow mobile screens and in Uzbek, English, and Russian UI modes.
 - Production stays unchanged until the user explicitly approves release.
+
+
+## GoPrep benchmark — expanded IELTS feature requirements
+
+Benchmark reviewed against GoPrep's official website guide and current Google Play / App Store descriptions (December 2026). Treat these as product patterns to learn from, not material to copy. GoPrep is an independent commercial product; NEURA must create original curriculum, questions, audio, prompts, and feedback.
+
+### Core GoPrep patterns to match or improve
+- Full exam simulations for IELTS Academic and General Training, with all four skills and realistic section timing.
+- Section-only practice as well as full mocks; a substantial, expandable question library with multiple question formats.
+- Writing Task 1 and Task 2 editor with timer, word count, criterion-level feedback, sentence-level annotations, grammar corrections, vocabulary alternatives, and a revision workflow.
+- Speaking AI examiner with the three IELTS parts, dynamic follow-up questions, natural voice conversation, optional push-to-talk / hands-free modes, transcript, and separate feedback for fluency/coherence, lexical resource, grammatical range/accuracy, and pronunciation.
+- Listening and Reading instant answer review, clear explanations for each wrong answer, and AI tutor hints that guide the learner rather than immediately revealing the answer.
+- Personal day-by-day study plan built from target band, exam date, available study time, diagnostic results, and weakest skills; automatically rebalances after new results.
+- Vocabulary system with spaced-repetition flashcards, AI-assisted card creation, and recognition, production, and mixed review modes.
+- Analytics for estimated band trends, accuracy by question type, skill-level progress, time spent, recurring errors, and shareable progress summaries.
+- Persistent test progress: autosave answers, resume unfinished tests, retain attempt history, and recover safely after a connection interruption.
+- Optional study reminders, exam countdown, study streak, and a learner-controlled reminder schedule.
+- Free entry tools may include band calculators, Writing/Speaking topic generators, short learning games, and preparation guides; access limits must be transparent.
+
+### NEURA differentiation
+- True beginner-to-IELTS pathway, not only mock tests for learners who already know English.
+- Uzbek-first explanations for beginners, with English immersion controls and English/Russian UI.
+- Explain why an answer is correct, identify the underlying skill gap, then assign a short targeted lesson and retry set.
+- Make feedback actionable: quote the learner's own sentence, label the issue, explain the reason, offer a corrected version, and provide a new example.
+- Keep practice, exam simulation, and teaching modes distinct. Practice mode may include hints/replay; strict exam mode follows the configured exam rules.
+- Give honest confidence ranges for AI Writing/Speaking estimates; never guarantee a real-world band or imply NEURA is an official IELTS examiner.
+- Provide a clear data export/delete path and learner privacy controls; reminders are opt-in.
+
+### IELTS question bank coverage
+Create original, reviewed content for the common IELTS question families:
+- Listening: form/note/table/flow-chart/summary completion, multiple choice, matching, plan/map/diagram labelling, sentence completion, and short answers.
+- Reading: multiple choice, True/False/Not Given, Yes/No/Not Given, matching headings, matching information/features, sentence/summary/table/flow-chart completion, and short answers.
+- Writing: Academic Task 1 charts/tables/process/maps; General Training Task 1 letters; Task 2 opinion, discussion, advantages/disadvantages, problem/solution, and two-part prompts.
+- Speaking: Part 1 topic questions, Part 2 cue cards with preparation timer, and Part 3 abstract follow-up discussion.
+Every item needs a stable ID, skill and question-type tags, difficulty, expected time, verified answer or rubric, explanation, provenance, and human-review status.
+
+### Suggested IELTS learner dashboard
+1. Today's plan and next recommended activity.
+2. Exam countdown and target band.
+3. Current estimated overall band plus per-skill trend (clearly unofficial).
+4. Continue unfinished mock / lesson.
+5. Weakest skill and weakest question types.
+6. Vocabulary review due today.
+7. Recent writing and speaking feedback.
+8. Study streak and optional reminders.
