@@ -46,3 +46,15 @@ test('missing profile and unavailable storage are handled safely', () => {
   assert.equal(readSavedProgress(null, 'math', 0, null), null)
   assert.equal(readAcademySummary(null, null).math.total, 11)
 })
+
+
+test('storage read and write exceptions are handled without crashing the Academy', () => {
+  const blockedStorage: StorageLike = {
+    getItem() { throw new Error('Storage access denied') },
+    setItem() { throw new Error('Storage quota exceeded') },
+  }
+  const attempt = { answers: [0], index: 0, complete: false, bestScore: 1, updatedAt: new Date().toISOString() }
+  assert.equal(readSavedProgress(5005, 'ielts', 0, blockedStorage), null)
+  assert.equal(saveAcademyProgress(5005, 'ielts', 0, attempt, blockedStorage), false)
+  assert.equal(readAcademySummary(5005, blockedStorage).ielts.completedLessons, 0)
+})
