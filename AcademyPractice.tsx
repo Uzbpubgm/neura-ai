@@ -25,14 +25,14 @@ function saveProgress(userId: number | null, track: TrackId, value: SavedProgres
 }
 export function readAcademySummary(userId: number | null): Record<TrackId, { bestScore: number; total: number; updatedAt: string | null }> {
   const result = {
-    ielts: { bestScore: 0, total: 3, updatedAt: null as string | null },
-    sat: { bestScore: 0, total: 3, updatedAt: null as string | null },
-    math: { bestScore: 0, total: 3, updatedAt: null as string | null },
+    ielts: { bestScore: 0, total: academyLessons.ielts.questions.uz.length, updatedAt: null as string | null },
+    sat: { bestScore: 0, total: academyLessons.sat.questions.uz.length, updatedAt: null as string | null },
+    math: { bestScore: 0, total: academyLessons.math.questions.uz.length, updatedAt: null as string | null },
   }
   if (!userId) return result
   for (const track of ['ielts', 'sat', 'math'] as TrackId[]) {
     const saved = readSavedProgress(userId, track)
-    if (saved) { result[track].bestScore = Math.max(0, Math.min(3, saved.bestScore)); result[track].updatedAt = saved.updatedAt }
+    if (saved) { result[track].bestScore = Math.max(0, Math.min(result[track].total, saved.bestScore)); result[track].updatedAt = saved.updatedAt }
   }
   return result
 }
