@@ -1,3 +1,5 @@
+import { expandedLessons } from './expanded-lessons.ts'
+
 export type Language = 'uz' | 'en' | 'ru'
 export type TrackId = 'ielts' | 'sat' | 'math'
 export type Question = { prompt: string; options: string[]; answer: number; explanation: string }
@@ -288,7 +290,7 @@ const extraLessons: Record<TrackId, Lesson[]> = {
 }
  
 export function getAcademyLessons(track: TrackId): Lesson[] {
-  return [academyLessons[track], ...extraLessons[track]]
+  return [academyLessons[track], ...extraLessons[track], ...expandedLessons[track]]
 }
 
 export function isValidSavedProgress(track: TrackId, lessonIndex: number, value: unknown): value is SavedProgress {
