@@ -19,20 +19,33 @@ test('each track has five original questions with all three language variants', 
 })
 
 test('diagnostic scoring recommends a foundation start for zero or one correct answer', () => {
-  assert.deepEqual(scoreDiagnostic('math', [0, 0, 0, 0, 0]), {
-    correct: 0, total: 5, percentage: 0, level: 'foundation', recommendedLessonIndex: 0,
-  })
-  assert.equal(scoreDiagnostic('ielts', [1, 0, 0, 0, 0]).level, 'foundation')
+  for (const track of ['ielts', 'sat', 'math'] as const) {
+    const questions = diagnosticQuestions[track]
+    const wrong = questions.map(question => (question.answer + 1) % question.options.uz.length)
+    assert.equal(scoreDiagnostic(track, wrong).level, 'foundation')
+    assert.equal(scoreDiagnostic(track, questions.map((question, index) => index === 0 ? question.answer : wrong[index])).recommendedLessonIndex, 0)
+  }
 })
 
 test('diagnostic scoring recommends a developing start for two or three correct answers', () => {
-  assert.equal(scoreDiagnostic('sat', [1, 1, 0, 0, 0]).level, 'developing')
-  assert.equal(scoreDiagnostic('sat', [1, 1, 1, 0, 0]).recommendedLessonIndex, 1)
+  for (const track of ['ielts', 'sat', 'math'] as const) {
+    const questions = diagnosticQuestions[track]
+    const wrong = questions.map(question => (question.answer + 1) % question.options.uz.length)
+    const twoCorrect = questions.map((question, index) => index < 2 ? question.answer : wrong[index])
+    const threeCorrect = questions.map((question, index) => index < 3 ? question.answer : wrong[index])
+    assert.equal(scoreDiagnostic(track, twoCorrect).level, 'developing')
+    assert.equal(scoreDiagnostic(track, threeCorrect).recommendedLessonIndex, 1)
+  }
 })
 
 test('diagnostic scoring recommends a stronger starting point for four or five correct answers', () => {
-  assert.equal(scoreDiagnostic('math', [1, 1, 1, 1, 0]).level, 'strong-foundation')
-  assert.equal(scoreDiagnostic('math', [1, 1, 1, 1, 1]).recommendedLessonIndex, 2)
+  for (const track of ['ielts', 'sat', 'math'] as const) {
+    const questions = diagnosticQuestions[track]
+    const wrong = questions.map(question => (question.answer + 1) % question.options.uz.length)
+    const fourCorrect = questions.map((question, index) => index < 4 ? question.answer : wrong[index])
+    assert.equal(scoreDiagnostic(track, fourCorrect).level, 'strong-foundation')
+    assert.equal(scoreDiagnostic(track, questions.map(question => question.answer)).recommendedLessonIndex, 2)
+  }
 })
 
 test('diagnostic scoring works with each track answer key', () => {
