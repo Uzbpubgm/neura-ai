@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { academyLessons, scoreAcademyAnswers, validateAcademyLessons } from '../AcademyPractice.tsx'
+import { academyLessons, scoreAcademyAnswers, validateAcademyLessons } from '../academy/content.ts'
 
 test('all Academy starter lessons have complete localized content and valid answer keys', () => {
   assert.deepEqual(validateAcademyLessons(), [])
