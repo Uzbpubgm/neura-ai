@@ -1,4 +1,4 @@
-import { getAcademyLessons, isValidSavedProgress, type SavedProgress, type TrackId } from './content'
+import { getAcademyLessons, isValidSavedProgress, type SavedProgress, type TrackId } from './content.ts'
 
 export type StorageLike = Pick<Storage, 'getItem' | 'setItem'>
 
