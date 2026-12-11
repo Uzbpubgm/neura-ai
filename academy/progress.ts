@@ -3,7 +3,12 @@ import { getAcademyLessons, isValidSavedProgress, type SavedProgress, type Track
 export type StorageLike = Pick<Storage, 'getItem' | 'setItem'>
 
 function browserStorage(): StorageLike | null {
-  return typeof localStorage === 'undefined' ? null : localStorage
+  try {
+    return typeof localStorage === 'undefined' ? null : localStorage
+  } catch {
+    // Accessing localStorage itself can throw in restricted browser contexts.
+    return null
+  }
 }
 
 function storageKey(userId: number, track: TrackId, lessonIndex: number) {
