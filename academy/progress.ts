@@ -42,7 +42,7 @@ export function readAcademySummary(userId: number | null, storage = browserStora
     const lessons = getAcademyLessons(track)
     result[track].total = lessons.reduce((total, lesson) => total + lesson.questions.uz.length, 0)
     if (!userId || !storage) continue
-    lessons.forEach((lesson, lessonIndex) => {
+    lessons.forEach((_, lessonIndex) => {
       const saved = readSavedProgress(userId, track, lessonIndex, storage)
       if (!saved) return
       result[track].bestScore += saved.bestScore
