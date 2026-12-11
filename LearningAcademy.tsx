@@ -53,9 +53,9 @@ const tracks: Track[] = [
       ru: ['Чтение и письмо', 'Информация и идеи', 'Стиль и структура', 'Выражение идей', 'Нормы английского языка', 'Алгебра и продвинутая математика', 'Анализ данных и решение задач', 'Геометрия и тригонометрия'],
     },
     features: {
-      uz: ['Daraja diagnostikasi', '32/35 daqiqalik modul mashqlari', 'Adaptiv qiyinchilik yo‘nalishi', 'Timer, flag va answer review', 'Har bir xato uchun tushuntirish'],
-      en: ['Placement diagnostic', '32/35-minute module drills', 'Adaptive practice routing', 'Timer, flags and answer review', 'Explanations for every mistake'],
-      ru: ['Диагностика уровня', 'Модули на 32/35 минут', 'Адаптивный подбор сложности', 'Таймер, отметки и разбор ответов', 'Объяснение каждой ошибки'],
+      uz: ['4 ta Reading & Writing va 4 ta Math domeni bo‘yicha diagnostika', '32/35 daqiqalik, ikki modulli timed practice', 'Natijaga qarab moslashuvchi mashq darajasi (rasmiy SAT balli emas)', 'Highlight, savolni belgilash, variantlarni chiqarib tashlash va timer', 'Har bir xatoga izoh va zaif skill uchun maxsus mashqlar', 'Domenlar kesimida aniqlik, vaqt va progress statistikasi'],
+      en: ['Diagnostics across all four Reading and Writing and four Math domains', 'Timed 32/35-minute, two-module practice', 'Adaptive practice difficulty (not an official SAT score or Bluebook test)', 'Highlighting, flag-for-review, option elimination and timer', 'Explanations for every mistake plus targeted follow-up sets', 'Domain-level accuracy, timing and progress analytics'],
+      ru: ['Диагностика по четырём доменам Reading and Writing и Math', 'Практика из двух модулей по 32/35 минут', 'Адаптация сложности упражнений (не официальный балл SAT)', 'Выделение текста, отметки вопросов, исключение вариантов и таймер', 'Объяснение ошибок и целевые дополнительные задания', 'Статистика точности, времени и прогресса по доменам'],
     },
     accent: 'from-cyan-500/25 to-blue-400/10',
   },
@@ -75,18 +75,18 @@ const tracks: Track[] = [
       ru: ['Числа и арифметика', 'Дроби, проценты и отношения', 'Подготовка к алгебре и алгебра', 'Уравнения и функции', 'Геометрия', 'Статистика и вероятность', 'Тригонометрия', 'Математический анализ'],
     },
     features: {
-      uz: ['Boshlang‘ich diagnostika', 'Qadam-baqadam yechimlar', 'Ko‘rgazmali grafik va chizmalar', 'Mastery test va qayta takrorlash', 'Xato sababini topuvchi AI tutor'],
-      en: ['Starting-level diagnostic', 'Step-by-step solutions', 'Visual graphs and diagrams', 'Mastery checks and spaced review', 'AI tutor that explains misconceptions'],
-      ru: ['Диагностика начального уровня', 'Пошаговые решения', 'Графики и схемы', 'Проверка освоения и повторение', 'ИИ-наставник для разбора ошибок'],
+      uz: ['Istalgan darajadan boshlash uchun readiness diagnostika', 'Prerequisite asosidagi mavzular xaritasi', 'Bosqichma-bosqich yechim, hint ladder va ko‘rgazmali misollar', 'Son chizig‘i, jadval, grafik va geometriya chizmalari', 'Mastery tekshiruvi va aralash takrorlash', 'Xato sababini aniqlash va kerakli oldingi mavzuga qaytarish', 'Shaxsiy xatolar daftari va spaced repetition'],
+      en: ['Readiness diagnostic to start at the right level', 'Prerequisite-aware topic map', 'Worked solutions, hint ladder and visual examples', 'Number lines, tables, graphs and geometry diagrams', 'Mastery checks and cumulative mixed review', 'Misconception detection with prerequisite repair', 'Personal error notebook and spaced repetition'],
+      ru: ['Диагностика для выбора подходящего уровня', 'Карта тем с учётом необходимых знаний', 'Пошаговые решения, подсказки и наглядные примеры', 'Числовые прямые, таблицы, графики и геометрические схемы', 'Проверка освоения и смешанное повторение', 'Поиск пробелов и возврат к необходимым темам', 'Личный журнал ошибок и интервальное повторение'],
     },
     accent: 'from-emerald-500/25 to-teal-400/10',
   },
 ]
 
 const shared: Record<Language, string[]> = {
-  uz: ['Shaxsiy o‘quv reja va kunlik maqsadlar', 'Dars → mashq → test → tahlil zanjiri', 'Savollar banki va vaqtli imtihonlar', 'Progress, mastery xaritasi va xatolar daftari', 'AI tutor: mavzuni sodda tushuntirish va qo‘shimcha mashqlar'],
-  en: ['Personal study plan and daily goals', 'Lesson → practice → test → review flow', 'Question bank and timed exams', 'Progress, mastery map and error notebook', 'AI tutor for explanations and extra practice'],
-  ru: ['Личный план обучения и ежедневные цели', 'Цикл: урок → практика → тест → разбор', 'Банк вопросов и экзамены с таймером', 'Прогресс, карта освоения и журнал ошибок', 'ИИ-наставник с объяснениями и дополнительными заданиями'],
+  uz: ['Shaxsiy dashboard, o‘quv reja va kunlik maqsadlar', 'Dars → mashq → test → xato tahlili → qayta urinish', 'Qidiriladigan darslar va original savollar banki', 'Progress, mastery xaritasi va xatolar daftari', 'AI tutor: sodda izoh, bosqichli hint va qo‘shimcha mashqlar', 'Testni saqlash, davom ettirish va haftalik hisobot'],
+  en: ['Personal dashboard, study plan and daily goals', 'Lesson → practice → test → error review → retry', 'Searchable lessons and original question bank', 'Progress, mastery map and error notebook', 'AI tutor with clear explanations, guided hints and extra practice', 'Save/resume attempts and weekly reports'],
+  ru: ['Личный кабинет, план обучения и ежедневные цели', 'Цикл: урок → практика → тест → разбор ошибок → повтор', 'Поиск уроков и оригинальный банк заданий', 'Прогресс, карта освоения и журнал ошибок', 'ИИ-наставник с понятными объяснениями и подсказками', 'Сохранение попыток, продолжение и недельные отчёты'],
 }
 
 const labels: Record<Language, Record<string, string>> = {
