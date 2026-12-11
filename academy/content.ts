@@ -209,12 +209,14 @@ export function getAcademyLessons(track: TrackId): Lesson[] {
   return [academyLessons[track], ...extraLessons[track]]
 }
 
-export function isValidSavedProgress(track: TrackId, value: unknown): value is SavedProgress {
+export function isValidSavedProgress(track: TrackId, lessonIndex: number, value: unknown): value is SavedProgress {
   if (!value || typeof value !== 'object') return false
   const candidate = value as Partial<SavedProgress>
-  const questionCount = academyLessons[track].questions.uz.length
+  const lesson = getAcademyLessons(track)[lessonIndex]
+  if (!lesson) return false
+  const questionCount = lesson.questions.uz.length
   if (!Array.isArray(candidate.answers) || candidate.answers.length > questionCount) return false
-  if (candidate.answers.some((answer, index) => !Number.isInteger(answer) || Number(answer) < 0 || Number(answer) >= academyLessons[track].questions.uz[index].options.length)) return false
+  if (candidate.answers.some((answer, index) => !Number.isInteger(answer) || Number(answer) < 0 || Number(answer) >= lesson.questions.uz[index].options.length)) return false
   if (!Number.isInteger(candidate.index) || Number(candidate.index) < 0 || Number(candidate.index) >= questionCount) return false
   if (candidate.answers.length < Number(candidate.index) || candidate.answers.length > Number(candidate.index) + 1) return false
   if (!Number.isInteger(candidate.bestScore) || Number(candidate.bestScore) < 0 || Number(candidate.bestScore) > questionCount) return false
@@ -223,28 +225,30 @@ export function isValidSavedProgress(track: TrackId, value: unknown): value is S
   return true
 }
 
-export function scoreAcademyAnswers(track: TrackId, language: Language, answers: number[]): number {
-  const questions = academyLessons[track].questions[language]
+export function scoreAcademyAnswers(track: TrackId, language: Language, answers: number[], lessonIndex = 0): number {
+  const questions = getAcademyLessons(track)[lessonIndex]?.questions[language] ?? []
   return answers.reduce((total, answer, index) => total + (answer === questions[index]?.answer ? 1 : 0), 0)
 }
 
 export function validateAcademyLessons(): string[] {
   const errors: string[] = []
   for (const track of ['ielts', 'sat', 'math'] as TrackId[]) {
-    const lesson = academyLessons[track]
-    for (const language of ['uz', 'en', 'ru'] as Language[]) {
-      if (!lesson.title[language].trim() || !lesson.objective[language].trim() || !lesson.explanation[language].trim() || !lesson.example[language].trim()) {
-        errors.push(track + ':' + language + ': missing lesson text')
+    getAcademyLessons(track).forEach((lesson, lessonIndex) => {
+      for (const language of ['uz', 'en', 'ru'] as Language[]) {
+        const prefix = track + ':lesson-' + lessonIndex + ':' + language + ':'
+        if (!lesson.title[language].trim() || !lesson.objective[language].trim() || !lesson.explanation[language].trim() || !lesson.example[language].trim()) {
+          errors.push(prefix + ' missing lesson text')
+        }
+        const questions = lesson.questions[language]
+        if (questions.length < 3) errors.push(prefix + ' fewer than three questions')
+        questions.forEach((question, index) => {
+          if (!question.prompt.trim() || question.options.length < 2 || question.options.some(option => !option.trim())) errors.push(prefix + ' invalid question ' + index)
+          if (!Number.isInteger(question.answer) || question.answer < 0 || question.answer >= question.options.length) errors.push(prefix + ' invalid answer key ' + index)
+          if (new Set(question.options).size !== question.options.length) errors.push(prefix + ' duplicate options ' + index)
+          if (!question.explanation.trim()) errors.push(prefix + ' missing explanation ' + index)
+        })
       }
-      const questions = lesson.questions[language]
-      if (questions.length < 3) errors.push(track + ':' + language + ': fewer than three questions')
-      questions.forEach((question, index) => {
-        if (!question.prompt.trim() || question.options.length < 2 || question.options.some(option => !option.trim())) errors.push(track + ':' + language + ': invalid question ' + index)
-        if (!Number.isInteger(question.answer) || question.answer < 0 || question.answer >= question.options.length) errors.push(track + ':' + language + ': invalid answer key ' + index)
-        if (new Set(question.options).size !== question.options.length) errors.push(track + ':' + language + ': duplicate options ' + index)
-        if (!question.explanation.trim()) errors.push(track + ':' + language + ': missing explanation ' + index)
-      })
-    }
+    })
   }
   return errors
 }
