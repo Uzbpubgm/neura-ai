@@ -31,9 +31,9 @@ const tracks: Track[] = [
       ru: ['Основы английского', 'Грамматика и словарь', 'Аудирование', 'Чтение', 'Письмо: задания 1 и 2', 'Говорение: части 1, 2 и 3', 'IELTS Academic / General', 'Пробные экзамены с таймером'],
     },
     features: {
-      uz: ['Daraja aniqlash testi', 'Band descriptor asosida Writing feedback', 'Speaking recording va tahlil', 'So‘z yodlash va spaced repetition', 'Xatolar daftari va shaxsiy study plan'],
-      en: ['Placement test', 'Writing feedback using IELTS criteria', 'Speaking recording and analysis', 'Vocabulary with spaced repetition', 'Error notebook and personal study plan'],
-      ru: ['Тест определения уровня', 'Проверка Writing по критериям IELTS', 'Запись и анализ Speaking', 'Словарь с интервальным повторением', 'Журнал ошибок и личный план'],
+      uz: ['Daraja aniqlash va 0 dan boshlash', 'To‘liq va alohida skill mock testlar', 'Writing: 4 mezon, gapma-gap feedback va tuzatishlar', 'Speaking: AI examiner, follow-up, ovoz va transcript', 'Listening/Reading: har bir xatoga izoh', 'AI tutor hintlari va 3 xil flashcard review', 'Exam date asosida moslashuvchi kunlik reja', 'Band trend, savol turi statistikasi va weak-skill analytics', 'Autosave, testni davom ettirish, streak va reminder'],
+      en: ['Placement test and true beginner pathway', 'Full mocks and individual skill tests', 'Writing: four criteria, sentence-level feedback and corrections', 'Speaking: AI examiner, follow-ups, voice and transcript', 'Listening/Reading: explanations for every mistake', 'AI tutor hints and three flashcard review modes', 'Adaptive daily plan based on exam date', 'Band trends, question-type stats and weak-skill analytics', 'Autosave, resume tests, streaks and reminders'],
+      ru: ['Диагностика и путь с нуля', 'Полные пробные экзамены и отдельные навыки', 'Writing: четыре критерия, разбор каждого предложения', 'Speaking: ИИ-экзаменатор, уточнения, голос и транскрипт', 'Listening/Reading: объяснение каждой ошибки', 'Подсказки ИИ-наставника и три режима карточек', 'Адаптивный план до даты экзамена', 'Динамика Band, статистика типов вопросов и слабых навыков', 'Автосохранение, продолжение теста, серия занятий и напоминания'],
     },
     accent: 'from-violet-500/25 to-cyan-400/10',
   },
