@@ -184,3 +184,44 @@ Every item needs a stable ID, skill and question-type tags, difficulty, expected
 6. Vocabulary review due today.
 7. Recent writing and speaking feedback.
 8. Study streak and optional reminders.
+
+
+## Cross-track product quality upgrades — research synthesis (December 2026)
+
+This section translates the external benchmark into NEURA-specific product requirements. It does not imply that the functions are already implemented.
+
+### SAT fidelity and honesty
+- Keep four Reading and Writing domains and four Math domains visible in diagnostics and analytics.
+- Represent the official multistage structure accurately in exam-preparation guidance: two timed modules per section, 32 minutes each for Reading and Writing and 35 minutes each for Math.
+- NEURA practice may route learners to easier or harder original questions after a diagnostic, but must never claim that this is the College Board's official adaptive algorithm or an official SAT score.
+- Build review tools around the real learner workflow: highlight/annotate, flag for later, eliminate choices, move between questions within the active module, and review after submission.
+- Make official Bluebook and Student Question Bank links easy to find; NEURA questions must be original and reviewed.
+
+### Mathematics mastery engine
+- Start with a readiness check that samples prerequisite skills and can be paused/resumed.
+- Represent topic dependencies as a directed skill graph. A learner who struggles with fractions should receive prerequisite repair before being pushed into rational expressions.
+- Use a consistent skill progression such as: Not started → Learning → Practising → Secure. Promotion requires evidence from more than one question or one lucky guess.
+- A lesson should move from intuition and a worked example to guided practice, independent practice, a short mastery check, and later cumulative review.
+- Hints should be progressive: first point to the relevant idea, then provide a smaller step, and reveal the full worked solution only when requested.
+- Every incorrect response should be tagged with a likely misconception and mapped to a useful next activity; do not just repeat the same question.
+
+### IELTS scoring and feedback
+- Match the public IELTS assessment criteria for Writing and Speaking, but label all automated results as NEURA estimates, not official IELTS scores.
+- Show criterion-level feedback, concrete evidence from the learner's response, a revision suggestion, and a targeted retry.
+- Keep Academic and General Training content separate where the exam differs; never silently choose a test type for the learner.
+- In Listening and Reading, explain the reasoning behind the correct answer and why the learner's selected answer does not fit the passage/audio.
+
+### Shared learning experience
+- The first screen after choosing a course should answer four questions: where am I now, what should I do today, why is it recommended, and how will I know I improved?
+- Keep three modes distinct: Learn (worked examples and hints), Practice (targeted drills and explanations), and Exam (timed, rule-constrained simulation).
+- Preserve learner work across refreshes and network interruptions; use server-confirmed saves for final results once secure persistence is implemented.
+- Keep streaks and reminders supportive and optional. Never punish a learner for a missed day or expose private study performance on a public leaderboard by default.
+- Use accessible controls and responsive layouts first for narrow Telegram Mini App screens; do not make hover the only way to discover an action.
+
+### Release gates before describing Academy as fully functional
+1. All three tracks have real lessons and reviewed original questions, not only curriculum labels.
+2. Practice attempts save and resume correctly across devices after secure server persistence is available.
+3. Correct answers, scoring, timers, module navigation, and feedback have automated tests.
+4. AI feedback is validated against reviewer examples and clearly discloses uncertainty.
+5. Mobile, keyboard, screen-reader, and Uzbek/English/Russian checks pass.
+6. No production database migration or Production deployment occurs until migration drift is reconciled and explicit release approval is given.
