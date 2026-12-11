@@ -45,10 +45,10 @@ test('saved progress rejects invalid answer keys, indexes and inconsistent compl
   assert.equal(isValidSavedProgress('ielts', 0, { ...base, updatedAt: 'not-a-date' }), false)
 })
 
-test('every track includes three fully localized starter lessons', () => {
+test('every track includes four fully localized starter lessons', () => {
   for (const track of ['ielts', 'sat', 'math'] as const) {
     const lessons = getAcademyLessons(track)
-    assert.equal(lessons.length, 3)
+    assert.equal(lessons.length, 4)
     for (const lesson of lessons) {
       for (const language of ['uz', 'en', 'ru'] as const) {
         assert.ok(lesson.title[language].length > 0)
@@ -72,6 +72,16 @@ test('third-lesson scoring uses the correct answer key for each track and langua
     for (const language of ['uz', 'en', 'ru'] as const) {
       const questions = getAcademyLessons(track)[2].questions[language]
       assert.equal(scoreAcademyAnswers(track, language, questions.map(question => question.answer), 2), questions.length)
+    }
+  }
+})
+
+
+test('fourth-lesson scoring uses the correct answer key for each track and language', () => {
+  for (const track of ['ielts', 'sat', 'math'] as const) {
+    for (const language of ['uz', 'en', 'ru'] as const) {
+      const questions = getAcademyLessons(track)[3].questions[language]
+      assert.equal(scoreAcademyAnswers(track, language, questions.map(question => question.answer), 3), questions.length)
     }
   }
 })
