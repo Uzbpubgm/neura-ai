@@ -1,32 +1,39 @@
 import { useState } from 'react'
-import { academyLessons, isValidSavedProgress, scoreAcademyAnswers, type Language, type TrackId, type SavedProgress } from './academy/content'
+import { getAcademyLessons, isValidSavedProgress, scoreAcademyAnswers, type Language, type TrackId, type SavedProgress } from './academy/content'
 
-function storageKey(userId: number, track: TrackId) {
-  return 'neura:academy:v1:' + userId + ':' + track
+function storageKey(userId: number, track: TrackId, lessonIndex: number) {
+  return 'neura:academy:v1:' + userId + ':' + track + ':' + lessonIndex
 }
-export function readSavedProgress(userId: number | null, track: TrackId): SavedProgress | null {
+export function readSavedProgress(userId: number | null, track: TrackId, lessonIndex = 0): SavedProgress | null {
   if (!userId || typeof localStorage === 'undefined') return null
   try {
-    const raw = localStorage.getItem(storageKey(userId, track))
+    const raw = localStorage.getItem(storageKey(userId, track, lessonIndex))
     if (!raw) return null
     const value: unknown = JSON.parse(raw)
-    return isValidSavedProgress(track, value) ? value : null
+    return isValidSavedProgress(track, lessonIndex, value) ? value : null
   } catch { return null }
 }
-function saveProgress(userId: number | null, track: TrackId, value: SavedProgress) {
+function saveProgress(userId: number | null, track: TrackId, lessonIndex: number, value: SavedProgress) {
   if (!userId || typeof localStorage === 'undefined') return
-  try { localStorage.setItem(storageKey(userId, track), JSON.stringify(value)) } catch { /* storage may be disabled or full */ }
+  try { localStorage.setItem(storageKey(userId, track, lessonIndex), JSON.stringify(value)) } catch { /* storage may be disabled or full */ }
 }
-export function readAcademySummary(userId: number | null): Record<TrackId, { bestScore: number; total: number; updatedAt: string | null }> {
+export function readAcademySummary(userId: number | null): Record<TrackId, { bestScore: number; total: number; completedLessons: number; updatedAt: string | null }> {
   const result = {
-    ielts: { bestScore: 0, total: academyLessons.ielts.questions.uz.length, updatedAt: null as string | null },
-    sat: { bestScore: 0, total: academyLessons.sat.questions.uz.length, updatedAt: null as string | null },
-    math: { bestScore: 0, total: academyLessons.math.questions.uz.length, updatedAt: null as string | null },
+    ielts: { bestScore: 0, total: 0, completedLessons: 0, updatedAt: null as string | null },
+    sat: { bestScore: 0, total: 0, completedLessons: 0, updatedAt: null as string | null },
+    math: { bestScore: 0, total: 0, completedLessons: 0, updatedAt: null as string | null },
   }
-  if (!userId) return result
   for (const track of ['ielts', 'sat', 'math'] as TrackId[]) {
-    const saved = readSavedProgress(userId, track)
-    if (saved) { result[track].bestScore = Math.max(0, Math.min(result[track].total, saved.bestScore)); result[track].updatedAt = saved.updatedAt }
+    const lessons = getAcademyLessons(track)
+    result[track].total = lessons.reduce((total, lesson) => total + lesson.questions.uz.length, 0)
+    if (!userId) continue
+    lessons.forEach((lesson, lessonIndex) => {
+      const saved = readSavedProgress(userId, track, lessonIndex)
+      if (!saved) return
+      result[track].bestScore += saved.bestScore
+      if (saved.complete) result[track].completedLessons += 1
+      if (!result[track].updatedAt || saved.updatedAt > result[track].updatedAt) result[track].updatedAt = saved.updatedAt
+    })
   }
   return result
 }
@@ -37,20 +44,20 @@ const ui = {
   ru: { goal: 'Цель урока', check: 'Проверь понимание', correct: 'Верно!', wrong: 'Не совсем. Правильный ответ:', next: 'Следующий вопрос →', finish: 'Завершить', score: 'Результат', done: 'Урок завершён', retry: 'Повторить', close: 'Назад к курсу', session: 'Прогресс сохранён на этом устройстве для этого профиля Telegram.' },
 }
 
-export function AcademyPractice({ track, language, userId, onClose, onProgressSaved }: { track: TrackId; language: Language; userId: number | null; onClose: () => void; onProgressSaved: () => void }) {
-  const lesson = academyLessons[track]
+export function AcademyPractice({ track, lessonIndex, language, userId, onClose, onProgressSaved }: { track: TrackId; lessonIndex: number; language: Language; userId: number | null; onClose: () => void; onProgressSaved: () => void }) {
+  const lesson = getAcademyLessons(track)[lessonIndex]
   const questions = lesson.questions[language]
   const labels = ui[language]
-  const initial = readSavedProgress(userId, track)
+  const initial = readSavedProgress(userId, track, lessonIndex)
   const [index, setIndex] = useState(() => initial?.index ?? 0)
   const [answers, setAnswers] = useState<number[]>(() => initial?.answers ?? [])
   const [complete, setComplete] = useState(() => initial?.complete ?? false)
   const [bestScore, setBestScore] = useState(() => initial?.bestScore ?? 0)
   const current = questions[Math.min(index, questions.length - 1)]
   const selected = answers[index]
-  const score = scoreAcademyAnswers(track, language, answers)
+  const score = scoreAcademyAnswers(track, language, answers, lessonIndex)
   const persist = (nextAnswers: number[], nextIndex: number, nextComplete: boolean, nextBest: number) => {
-    saveProgress(userId, track, { answers: nextAnswers, index: nextIndex, complete: nextComplete, bestScore: nextBest, updatedAt: new Date().toISOString() })
+    saveProgress(userId, track, lessonIndex, { answers: nextAnswers, index: nextIndex, complete: nextComplete, bestScore: nextBest, updatedAt: new Date().toISOString() })
     onProgressSaved()
   }
   const selectAnswer = (answer: number) => {
