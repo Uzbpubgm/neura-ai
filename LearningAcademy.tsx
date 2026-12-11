@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { AcademyPractice, readAcademySummary, readSavedProgress } from './AcademyPractice'
+import { AcademyPractice } from './AcademyPractice'
 import { getAcademyLessons } from './academy/content'
+import { readAcademySummary, readSavedProgress } from './academy/progress'
 
 type Language = 'uz' | 'en' | 'ru'
 type TrackId = 'ielts' | 'sat' | 'math'
