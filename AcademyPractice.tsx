@@ -135,7 +135,12 @@ export function readSavedProgress(userId: number | null, track: TrackId): SavedP
     const raw = localStorage.getItem(storageKey(userId, track))
     if (!raw) return null
     const value = JSON.parse(raw) as SavedProgress
-    if (!Array.isArray(value.answers) || !Number.isInteger(value.index) || value.index < 0 || typeof value.complete !== 'boolean') return null
+    const questionCount = academyLessons[track].questions.uz.length
+    if (!Array.isArray(value.answers) || value.answers.length > questionCount ||
+      value.answers.some((answer, index) => !Number.isInteger(answer) || answer < 0 || answer >= academyLessons[track].questions.uz[index]?.options.length) ||
+      !Number.isInteger(value.index) || value.index < 0 || value.index >= questionCount ||
+      !Number.isInteger(value.bestScore) || value.bestScore < 0 || value.bestScore > questionCount ||
+      typeof value.complete !== 'boolean' || typeof value.updatedAt !== 'string') return null
     return value
   } catch { return null }
 }
