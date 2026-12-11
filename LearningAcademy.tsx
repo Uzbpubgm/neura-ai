@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { AcademyPractice, readAcademySummary } from './AcademyPractice'
+import { AcademyPractice, readAcademySummary, readSavedProgress } from './AcademyPractice'
+import { getAcademyLessons } from './academy/content'
 
 type Language = 'uz' | 'en' | 'ru'
 type TrackId = 'ielts' | 'sat' | 'math'
@@ -99,6 +100,7 @@ const labels: Record<Language, Record<string, string>> = {
 export function LearningAcademy({ language, userId, onBack }: { language: Language; userId: number | null; onBack: () => void }) {
   const [selected, setSelected] = useState<TrackId | null>(null)
   const [practiceOpen, setPracticeOpen] = useState(false)
+  const [selectedLessonIndex, setSelectedLessonIndex] = useState(0)
   const [summary, setSummary] = useState(() => readAcademySummary(userId))
   useEffect(() => { setSummary(readAcademySummary(userId)) }, [userId])
   const copy = labels[language]
@@ -123,24 +125,38 @@ export function LearningAcademy({ language, userId, onBack }: { language: Langua
 
       <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {tracks.map(track => (
-          <button key={track.id} type="button" onClick={() => { setSelected(track.id); setPracticeOpen(false) }} aria-pressed={selected === track.id} className={'rounded-2xl border bg-gradient-to-br p-4 text-left transition active:scale-[.99] ' + track.accent + (selected === track.id ? ' border-cyan-300/60 ring-1 ring-cyan-300/30' : ' border-white/10')}>
+          <button key={track.id} type="button" onClick={() => { setSelected(track.id); setPracticeOpen(false); setSelectedLessonIndex(0) }} aria-pressed={selected === track.id} className={'rounded-2xl border bg-gradient-to-br p-4 text-left transition active:scale-[.99] ' + track.accent + (selected === track.id ? ' border-cyan-300/60 ring-1 ring-cyan-300/30' : ' border-white/10')}>
             <span className="text-2xl">{track.icon}</span>
             <span className="mt-3 block text-sm font-bold">{track.title[language]}</span>
             <span className="mt-1 block min-h-9 text-[10px] leading-4 text-white/55">{track.subtitle[language]}</span>
             <span className="mt-3 inline-flex rounded-full border border-white/10 bg-black/20 px-2 py-1 text-[9px] text-white/65">{track.level[language]}</span>
-            <span className="mt-2 block text-[9px] text-white/45">{language === 'uz' ? 'Eng yaxshi natija' : language === 'en' ? 'Best result' : 'Лучший результат'}: {summary[track.id].bestScore}/{summary[track.id].total}</span>
+            <span className="mt-2 block text-[9px] text-white/45">{language === 'uz' ? 'Progress' : language === 'en' ? 'Progress' : 'Прогресс'}: {summary[track.id].completedLessons}/{getAcademyLessons(track.id).length} · {summary[track.id].bestScore}/{summary[track.id].total}</span>
           </button>
         ))}
       </section>
 
       {active && !practiceOpen && (
-        <button type="button" onClick={() => setPracticeOpen(true)} className="w-full rounded-2xl border border-cyan-300/25 bg-cyan-300/10 p-4 text-left transition active:scale-[.99]">
-          <span className="block text-[10px] font-bold uppercase tracking-wider text-cyan-200">{language === 'uz' ? 'BIRINCHI INTERAKTIV DARS' : language === 'en' ? 'FIRST INTERACTIVE LESSON' : 'ПЕРВЫЙ ИНТЕРАКТИВНЫЙ УРОК'}</span>
-          <span className="mt-1 block text-sm font-bold">{language === 'uz' ? 'Qisqa tushuntirish + 3 ta original savol' : language === 'en' ? 'Short explanation + 3 original questions' : 'Краткое объяснение + 3 оригинальных вопроса'}</span>
-          <span className="mt-3 inline-flex rounded-lg bg-cyan-300 px-3 py-2 text-xs font-bold text-slate-950">{language === 'uz' ? 'Darsni boshlash →' : language === 'en' ? 'Start lesson →' : 'Начать урок →'}</span>
-        </button>
+        <section className="space-y-3 rounded-2xl border border-cyan-300/20 bg-white/[.035] p-4">
+          <div>
+            <h3 className="text-sm font-bold">{language === 'uz' ? 'Interaktiv darslar' : language === 'en' ? 'Interactive lessons' : 'Интерактивные уроки'}</h3>
+            <p className="mt-1 text-[10px] leading-4 text-white/45">{language === 'uz' ? 'Har bir darsda tushuntirish va original mashqlar bor.' : language === 'en' ? 'Each lesson includes an explanation and original practice.' : 'Каждый урок содержит объяснение и оригинальные задания.'}</p>
+          </div>
+          {getAcademyLessons(active.id).map((lesson, index) => {
+            const saved = readSavedProgress(userId, active.id, index)
+            const action = saved?.complete
+              ? (language === 'uz' ? 'Natijani ko‘rish' : language === 'en' ? 'View result' : 'Посмотреть результат')
+              : saved?.answers.length
+                ? (language === 'uz' ? 'Davom ettirish' : language === 'en' ? 'Continue' : 'Продолжить')
+                : (language === 'uz' ? 'Boshlash' : language === 'en' ? 'Start' : 'Начать')
+            return <button key={lesson.title.uz} type="button" onClick={() => { setSelectedLessonIndex(index); setPracticeOpen(true) }} className="flex w-full items-center gap-3 rounded-xl border border-white/10 bg-black/15 p-3 text-left transition active:scale-[.99]">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-cyan-300/10 text-xs font-bold text-cyan-200">{index + 1}</span>
+              <span className="min-w-0 flex-1"><span className="block text-xs font-semibold">{lesson.title[language]}</span><span className="mt-1 block text-[10px] text-white/40">{lesson.questions[language].length} {language === 'uz' ? 'savol' : language === 'en' ? 'questions' : 'вопросов'} · {saved ? saved.bestScore + '/' + lesson.questions[language].length : (language === 'uz' ? 'Hali boshlanmagan' : language === 'en' ? 'Not started' : 'Не начат')}</span></span>
+              <span className="shrink-0 rounded-lg bg-cyan-300/10 px-2 py-1.5 text-[10px] font-semibold text-cyan-100">{action}</span>
+            </button>
+          })}
+        </section>
       )}
-      {active && practiceOpen && <AcademyPractice track={active.id} language={language} userId={userId} onProgressSaved={() => setSummary(readAcademySummary(userId))} onClose={() => setPracticeOpen(false)} />}
+      {active && practiceOpen && <AcademyPractice track={active.id} lessonIndex={selectedLessonIndex} language={language} userId={userId} onProgressSaved={() => setSummary(readAcademySummary(userId))} onClose={() => setPracticeOpen(false)} />}
 
       {active && (
         <section className="space-y-4 rounded-2xl border border-white/10 bg-white/[.035] p-4">
