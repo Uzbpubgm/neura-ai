@@ -29,7 +29,7 @@ test('course summary aggregates lesson best scores and completed lessons', () =>
   assert.equal(saveAcademyProgress(3003, 'ielts', 1, second, storage), true)
   const summary = readAcademySummary(3003, storage)
   assert.equal(summary.ielts.bestScore, 6)
-  assert.equal(summary.ielts.total, 11)
+  assert.equal(summary.ielts.total, 14)
   assert.equal(summary.ielts.completedLessons, 2)
   assert.equal(summary.math.completedLessons, 0)
 })
@@ -44,7 +44,7 @@ test('invalid progress cannot be written or restored', () => {
 test('missing profile and unavailable storage are handled safely', () => {
   assert.equal(saveAcademyProgress(null, 'math', 0, { answers: [], index: 0, complete: false, bestScore: 0, updatedAt: new Date().toISOString() }, null), false)
   assert.equal(readSavedProgress(null, 'math', 0, null), null)
-  assert.equal(readAcademySummary(null, null).math.total, 11)
+  assert.equal(readAcademySummary(null, null).math.total, 14)
 })
 
 
