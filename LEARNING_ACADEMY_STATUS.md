@@ -6,8 +6,8 @@ Updated: 2026-12-11
 
 - Learning Academy entry point is available from the home screen.
 - Three tracks are present: IELTS, Digital SAT, and Mathematics.
-- Each track currently has two interactive starter lessons.
-- Each track's first lesson has five original multiple-choice questions; its second lesson has three.
+- Each track currently has three interactive starter lessons.
+- Each track's first lesson has five original multiple-choice questions; its second and third lessons have three.
 - Lesson explanations, examples, prompts, answer choices, and feedback are localized in Uzbek, English, and Russian.
 - Correct answers are checked locally and each answer includes an explanation.
 - Learners can resume an unfinished attempt after refreshing the app.
