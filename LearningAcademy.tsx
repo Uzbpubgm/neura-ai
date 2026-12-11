@@ -157,7 +157,7 @@ export function LearningAcademy({ language, userId, onBack }: { language: Langua
           })}
         </section>
       )}
-      {active && practiceOpen && <AcademyPractice track={active.id} lessonIndex={selectedLessonIndex} language={language} userId={userId} onProgressSaved={() => setSummary(readAcademySummary(userId))} onClose={() => setPracticeOpen(false)} />}
+      {active && practiceOpen && <AcademyPractice key={(userId ?? 'guest') + ':' + active.id + ':' + selectedLessonIndex} track={active.id} lessonIndex={selectedLessonIndex} language={language} userId={userId} onProgressSaved={() => setSummary(readAcademySummary(userId))} onClose={() => setPracticeOpen(false)} />}
 
       {active && (
         <section className="space-y-4 rounded-2xl border border-white/10 bg-white/[.035] p-4">
