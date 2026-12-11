@@ -116,6 +116,20 @@ export const academyLessons: Record<TrackId, Lesson> = {
   },
 }
 
+export function isValidSavedProgress(track: TrackId, value: unknown): value is SavedProgress {
+  if (!value || typeof value !== 'object') return false
+  const candidate = value as Partial<SavedProgress>
+  const questionCount = academyLessons[track].questions.uz.length
+  if (!Array.isArray(candidate.answers) || candidate.answers.length > questionCount) return false
+  if (candidate.answers.some((answer, index) => !Number.isInteger(answer) || Number(answer) < 0 || Number(answer) >= academyLessons[track].questions.uz[index].options.length)) return false
+  if (!Number.isInteger(candidate.index) || Number(candidate.index) < 0 || Number(candidate.index) >= questionCount) return false
+  if (candidate.answers.length < Number(candidate.index) || candidate.answers.length > Number(candidate.index) + 1) return false
+  if (!Number.isInteger(candidate.bestScore) || Number(candidate.bestScore) < 0 || Number(candidate.bestScore) > questionCount) return false
+  if (typeof candidate.complete !== 'boolean' || typeof candidate.updatedAt !== 'string' || !Number.isFinite(Date.parse(candidate.updatedAt))) return false
+  if (candidate.complete && (candidate.answers.length !== questionCount || candidate.index !== questionCount - 1)) return false
+  return true
+}
+
 export function scoreAcademyAnswers(track: TrackId, language: Language, answers: number[]): number {
   const questions = academyLessons[track].questions[language]
   return answers.reduce((total, answer, index) => total + (answer === questions[index]?.answer ? 1 : 0), 0)
