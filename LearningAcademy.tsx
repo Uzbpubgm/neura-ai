@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { AcademyPractice } from './AcademyPractice'
 
 type Language = 'uz' | 'en' | 'ru'
 type TrackId = 'ielts' | 'sat' | 'math'
@@ -97,6 +98,7 @@ const labels: Record<Language, Record<string, string>> = {
 
 export function LearningAcademy({ language, onBack }: { language: Language; onBack: () => void }) {
   const [selected, setSelected] = useState<TrackId | null>(null)
+  const [practiceOpen, setPracticeOpen] = useState(false)
   const copy = labels[language]
   const active = tracks.find(track => track.id === selected)
 
@@ -127,6 +129,15 @@ export function LearningAcademy({ language, onBack }: { language: Language; onBa
           </button>
         ))}
       </section>
+
+      {active && !practiceOpen && (
+        <button type="button" onClick={() => setPracticeOpen(true)} className="w-full rounded-2xl border border-cyan-300/25 bg-cyan-300/10 p-4 text-left transition active:scale-[.99]">
+          <span className="block text-[10px] font-bold uppercase tracking-wider text-cyan-200">{language === 'uz' ? 'BIRINCHI INTERAKTIV DARS' : language === 'en' ? 'FIRST INTERACTIVE LESSON' : 'ПЕРВЫЙ ИНТЕРАКТИВНЫЙ УРОК'}</span>
+          <span className="mt-1 block text-sm font-bold">{language === 'uz' ? 'Qisqa tushuntirish + 3 ta original savol' : language === 'en' ? 'Short explanation + 3 original questions' : 'Краткое объяснение + 3 оригинальных вопроса'}</span>
+          <span className="mt-3 inline-flex rounded-lg bg-cyan-300 px-3 py-2 text-xs font-bold text-slate-950">{language === 'uz' ? 'Darsni boshlash →' : language === 'en' ? 'Start lesson →' : 'Начать урок →'}</span>
+        </button>
+      )}
+      {active && practiceOpen && <AcademyPractice track={active.id} language={language} onClose={() => setPracticeOpen(false)} />}
 
       {active && (
         <section className="space-y-4 rounded-2xl border border-white/10 bg-white/[.035] p-4">
