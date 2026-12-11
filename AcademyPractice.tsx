@@ -100,6 +100,11 @@ export const academyLessons: Record<TrackId, Lesson> = {
   },
 }
 
+export function scoreAcademyAnswers(track: TrackId, language: Language, answers: number[]): number {
+  const questions = academyLessons[track].questions[language]
+  return answers.reduce((total, answer, index) => total + (answer === questions[index]?.answer ? 1 : 0), 0)
+}
+
 export function validateAcademyLessons(): string[] {
   const errors: string[] = []
   for (const track of ['ielts', 'sat', 'math'] as TrackId[]) {
@@ -113,6 +118,7 @@ export function validateAcademyLessons(): string[] {
       questions.forEach((question, index) => {
         if (!question.prompt.trim() || question.options.length < 2 || question.options.some(option => !option.trim())) errors.push(track + ':' + language + ': invalid question ' + index)
         if (!Number.isInteger(question.answer) || question.answer < 0 || question.answer >= question.options.length) errors.push(track + ':' + language + ': invalid answer key ' + index)
+        if (new Set(question.options).size !== question.options.length) errors.push(track + ':' + language + ': duplicate options ' + index)
         if (!question.explanation.trim()) errors.push(track + ':' + language + ': missing explanation ' + index)
       })
     }
@@ -168,7 +174,7 @@ export function AcademyPractice({ track, language, userId, onClose, onProgressSa
   const [bestScore, setBestScore] = useState(() => initial?.bestScore ?? 0)
   const current = questions[Math.min(index, questions.length - 1)]
   const selected = answers[index]
-  const score = answers.reduce((total, answer, i) => total + (answer === questions[i]?.answer ? 1 : 0), 0)
+  const score = scoreAcademyAnswers(track, language, answers)
   const persist = (nextAnswers: number[], nextIndex: number, nextComplete: boolean, nextBest: number) => {
     saveProgress(userId, track, { answers: nextAnswers, index: nextIndex, complete: nextComplete, bestScore: nextBest, updatedAt: new Date().toISOString() })
     onProgressSaved()
@@ -176,7 +182,7 @@ export function AcademyPractice({ track, language, userId, onClose, onProgressSa
   const selectAnswer = (answer: number) => {
     if (selected !== undefined) return
     const nextAnswers = [...answers.slice(0, index), answer, ...answers.slice(index + 1)]
-    const nextScore = nextAnswers.reduce((total, value, i) => total + (value === questions[i]?.answer ? 1 : 0), 0)
+    const nextScore = scoreAcademyAnswers(track, language, nextAnswers)
     const nextBest = Math.max(bestScore, nextScore)
     setAnswers(nextAnswers)
     setBestScore(nextBest)
