@@ -144,6 +144,32 @@ const extraLessons: Record<TrackId, Lesson[]> = {
         { prompt: '___ sun is bright today.', options: ['A', 'An', 'The'], answer: 2, explanation: 'Солнце — конкретный уникальный объект: the sun.' },
       ],
     },
+  }, {
+    title: { uz: 'English Foundation: Present Simple', en: 'English Foundations: Present Simple', ru: 'Основы английского: Present Simple' },
+    objective: { uz: 'Present Simple’da odatiy ish-harakatlar va he/she/it qo‘shimchasini tushunish.', en: 'Describe routines and use the third-person singular form in the Present Simple.', ru: 'Описывать привычки и использовать форму третьего лица в Present Simple.' },
+    explanation: {
+      uz: 'Present Simple odatlar va doimiy holatlar uchun ishlatiladi. I/you/we/they bilan fe’lning oddiy shakli keladi. He/she/it bilan odatda -s yoki -es qo‘shiladi: work → works.',
+      en: 'Use the Present Simple for routines and facts. Use the base verb with I/you/we/they. Add -s or -es with he/she/it: work → works.',
+      ru: 'Present Simple используется для привычек и фактов. С I/you/we/they ставится начальная форма глагола. С he/she/it обычно добавляется -s или -es: work → works.',
+    },
+    example: { uz: 'I study English. She studies English every day.', en: 'I study English. She studies English every day.', ru: 'I study English. She studies English every day.' },
+    questions: {
+      uz: [
+        { prompt: 'He ___ football every Saturday.', options: ['play', 'plays', 'playing'], answer: 1, explanation: 'He bilan Present Simple’da fe’lga -s qo‘shiladi: plays.' },
+        { prompt: 'They ___ to school by bus.', options: ['go', 'goes', 'going'], answer: 0, explanation: 'They bilan fe’lning oddiy shakli ishlatiladi: go.' },
+        { prompt: 'My sister ___ English.', options: ['study', 'studies', 'studying'], answer: 1, explanation: 'She/my sister bilan study → studies bo‘ladi.' },
+      ],
+      en: [
+        { prompt: 'He ___ football every Saturday.', options: ['play', 'plays', 'playing'], answer: 1, explanation: 'Add -s to the verb with he in the Present Simple: plays.' },
+        { prompt: 'They ___ to school by bus.', options: ['go', 'goes', 'going'], answer: 0, explanation: 'Use the base form with they: go.' },
+        { prompt: 'My sister ___ English.', options: ['study', 'studies', 'studying'], answer: 1, explanation: 'My sister is third-person singular: study becomes studies.' },
+      ],
+      ru: [
+        { prompt: 'He ___ football every Saturday.', options: ['play', 'plays', 'playing'], answer: 1, explanation: 'С he в Present Simple к глаголу добавляется -s: plays.' },
+        { prompt: 'They ___ to school by bus.', options: ['go', 'goes', 'going'], answer: 0, explanation: 'С they используется начальная форма: go.' },
+        { prompt: 'My sister ___ English.', options: ['study', 'studies', 'studying'], answer: 1, explanation: 'My sister — третье лицо единственного числа: study превращается в studies.' },
+      ],
+    },
   }],
   sat: [{
     title: { uz: 'SAT Reading: words in context', en: 'SAT Reading: words in context', ru: 'SAT Reading: значение слов в контексте' },
@@ -175,6 +201,36 @@ const extraLessons: Record<TrackId, Lesson[]> = {
         { prompt: 'The author challenges the conventional view shared by many historians. “Conventional” most nearly means:', options: ['widely accepted', 'recently invented', 'scientifically impossible'], answer: 0, explanation: 'Фраза “shared by many historians” указывает на общепринятое мнение.' },
       ],
     },
+  }, {
+    title: { uz: 'SAT Reading: command of evidence', en: 'SAT Reading: command of evidence', ru: 'SAT Reading: подтверждение выводов текстом' },
+    objective: { uz: 'Matndagi aniq dalil qaysi xulosani qo‘llab-quvvatlashini topish.', en: 'Identify the evidence that best supports a claim.', ru: 'Находить доказательство, которое лучше всего подтверждает утверждение.' },
+    explanation: {
+      uz: 'Avval savoldagi xulosani aniqlang. Keyin faqat matnda bevosita aytilgan ma’lumotga tayaning. Javob matndan kuchliroq da’vo qilmasligi kerak.',
+      en: 'Identify the claim first, then choose evidence directly supported by the passage. The answer must not make a stronger claim than the text.',
+      ru: 'Сначала определите утверждение, затем выберите доказательство, прямо подтверждаемое текстом. Ответ не должен утверждать больше, чем сказано в тексте.',
+    },
+    example: {
+      uz: 'Passage: The new schedule reduced average waiting time from 18 minutes to 11 minutes. Claim: waiting time decreased. Evidence: 18 → 11 minutes.',
+      en: 'Passage: The new schedule reduced average waiting time from 18 minutes to 11 minutes. Claim: waiting time decreased. Evidence: 18 → 11 minutes.',
+      ru: 'Passage: The new schedule reduced average waiting time from 18 minutes to 11 minutes. Claim: waiting time decreased. Evidence: 18 → 11 minutes.',
+    },
+    questions: {
+      uz: [
+        { prompt: 'Claim: the new schedule reduced waiting time. Which evidence best supports it?', options: ['The schedule has five pages.', 'Average waiting time fell from 18 to 11 minutes.', 'The office moved to a new building.'], answer: 1, explanation: 'Faqat ikkinchi variant kutish vaqti kamayganini bevosita ko‘rsatadi.' },
+        { prompt: 'Claim: the plant grows faster in sunlight. Which evidence is strongest?', options: ['Plants are often green.', 'The sunny group grew 4 cm; the shaded group grew 1 cm.', 'The pots were made of clay.'], answer: 1, explanation: 'O‘sish natijalari ikki guruhni to‘g‘ridan-to‘g‘ri taqqoslaydi.' },
+        { prompt: 'Claim: most surveyed students prefer the library. Which result supports it?', options: ['52 of 80 students chose the library.', 'The library has three floors.', 'The survey was printed on blue paper.'], answer: 0, explanation: '52/80 ko‘pchilikni tashkil etadi va xulosani to‘g‘ridan-to‘g‘ri qo‘llaydi.' },
+      ],
+      en: [
+        { prompt: 'Claim: the new schedule reduced waiting time. Which evidence best supports it?', options: ['The schedule has five pages.', 'Average waiting time fell from 18 to 11 minutes.', 'The office moved to a new building.'], answer: 1, explanation: 'Only the second choice directly shows a reduction in waiting time.' },
+        { prompt: 'Claim: the plant grows faster in sunlight. Which evidence is strongest?', options: ['Plants are often green.', 'The sunny group grew 4 cm; the shaded group grew 1 cm.', 'The pots were made of clay.'], answer: 1, explanation: 'The measured growth directly compares the two groups.' },
+        { prompt: 'Claim: most surveyed students prefer the library. Which result supports it?', options: ['52 of 80 students chose the library.', 'The library has three floors.', 'The survey was printed on blue paper.'], answer: 0, explanation: '52 out of 80 is a majority and directly supports the claim.' },
+      ],
+      ru: [
+        { prompt: 'Claim: the new schedule reduced waiting time. Which evidence best supports it?', options: ['The schedule has five pages.', 'Average waiting time fell from 18 to 11 minutes.', 'The office moved to a new building.'], answer: 1, explanation: 'Только второй вариант прямо показывает сокращение времени ожидания.' },
+        { prompt: 'Claim: the plant grows faster in sunlight. Which evidence is strongest?', options: ['Plants are often green.', 'The sunny group grew 4 cm; the shaded group grew 1 cm.', 'The pots were made of clay.'], answer: 1, explanation: 'Измерения роста напрямую сравнивают две группы.' },
+        { prompt: 'Claim: most surveyed students prefer the library. Which result supports it?', options: ['52 of 80 students chose the library.', 'The library has three floors.', 'The survey was printed on blue paper.'], answer: 0, explanation: '52 из 80 — большинство, и это прямо подтверждает утверждение.' },
+      ],
+    },
   }],
   math: [{
     title: { uz: 'Math Foundations: o‘nli kasrlar va foizlar', en: 'Math Foundations: decimals and percentages', ru: 'Основы математики: десятичные дроби и проценты' },
@@ -202,9 +258,35 @@ const extraLessons: Record<TrackId, Lesson[]> = {
         { prompt: '1.2 × 10 = ?', options: ['1.20', '12', '120'], answer: 1, explanation: 'При умножении на 10 запятая сдвигается на один знак вправо: 12.' },
       ],
     },
+  }, {
+    title: { uz: 'Math Foundations: nisbatlar', en: 'Math Foundations: ratios', ru: 'Основы математики: отношения' },
+    objective: { uz: 'Nisbatni qisqartirish va teng nisbatlarni aniqlash.', en: 'Simplify ratios and identify equivalent ratios.', ru: 'Сокращать отношения и находить равные отношения.' },
+    explanation: {
+      uz: 'Nisbat ikki miqdorni taqqoslaydi. 6:9 nisbatining ikkala qismini 3 ga bo‘lsak, 2:3 hosil bo‘ladi. Nisbatning ikkala tomonini bir xil nol bo‘lmagan songa ko‘paytirish yoki bo‘lish qiymatni saqlaydi.',
+      en: 'A ratio compares two quantities. Divide both parts of 6:9 by 3 to get 2:3. Multiplying or dividing both parts by the same non-zero number keeps the ratio equivalent.',
+      ru: 'Отношение сравнивает две величины. Разделив обе части 6:9 на 3, получим 2:3. Умножение или деление обеих частей на одно и то же ненулевое число сохраняет отношение.',
+    },
+    example: { uz: '6:9 = 2:3. If 2 parts represent 10, then 1 part = 5.', en: '6:9 = 2:3. If 2 parts represent 10, then 1 part = 5.', ru: '6:9 = 2:3. If 2 parts represent 10, then 1 part = 5.' },
+    questions: {
+      uz: [
+        { prompt: '12:18 nisbatini qisqartiring.', options: ['2:3', '3:2', '6:9'], answer: 0, explanation: '12 va 18 ni 6 ga bo‘lamiz: 2:3.' },
+        { prompt: 'Qaysi nisbat 3:4 ga teng?', options: ['6:10', '9:12', '12:9'], answer: 1, explanation: '3:4 ning ikkala qismini 3 ga ko‘paytirsak 9:12 bo‘ladi.' },
+        { prompt: '2:5 nisbatida jami 21 qism bo‘lsa, 2 qismga nechta birlik to‘g‘ri keladi?', options: ['6', '7', '14'], answer: 0, explanation: 'Jami qismlar 2+5=7. Har bir qism 21÷7=3, demak 2 qism 6.' },
+      ],
+      en: [
+        { prompt: 'Simplify the ratio 12:18.', options: ['2:3', '3:2', '6:9'], answer: 0, explanation: 'Divide both 12 and 18 by 6 to get 2:3.' },
+        { prompt: 'Which ratio is equivalent to 3:4?', options: ['6:10', '9:12', '12:9'], answer: 1, explanation: 'Multiply both parts of 3:4 by 3 to get 9:12.' },
+        { prompt: 'In a 2:5 ratio, there are 21 units in total. How many units are in the 2-part group?', options: ['6', '7', '14'], answer: 0, explanation: 'There are 7 total parts. Each part is 21 ÷ 7 = 3, so 2 parts equal 6.' },
+      ],
+      ru: [
+        { prompt: 'Сократите отношение 12:18.', options: ['2:3', '3:2', '6:9'], answer: 0, explanation: 'Делим 12 и 18 на 6 и получаем 2:3.' },
+        { prompt: 'Какое отношение равно 3:4?', options: ['6:10', '9:12', '12:9'], answer: 1, explanation: 'Умножаем обе части 3:4 на 3 и получаем 9:12.' },
+        { prompt: 'В отношении 2:5 всего 21 единица. Сколько единиц приходится на группу из 2 частей?', options: ['6', '7', '14'], answer: 0, explanation: 'Всего 7 частей. Одна часть равна 21 ÷ 7 = 3, две части — 6.' },
+      ],
+    },
   }],
 }
-
+ 
 export function getAcademyLessons(track: TrackId): Lesson[] {
   return [academyLessons[track], ...extraLessons[track]]
 }
