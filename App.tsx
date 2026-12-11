@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ChangeEvent, FormEvent, ReactNode } from 'react'
+import { LearningAcademy } from './LearningAcademy'
 
 type Tab = 'home' | 'discover' | 'history' | 'profile'
 
@@ -1380,7 +1381,9 @@ export default function App() {
   </main> : null
 
   let body: ReactNode
-  if (screen === 'chat') {
+  if (screen === 'academy') {
+    body = <LearningAcademy language={language} onBack={() => setScreen(null)} />
+  } else if (screen === 'chat') {
     body = <Screen backLabel={t('Orqaga')} title={activeProjectId ? activeProjectName : t('Umumiy chat')} onBack={() => setScreen(null)}>
       <div className="mb-3 flex items-center justify-between"><Status>{chatMode === 'research' ? t('Web Research = 2 kredit') : t('1 xabar = 1 kredit')}</Status><span className="text-xs text-white/50">{profile ? formatCredits(profile.credits, language) : '—'}</span></div>
       <div className="mb-3 flex flex-wrap justify-end gap-2"><button type="button" onClick={exportChat} disabled={!messages.length} className="rounded-lg border border-white/10 bg-white/[.04] px-3 py-1.5 text-[11px] text-cyan-100 disabled:opacity-30">{t('Chatni eksport qilish')}</button><button type="button" onClick={() => void clearChatHistory()} disabled={!messages.length || chatLoading || projectBusy || !initData} className="rounded-lg border border-red-400/20 bg-red-400/[.06] px-3 py-1.5 text-[11px] text-red-200 disabled:opacity-30">{projectBusy ? '…' : t('Tarixni tozalash')}</button></div>
@@ -1542,6 +1545,17 @@ export default function App() {
             <span className="mt-1 text-[10px] text-white/40">{t(item.active ? 'API tayyor' : 'Tez kunda')}</span>
           </button>)}
         </div>
+      </section>
+
+      <section className="mb-6">
+        <button type="button" onClick={() => setScreen('academy')} className="flex w-full items-center gap-3 rounded-2xl border border-cyan-300/20 bg-gradient-to-r from-violet-500/15 to-cyan-400/10 p-4 text-left transition active:scale-[.99]">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-cyan-300/10 text-2xl">🎓</span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-bold">Learning Academy</span>
+            <span className="mt-1 block text-[10px] leading-4 text-white/50">IELTS · Digital SAT · Mathematics</span>
+          </span>
+          <Icon name="next" size={17} />
+        </button>
       </section>
 
       <section className="mb-5">
