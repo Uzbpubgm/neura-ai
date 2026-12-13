@@ -26,19 +26,20 @@ Build NEURA AI as a dependable, mobile-first Telegram Mini App AI workspace with
 ### Repository and deployment
 - Repository: `Uzbpubgm/neura-ai`.
 - Working branch: `fix/history-clear-preview`.
-- Previous feature implementation base: `078658aa976367c2c77fafaba85874c4bbc0fead` (Academy diagnostic status documentation).
-- Documentation/CI alignment commit: `3727d42fceba883b86f7726998aa9d043bac964b`.
-- Vercel Preview for the documentation/CI commit: `dpl_13eVA1xgvY6qB8S9CPyGTDgyTBfz`, state **READY**, URL `neura-p5tgodmmt-neura-ai3.vercel.app` (re-checked 2026-12-13).
-- The previous Preview for the feature implementation base was also READY.
+- Previous feature implementation base: `078658aa976367c2c77fafaba85874c4bbc0fead`.
+- Paused-image enforcement and automated test commit: `0f6616f5f200c9ef92c6ea65c1a3791acd34d884`; CI run 177 **success**; Vercel Preview `dpl_H8Z91xx7QiThEZavSAYuE33mkb7f` **READY** at `neura-b90bn3e40-neura-ai3.vercel.app`.
+- Supabase migration/security audit documentation commit: `1750017137f9968892e5d3b1ab9b54f1b8cb7ecb`; CI run 178 **success**; Vercel Preview `dpl_Ca1RbSimtoGHKByA2nrdp2vDHpZQ` **READY** at `neura-2q3zufrlf-neura-ai3.vercel.app`.
+- Latest API security review documentation commit at the time of this update: `550f42e3c6263fa0bb18b4634677c802f148197c`; its CI/Preview were still running at last check.
 - READY confirms deployment completion; it does not prove Telegram Android, provider requests, or every feature passed end-to-end QA.
 - Production has not been changed by this work.
 
 ### CI and tests
 - `package.json` defines `npm test` as `node --experimental-strip-types --test tests/*.test.ts`.
 - CI runs lint, `npm test`, and TypeScript/Vite build; the step is now explicitly labelled `All Node.js tests`.
-- `npm test` expands to `tests/*.test.ts`; the current directory contains four test files: Academy content, Academy diagnostic, Academy progress, and Telegram auth.
-- New push run `49076303289` (run 171) for commit `3727d42` was still **pending** at the latest check; no jobs had started yet. Do not count it as passed until GitHub reports completion.
-- Earlier run `48776178954` succeeded on commit `078658a`, before the documentation/CI label update.
+- `npm test` expands to `tests/*.test.ts`; the current directory contains five test files: Academy content, Academy diagnostic, Academy progress, image-paused endpoint, and Telegram auth.
+- CI run `49076520010` (run 177) passed all steps on commit `0f6616f`: install, lint, all Node.js tests, TypeScript/Vite build.
+- CI run `49076850440` (run 178) passed all steps on commit `1750017`: install, lint, all Node.js tests, TypeScript/Vite build.
+- Browser automation and real Telegram Android end-to-end tests are not yet evidenced as complete.
 - Browser automation and real Telegram Android end-to-end tests are not yet evidenced as complete.
 
 ### Existing capabilities (code/docs inventory; real-world verification still required)
@@ -55,11 +56,13 @@ Build NEURA AI as a dependable, mobile-first Telegram Mini App AI workspace with
 - Academy progress is stored on the current device and is not cloud-synced.
 
 ### Known blockers and constraints
-- README and older roadmap have now been aligned to the current branch and paused image/video scope. The API directory still contains an `image.ts` route; verify that paused image functionality is not exposed in the UI or callable as a billable operation before considering the pause fully enforced.
-- Supabase live migration ledger currently has 3 records, while the repository contains 5 migration files. The initial-schema and private-media migration versions/names differ from their live ledger records; the project-management flags migration also differs in timestamp/name, and the citations migration has no same-named live ledger entry. Schema overlap may exist, but exact mapping must be proven read-only. Do not apply schema changes until reconciled.
-- Supabase RLS is enabled on key tables; current server-only service-role access model and default privileges require continued audit. Future migrations must explicitly revoke client-role privileges on new public-schema objects and restrict function EXECUTE.
-- Telegram commands/menu/webhook/auth and persistent keyboard behavior require real Telegram verification. Retest the empty-chat Start action after clearing history.
-- Provider availability, real API key validity, voice selection, quotas, timeouts, and credit refunds are not proven by a successful build.
+- AI Image is hidden from Home/Discover and the bot's `/start`/`/app` text; `api/image.ts` returns 503 without reserving credits or calling a provider. A dedicated test covers this. AI Video remains hidden; no video API route was found in the current branch.
+- Supabase live migration ledger has 3 records while the repository contains 5 migration files. The current schema contains the project/citation/pin/archive structures, but the live ledger does not prove which historical SQL created them. See `docs/SUPABASE_MIGRATION_SECURITY_AUDIT.md`; no DDL or migration replay is permitted yet.
+- Existing public application tables have RLS enabled, no policies, and no `anon`/`authenticated` table grants; `service_role` is used by the server. However, default privileges for `supabase_admin` and `postgres` grant client-role access to future public tables, sequences, and functions. Correct this in a reviewed migration after migration reconciliation.
+- API source review found no distributed request rate limit, no durable idempotency key for credit-bearing operations, and no Telegram webhook update-ID deduplication. These are release blockers. See `docs/API_SECURITY_REVIEW.md`.
+- Vercel environment names/targets were inventoried with decryption disabled. Expected Preview/Production server variable names are present; presence does not validate key correctness or provider quota. Some legacy variables are not referenced by the current provider source and should only be removed after a full usage audit.
+- Telegram commands/menu/webhook/auth and persistent keyboard behavior still require real Telegram verification. Retest the empty-chat Start action after clearing history.
+- Provider availability, voice selection, quotas, timeout behavior, and real credit refunds are not proven by a successful build.
 - Full Academy curriculum, server-side progress sync, mock exams, and browser/mobile QA remain planned.
 
 ## Execution order
@@ -70,20 +73,20 @@ Status vocabulary: **Verified** = evidence exists for the exact current commit a
 1. Keep this file as the canonical master checklist.
 2. Compare README, roadmap, Academy blueprint/status, source code, migrations, CI, and deployed commit.
 3. Maintain a feature inventory with status, dependencies, owner action, assistant action, acceptance test, and evidence.
-4. Audit Vercel environment variable names and required-variable presence in Preview/Production without reading or displaying secret values.
+4. Audit Vercel environment variable names and required-variable presence in Preview/Production without reading or displaying secret values. (Completed; see API security review.)
 5. Record exact branch, commit, CI run, Preview deployment, and test outcomes after each material change.
-6. Ensure every native test is included in CI; browser and Telegram device QA remain separate release gates.
+6. Ensure every native test is included in CI; browser and Telegram device QA remain separate release gates. (Five test files are included; browser/Telegram E2E remain open.)
 
 Acceptance: docs match actual scope; exact deployment and commit are recorded; no secret values are exposed; no database or Production mutation occurs.
 
 ### Phase 1 — Security and infrastructure
-1. Verify Telegram `initData` HMAC signature, auth freshness, replay/session boundaries, webhook secret validation, and unauthorized-request rejection.
-2. Audit API input schemas, payload/file limits, rate limits, abuse controls, error handling, request IDs, and safe logs.
-3. Audit Supabase tables, columns, RLS, grants, policies, functions, storage buckets, and service-role-only server access.
-4. Reconcile migration filenames and contents against the live migration ledger and actual schema. Prepare a safe baseline/reconciliation proposal before DDL.
-5. Review default privileges for future public-schema tables, sequences, and functions; revoke client access explicitly in any approved migration.
-6. Verify credit reservation, atomic decrement, refund-on-failure, idempotency, and concurrent request behavior.
-7. Ensure secrets never enter client bundles, logs, commits, or error responses.
+1. Verify Telegram `initData` HMAC signature, auth freshness, replay/session boundaries, webhook secret validation, and unauthorized-request rejection. (Static review and unit tests confirm signature, timestamp, malformed payload handling; real Telegram E2E remains open.)
+2. Audit API input schemas, payload/file limits, rate limits, abuse controls, error handling, request IDs, and safe logs. (Input limits partly verified; distributed rate limiting, idempotency, and request correlation remain open.)
+3. Audit Supabase tables, columns, RLS, grants, policies, functions, storage buckets, and service-role-only server access. (Read-only audit recorded in `docs/SUPABASE_MIGRATION_SECURITY_AUDIT.md`.)
+4. Reconcile migration filenames and contents against the live migration ledger and actual schema. Prepare a safe baseline/reconciliation proposal before DDL. (Audit recorded; historical SQL mapping remains unresolved.)
+5. Review default privileges for future public-schema tables, sequences, and functions; revoke client access explicitly in any approved migration. (Risk confirmed; remediation proposal documented but not executed.)
+6. Verify credit reservation, atomic decrement, refund-on-failure, idempotency, and concurrent request behavior. (Atomic decrement and failure-refund paths exist; durable idempotency and concurrency tests remain open.)
+7. Ensure secrets never enter client bundles, logs, commits, or error responses. (Environment names/targets inspected without decryption; full branch/code scan remains open.)
 
 Acceptance: security tests pass; migration drift is documented and reconciled safely; no unapproved schema change; credit invariants pass concurrency/failure tests.
 
