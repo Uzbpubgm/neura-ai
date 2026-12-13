@@ -26,16 +26,19 @@ Build NEURA AI as a dependable, mobile-first Telegram Mini App AI workspace with
 ### Repository and deployment
 - Repository: `Uzbpubgm/neura-ai`.
 - Working branch: `fix/history-clear-preview`.
-- Latest recorded branch commit: `078658aa976367c2c77fafaba85874c4bbc0fead` (Academy diagnostic status documentation).
-- Latest known Vercel Preview for that commit: `dpl_HPXUFonFsAEdt4Hsqz6WyEsGz9XQ`.
-- Re-checked on 2026-12-13: deployment state **READY**, URL `neura-pcpcwjo6e-neura-ai3.vercel.app`.
-- READY confirms the Vercel deployment completed; it does not prove Telegram Android, provider requests, or every feature passed end-to-end QA.
+- Previous feature implementation base: `078658aa976367c2c77fafaba85874c4bbc0fead` (Academy diagnostic status documentation).
+- Documentation/CI alignment commit: `3727d42fceba883b86f7726998aa9d043bac964b`.
+- Vercel Preview for the documentation/CI commit: `dpl_13eVA1xgvY6qB8S9CPyGTDgyTBfz`, state **READY**, URL `neura-p5tgodmmt-neura-ai3.vercel.app` (re-checked 2026-12-13).
+- The previous Preview for the feature implementation base was also READY.
+- READY confirms deployment completion; it does not prove Telegram Android, provider requests, or every feature passed end-to-end QA.
 - Production has not been changed by this work.
 
 ### CI and tests
 - `package.json` defines `npm test` as `node --experimental-strip-types --test tests/*.test.ts`.
-- CI currently runs lint, `npm test`, and TypeScript/Vite build. Make the test step label explicit and verify every test file is included.
-- Earlier run `48776178954` succeeded on commit `078658a`; re-check after workflow changes.
+- CI runs lint, `npm test`, and TypeScript/Vite build; the step is now explicitly labelled `All Node.js tests`.
+- `npm test` expands to `tests/*.test.ts`; the current directory contains four test files: Academy content, Academy diagnostic, Academy progress, and Telegram auth.
+- New push run `49076303289` (run 171) for commit `3727d42` was still **pending** at the latest check; no jobs had started yet. Do not count it as passed until GitHub reports completion.
+- Earlier run `48776178954` succeeded on commit `078658a`, before the documentation/CI label update.
 - Browser automation and real Telegram Android end-to-end tests are not yet evidenced as complete.
 
 ### Existing capabilities (code/docs inventory; real-world verification still required)
@@ -52,8 +55,8 @@ Build NEURA AI as a dependable, mobile-first Telegram Mini App AI workspace with
 - Academy progress is stored on the current device and is not cloud-synced.
 
 ### Known blockers and constraints
-- README and older roadmap contain stale branch and active image-generation statements; update them to the current branch and paused image/video scope.
-- Supabase live migration records do not match repository migration filenames/versions one-to-one. Do not apply schema changes until reconciled.
+- README and older roadmap have now been aligned to the current branch and paused image/video scope. The API directory still contains an `image.ts` route; verify that paused image functionality is not exposed in the UI or callable as a billable operation before considering the pause fully enforced.
+- Supabase live migration ledger currently has 3 records, while the repository contains 5 migration files. The initial-schema and private-media migration versions/names differ from their live ledger records; the project-management flags migration also differs in timestamp/name, and the citations migration has no same-named live ledger entry. Schema overlap may exist, but exact mapping must be proven read-only. Do not apply schema changes until reconciled.
 - Supabase RLS is enabled on key tables; current server-only service-role access model and default privileges require continued audit. Future migrations must explicitly revoke client-role privileges on new public-schema objects and restrict function EXECUTE.
 - Telegram commands/menu/webhook/auth and persistent keyboard behavior require real Telegram verification. Retest the empty-chat Start action after clearing history.
 - Provider availability, real API key validity, voice selection, quotas, timeouts, and credit refunds are not proven by a successful build.
@@ -177,11 +180,12 @@ Acceptance: signed release checklist, exact SHA, CI run, Preview URL, migration 
 ## Current next actions
 
 ### Assistant-side work
-- [ ] Update README and older roadmap to match current branch, status, and paused image/video scope.
-- [ ] Make CI's test step explicitly identify the complete Node test suite and verify all test files are covered.
-- [ ] Inspect source and test inventory; identify missing high-risk tests.
-- [ ] Verify latest Preview and CI against the exact commit.
-- [ ] Continue read-only Supabase migration/security reconciliation.
+- [x] Update README and older roadmap to match current branch, status, and paused image/video scope.
+- [x] Label CI test step as the complete Node test suite and confirm all four current test files match the `tests/*.test.ts` glob.
+- [x] Inspect API and migration file inventory; identified an image API route that still needs pause-enforcement review and migration drift that needs reconciliation.
+- [x] Verify latest Preview for documentation/CI commit `3727d42`: READY.
+- [ ] Wait for CI run `49076303289` to complete; pending at last check.
+- [ ] Continue read-only Supabase migration/security reconciliation, proving how 5 repository migration files map to 3 live ledger records.
 - [ ] Build a feature verification matrix with evidence and unresolved items.
 
 ### Owner-side actions (only when needed)
