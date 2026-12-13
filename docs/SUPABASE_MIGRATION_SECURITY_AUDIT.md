@@ -33,6 +33,26 @@ The live ledger contains these three records:
 4. `20261207180000_project_management.sql` — project pin/archive flags and compound index.
 5. `202612080001_private_media_bucket.sql` — private `neura-media` storage bucket with 20 MiB limit and image/audio MIME allowlist.
 
+## Reconciliation evidence from the live migration records
+
+A direct read of `supabase_migrations.schema_migrations` exposed the stored `statements` arrays, so the ledger can now be compared with repository SQL rather than relying only on version/name labels.
+
+| Repository file | Live ledger evidence | Finding |
+|---|---|---|
+| `202612070001_initial_schema.sql` | `20261207103037 / initial_neura_ai_schema` stores the initial `telegram_users`, `ai_usage`, `chat_messages`, indexes, RLS, and credit-function SQL | Statement content corresponds to the repository's initial schema migration. |
+| `202612070002_projects.sql` | No matching row or stored statement | The live `projects` table, `chat_messages.project_id`, and associated index exist, but their creation is not represented in the current migration ledger. |
+| `202612070003_research_citations.sql` | No matching row or stored statement | The live `chat_messages.citations` column and array check exist, but their creation is not represented in the current migration ledger. |
+| `20261207180000_project_management.sql` | `20261207175242 / project_management_flags` stores the same project pin/archive column and index statements | Statement content corresponds to the repository's project-management migration. |
+| `202612080001_private_media_bucket.sql` | `20261208130326 / create_private_neura_media_bucket` stores the same private bucket upsert statement | Statement content corresponds to the repository's private media bucket migration. |
+
+Additional checks confirm the live project/citations columns, constraints, and expected indexes are present. The live credit function definitions also match the initial migration's function bodies and retain `search_path = public`.
+
+**What this proves:** three repository migrations have corresponding stored live migration statements; two repository migrations have no corresponding live ledger entries despite their schema objects being present.
+
+**What this does not prove:** whether the two missing changes were applied manually through the SQL editor, by a different migration file/version, by an earlier branch, or through another administrative workflow. GitHub commit search did not return useful history for the two migration filenames, so it is not evidence of how they were applied.
+
+The `supabase_migrations.schema_migrations` records include stored SQL statements, but no rollback statements or idempotency keys for these three records. Do not edit these records to manufacture missing history.
+
 ## What the live schema confirms
 
 The live database currently has four public application tables:
