@@ -51,6 +51,31 @@ Media URLs are signed for seven days. Confirm this matches the product's privacy
 
 The refund function is restricted to server roles, but the current ledger schema does not include a request ID or unique refund marker. A duplicated refund attempt could be difficult to distinguish from a legitimate second refund. Add idempotent reservation/refund records before payments or high-volume usage.
 
+## Request lifecycle review and implementation design
+
+A follow-up source inspection of `api/chat.ts`, `api/voice.ts`, `api/transcribe.ts`, `api/telegram-webhook.ts`, and `server/providers.ts` confirms the gaps above in the current branch:
+
+- Chat, voice, and transcription reserve credits before calling the provider, but do not accept a durable idempotency key tied to the credit reservation.
+- Chat history is written after provider generation. A client/network retry after the provider completed but before the client received the response can start a second credit-bearing operation.
+- Telegram webhook processing reads the incoming `message` but does not claim or persist `update_id`; duplicate webhook deliveries can send duplicate replies.
+- Groq chat/research, ElevenLabs speech, and Deepgram transcription fetch calls have no explicit request timeout in the provider module.
+- Telegram `sendMessage` has no explicit timeout. The optional `sendSticker` request is bounded to eight seconds.
+- Existing error logging has no common request correlation ID.
+
+### Proposed implementation sequence (design only; no schema or code changes here)
+
+1. **Request identity:** generate a UUID per user action in the client and send it as an idempotency key. Scope uniqueness by authenticated Telegram user and endpoint. Store a hash of the normalized request payload, not the prompt/audio itself.
+2. **Atomic credit + request claim:** add a database operation that claims the idempotency key and reserves credits in one transaction. Same key + same payload returns the stored result or an in-progress response; same key + different payload returns a conflict. Store request identity against usage entries.
+3. **Exactly-once refund semantics:** tie refunds to the request record and allow at most one refund transition per reservation. Do not rely on an unkeyed second call to the current refund function.
+4. **Webhook deduplication:** claim each Telegram `update_id` under a unique constraint before sending any reply. Record processing/completed state and a bounded lease so abandoned processing can be recovered safely. Duplicate completed updates should return HTTP 200 without sending another message.
+5. **Distributed rate limit:** use an atomic database-backed fixed-window or token-bucket operation after authentication, with per-user limits and a separate trusted-proxy IP limit where appropriate. Return HTTP 429 and `Retry-After`. Do not use a per-instance in-memory counter.
+6. **Bounded outbound calls:** add provider and Telegram timeouts only after confirming the deployed Vercel function maximum duration. Streaming must combine client disconnect cancellation with a server deadline; do not blindly retry non-idempotent provider requests.
+7. **Correlation-safe logs:** attach a server-generated request ID to each request and structured log entry. Never log prompts, transcripts, audio, API keys, signed media URLs, or full request bodies.
+
+### Migration dependency
+
+Steps 1–5 require durable shared state and therefore a reviewed database migration. They must wait until the migration filename/history reconciliation is completed. No rate-limit table, request ledger, webhook update table, function, or grant was created in this review.
+
 ## Environment-variable inventory (names and targets only)
 
 Vercel was inspected with value decryption disabled. No secret values were read or displayed.
