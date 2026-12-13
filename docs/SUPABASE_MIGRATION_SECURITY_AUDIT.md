@@ -47,6 +47,31 @@ A direct read of `supabase_migrations.schema_migrations` exposed the stored `sta
 
 Additional checks confirm the live project/citations columns, constraints, and expected indexes are present. The live credit function definitions also match the initial migration's function bodies and retain `search_path = public`.
 
+### Timestamp alignment and safe repair proposal
+
+The content matches above are not version matches. The current repository filenames use these versions:
+
+- `202612070001_initial_schema.sql` (12 digits) versus live `20261207103037`.
+- `20261207180000_project_management.sql` versus live `20261207175242`.
+- `202612080001_private_media_bucket.sql` (12 digits) versus live `20261208130326`.
+
+Supabase compares migration timestamps when determining local/remote migration status. Leaving these names unchanged would keep the histories out of sync even though the SQL content corresponds.
+
+Proposed repository filename alignment, **not yet applied**:
+
+| Proposed filename | Reason |
+|---|---|
+| `20261207103037_initial_schema.sql` | Match the existing initial-schema ledger version. |
+| `20261207103038_projects.sql` | Place the already-present projects schema immediately after its prerequisite initial schema. |
+| `20261207103039_research_citations.sql` | Place citations after chat_messages exists and before later project-management changes. |
+| `20261207175242_project_management.sql` | Match the existing project-management ledger version. |
+| `20261208130326_private_media_bucket.sql` | Match the existing private-bucket ledger version. |
+
+After filename alignment, the supported Supabase workflow is to run `supabase migration list --remote`, confirm that only the projects and citations versions remain missing remotely, and then use `supabase migration repair --status applied` for those two versions. Supabase documents that this command updates migration tracking only; it does not execute the migration SQL. The remote list must be checked again afterwards. See the [Supabase migration deployment guide](https://supabase.com/docs/guides/deployment/database-migrations) and [CLI migration repair reference](https://supabase.com/docs/reference/cli/supabase-migration-list).
+
+This is a proposal only. No files were renamed, no repair command was run, and no migration history or schema was changed. The current Supabase connector does not expose the CLI migration-repair operation, so do not replace it with hand-written INSERT/UPDATE statements against `supabase_migrations.schema_migrations`.
+
+
 **What this proves:** three repository migrations have corresponding stored live migration statements; two repository migrations have no corresponding live ledger entries despite their schema objects being present.
 
 **What this does not prove:** whether the two missing changes were applied manually through the SQL editor, by a different migration file/version, by an earlier branch, or through another administrative workflow. GitHub commit search did not return useful history for the two migration filenames, so it is not evidence of how they were applied.
