@@ -42,6 +42,7 @@ const COPY: Record<Language, Record<string, string>> = {
     'AI vosital':'AI vositalari',
     'AI Chat':'AI suhbat',
     'AI Image':'AI rasm',
+    'AI Image hozircha vaqtincha o‘chirilgan.':'AI rasm yaratish hozircha pauzada.',
     'AI Voice':'AI ovoz',
     'AI Documents':'AI hujjatlar',
     'AI Coding':'AI kod',
@@ -168,6 +169,7 @@ const COPY: Record<Language, Record<string, string>> = {
     'Yordam markazi va murojaatlarni boshqarish keyingi bosqichda qo‘shiladi.':'The help center and support requests are coming soon.',
     "AI Chat": "AI Chat",
     "AI Image": "AI Image",
+    "AI Image hozircha vaqtincha o‘chirilgan.": "AI image generation is temporarily paused.",
     "AI Voice": "AI Voice",
     "AI Documents": "AI Documents",
     "AI Coding": "AI Coding",
@@ -443,6 +445,7 @@ const COPY: Record<Language, Record<string, string>> = {
     'Yordam markazi va murojaatlarni boshqarish keyingi bosqichda qo‘shiladi.':'Центр помощи и обращения в поддержку появятся позже.',
     "AI Chat": "AI-чат",
     "AI Image": "AI-изображения",
+    "AI Image hozircha vaqtincha o‘chirilgan.": "Генерация изображений временно приостановлена.",
     "AI Voice": "AI-голос",
     "AI Documents": "AI-документы",
     "AI Coding": "AI-кодинг",
@@ -694,7 +697,7 @@ function Icon({ name, size = 22 }: { name: string; size?: number }) {
 
 const TOOLS = [
   { id: 'chat', name: 'AI Chat', desc: 'Suhbat, matn, tarjima va savollarga javob', gradient: 'from-violet-500 to-blue-500', active: true },
-  { id: 'image', name: 'AI Image', desc: 'Matndan rasm yaratish', gradient: 'from-fuchsia-500 to-violet-500', active: true },
+  { id: 'image', name: 'AI Image', desc: 'Matndan rasm yaratish', gradient: 'from-fuchsia-500 to-violet-500', active: false },
   { id: 'video', name: 'AI Video', desc: 'Matn yoki rasmdan video yaratish', gradient: 'from-blue-500 to-cyan-400', active: false },
   { id: 'voice', name: 'AI Voice', desc: 'Matnni tabiiy ovozga aylantirish', gradient: 'from-cyan-400 to-teal-400', active: true },
   { id: 'docs', name: 'AI Documents', desc: 'Matnli hujjatni tahlil qilish', gradient: 'from-indigo-500 to-violet-500', active: true },
@@ -1435,15 +1438,7 @@ export default function App() {
     </Screen>
   } else if (screen === 'image') {
     body = <Screen backLabel={t('Orqaga')} title={t('AI Image')} onBack={() => setScreen(null)}>
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><Status>{t('1 rasm = 5 kredit')}</Status><span className="text-xs text-white/50">{profile ? formatCredits(profile.credits, language) : '—'}</span></div>
-      <form onSubmit={createImage} className="space-y-3">
-        <textarea value={imagePrompt} onChange={event => setImagePrompt(event.target.value)} maxLength={1500} rows={4} placeholder={t('Qanday rasm yaratilsin? Batafsil tasvir yozing...')} className="block min-h-28 w-full min-w-0 max-w-full resize-none rounded-xl border border-white/10 bg-white/5 p-3 text-sm leading-6 outline-none placeholder:text-white/30 focus:border-violet-400/50" />
-        <div className={card + ' p-3'}><p className="mb-2 text-xs font-medium text-white/60">{t('Rasm nisbati')}</p><div className="grid grid-cols-3 gap-2">{([['1024x1024','Kvadrat'],['1024x1536','Portret'],['1536x1024','Landshaft']] as const).map(([size,label]) => <button key={size} type="button" onClick={() => { haptic(); setImageSize(size) }} aria-pressed={imageSize === size} className={'flex min-h-11 min-w-0 items-center justify-center rounded-xl border px-1.5 py-2 text-center text-[11px] leading-4 break-words ' + (imageSize === size ? 'border-cyan-300/50 bg-cyan-300/10 text-cyan-100' : 'border-white/10 bg-white/5 text-white/55')}>{t(label)}</button>)}</div></div>
-        <div className={card + ' p-3'}><p className="mb-2 text-xs font-medium text-white/60">{t('Rasm uslubi')}</p><div className="grid grid-cols-3 gap-2">{([['auto','Avtomatik'],['photo','Fotorealistik'],['3d','3D'],['anime','Anime'],['illustration','Illustratsiya']] as const).map(([style,label]) => <button key={style} type="button" onClick={() => { haptic(); setImageStyle(style) }} aria-pressed={imageStyle === style} className={'flex min-h-11 min-w-0 items-center justify-center rounded-xl border px-1.5 py-2 text-center text-[11px] leading-4 break-words ' + (imageStyle === style ? 'border-violet-300/50 bg-violet-300/10 text-violet-100' : 'border-white/10 bg-white/5 text-white/55')}>{t(label)}</button>)}</div></div>
-        <button disabled={imageLoading || !imagePrompt.trim()} className="w-full rounded-xl bg-gradient-to-r from-fuchsia-500 to-violet-500 px-4 py-3 text-sm font-semibold text-white disabled:opacity-40">{imageLoading ? t('Rasm yaratilmoqda…') : t('Rasm yaratish')}</button>
-      </form>
-      {imageError && <p className="mt-3 rounded-xl bg-red-500/10 p-3 text-xs text-red-300">{imageError}</p>}
-      {imageResult && <div className="mt-4 space-y-2"><img src={imageResult} alt={t('Rasm yaratish')} className="block h-auto w-full rounded-2xl border border-white/10 object-contain" /><a href={imageResult} download="neura-ai-image.png" className="block rounded-xl border border-white/10 p-3 text-center text-sm">{t('Rasmni saqlash')}</a></div>}
+      <div className={card + ' p-5 text-sm text-white/70'}>{t('AI Image hozircha vaqtincha o‘chirilgan.')}</div>
     </Screen>
   } else if (screen === 'voice') {
     body = <Screen backLabel={t('Orqaga')} title={t('AI Voice')} onBack={() => setScreen(null)}>
@@ -1483,7 +1478,7 @@ export default function App() {
   } else if (screen && INFO[screen]) {
     body = <Screen backLabel={t('Orqaga')} title={t(INFO[screen].title)} onBack={() => setScreen(null)}><div className={card + ' p-5 text-sm text-white/70'}>{t(INFO[screen].text)}{screen !== 'settings' && <div className="mt-3"><Status>{t('Keyingi bosqich')}</Status></div>}</div></Screen>
   } else if (tab === 'home') {
-    const homeTools = TOOLS.filter(item => ['chat', 'research', 'image', 'voice', 'docs', 'code'].includes(item.id))
+    const homeTools = TOOLS.filter(item => ['chat', 'research', 'voice', 'docs', 'code'].includes(item.id))
     const recentProjects = projects.filter(project => !project.is_archived).slice(0, 3)
     const quickPrompts = [
       { label: 'Mavzuni sodda tushuntir', prompt: 'Quyidagi mavzuni sodda tilda, misollar bilan tushuntir: ', icon: 'chat' },
@@ -1582,7 +1577,7 @@ export default function App() {
       </section>
     </div>
   } else if (tab === 'discover') {
-    const filtered = TOOLS.filter(item => (t(item.name) + t(item.desc)).toLowerCase().includes(query.toLowerCase()))
+    const filtered = TOOLS.filter(item => item.id !== 'image' && item.id !== 'video' && (t(item.name) + t(item.desc)).toLowerCase().includes(query.toLowerCase()))
     body = <div className="p-4"><h2 className="mb-3 text-xl font-semibold">{t('Kashf qilish')}</h2>
       <input value={query} onChange={event => setQuery(event.target.value)} placeholder={t('Vosita qidirish...')} className="mb-4 w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm outline-none placeholder:text-white/30" />
       <div className="space-y-3">{filtered.map(item => <button key={item.id} onClick={() => item.id === 'chat' ? openChat(null, 'Umumiy chat') : setScreen(item.id)} className={card + ' flex w-full items-center gap-3 p-4 text-left active:opacity-70'}>
