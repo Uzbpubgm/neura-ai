@@ -47,4 +47,4 @@ Never commit real credentials or paste API keys, bot tokens, service-role keys, 
 - No paid service, billing change, database schema mutation, or Production release without the required explicit approval.
 - Production release requires passing CI, security checks, provider smoke tests within the approved budget, real Telegram Android E2E tests, a READY Preview for the exact release commit, and a rollback plan.
 
-See [NEURA_AI_MASTER_PLAN.md](NEURA_AI_MASTER_PLAN.md) for the full ordered execution plan and acceptance criteria.
+See [NEURA_AI_MASTER_PLAN.md](NEURA_AI_MASTER_PLAN.md) for the full ordered execution plan and acceptance criteria. Read-only findings are recorded in [the Supabase migration/security audit](docs/SUPABASE_MIGRATION_SECURITY_AUDIT.md) and [the API security review](docs/API_SECURITY_REVIEW.md).
