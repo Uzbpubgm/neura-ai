@@ -5,7 +5,6 @@ import { LearningAcademy } from './LearningAcademy'
 type Tab = 'home' | 'discover' | 'history' | 'profile'
 
 type Language = 'uz' | 'en' | 'ru'
-type ImageStyle = 'auto' | 'photo' | '3d' | 'anime' | 'illustration'
 const COPY: Record<Language, Record<string, string>> = {
   uz: {
     'Appearance':'Ko‘rinish',
@@ -801,22 +800,11 @@ export default function App() {
   const [editingMessageId, setEditingMessageId] = useState<string | number | null>(null)
   const [chatError, setChatError] = useState('')
   useEffect(() => { const container = document.getElementById('neura-chat-messages'); if (container) container.scrollTop = container.scrollHeight }, [messages, chatLoading])
-  const [imagePrompt, setImagePrompt] = useState('')
-  const [imageSize, setImageSize] = useState<'1024x1024' | '1024x1536' | '1536x1024'>('1024x1024')
-  const [imageStyle, setImageStyle] = useState<ImageStyle>('auto')
-  const [imageResult, setImageResult] = useState('')
-  const [imageLoading, setImageLoading] = useState(false)
-  const [imageError, setImageError] = useState('')
   const [voiceText, setVoiceText] = useState('')
   const [voiceAudio, setVoiceAudio] = useState('')
   const [voiceLoading, setVoiceLoading] = useState(false)
   const [voiceError, setVoiceError] = useState('')
   useEffect(() => {
-    if (screen !== 'image') {
-      setImagePrompt('')
-      setImageResult('')
-      setImageError('')
-    }
     if (screen !== 'voice') {
       setVoiceText('')
       setVoiceAudio('')
@@ -1178,25 +1166,6 @@ export default function App() {
     } finally {
       setMessageActionKey(null)
     }
-  }
-
-  async function createImage(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const prompt = imagePrompt.trim()
-    if (!prompt || imageLoading) return
-    if (!initData) { setImageError(t('AI Image uchun Mini App’ni Telegram ichidan oching.')); return }
-    setImageError('')
-    setImageResult('')
-    setImageLoading(true)
-    try {
-      const result = await postApi<{ image: string; credits: number }>('/api/image', { initData, prompt, size: imageSize, style: imageStyle })
-      setImageResult(result.image)
-      tg?.HapticFeedback?.notificationOccurred?.('success')
-      setProfile(current => current ? { ...current, credits: result.credits } : current)
-    } catch (error) {
-      setImageError(localizedError(language, error))
-      tg?.HapticFeedback?.notificationOccurred?.('error')
-    } finally { setImageLoading(false) }
   }
 
   async function createVoice(event: FormEvent<HTMLFormElement>) {
