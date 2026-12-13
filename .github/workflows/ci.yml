@@ -37,7 +37,7 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Lint
         run: npm run lint -- --ignore-pattern 'node_modules/**'
-      - name: Telegram auth tests
+      - name: All Node.js tests
         run: npm test
       - name: TypeScript and Vite build
         run: npm run build
