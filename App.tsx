@@ -950,8 +950,16 @@ export default function App() {
     setChatError('')
     try {
       await postApi<{ deleted: number }>('/api/history', { initData, projectId: activeProjectId, action: 'clear' })
+      const verification = await postApi<{ messages: Message[] }>('/api/history', { initData, projectId: activeProjectId })
+      if ((verification.messages ?? []).length > 0) {
+        throw new Error('Chat history could not be verified as empty')
+      }
       setMessages([])
+      setChatPrompt('')
       setChatSearch('')
+      setMessageActionKey(null)
+      setEditingMessageIndex(null)
+      setEditingMessageId(null)
       setHistoryLoaded(true)
       tg?.HapticFeedback?.notificationOccurred?.('success')
     } catch (error) {
